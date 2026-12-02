@@ -1,5 +1,5 @@
 /* The capability stays in the URL fragment and POST body; never a query string. */
-(()=>{
+window.CUPage.register('order-status',(life)=>{
  'use strict';
  const $=s=>document.querySelector(s),message=$('[data-order-status-message]'),panel=$('[data-order-status]'),refresh=$('[data-order-status-refresh]');
  if(!panel)return;
@@ -12,7 +12,7 @@
  const load=async()=>{
   if(busy)return;busy=true;refresh.disabled=true;
   try{
-   const response=await fetch('/api/orders/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'resume',checkoutToken:key})});
+   const response=await life.fetch('/api/orders/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'resume',checkoutToken:key})});
    const body=await response.json();if(!response.ok||!body.ok)throw Error(body.error||'Could not check this order. Please retry.');
    const order=body.order;panel.hidden=false;message.hidden=true;
    $('[data-status-order-no]').textContent=order.orderNo;
@@ -34,6 +34,6 @@
   finally{busy=false;refresh.disabled=false;}
  };
  refresh.addEventListener('click',load);
- document.addEventListener('visibilitychange',()=>{if(!document.hidden)void load();});
+ life.on(document,'visibilitychange',()=>{if(!document.hidden)void load();});
  void load();
-})();
+});

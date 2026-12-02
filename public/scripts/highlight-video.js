@@ -1,5 +1,5 @@
 /* Autoplay inline and muted when visible; sound always follows a visitor action. */
-(()=>{
+window.CUPage.register('highlight-video',(life)=>{
  'use strict';
  document.querySelectorAll('[data-highlight]').forEach(section=>{
   const video=section.querySelector('[data-highlight-video]');
@@ -78,6 +78,7 @@
     else if(!manualTravel)video.pause();
    },{threshold:[0,.25]});
    observer.observe(video);
+   life.cleanup(()=>observer.disconnect());
   }
   document.querySelectorAll('[data-highlight-jump]').forEach(link=>link.addEventListener('click',event=>{
    if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -85,9 +86,10 @@
    if(location.hash!=='#highlights')history.pushState(null,'','#highlights');
    void start(true);
   }));
-  document.addEventListener('visibilitychange',()=>{
+  life.on(document,'visibilitychange',()=>{
    if(document.hidden)video.pause();
    else resume();
   });
+  life.cleanup(()=>video.pause());
  });
-})();
+});

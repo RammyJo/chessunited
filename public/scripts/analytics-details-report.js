@@ -1,5 +1,6 @@
 import {bucketStart,periodLabel,formatDate} from './analytics-metrics.js?v=20261127';
 let controller=null,requestNumber=0;
+export function cancelVisitDetails(){controller?.abort();requestNumber++;}
 const number=n=>Number(n||0).toLocaleString('en-PH');
 export function duration(ms){const s=Math.round(Number(ms||0)/1000);if(s<60)return s+'s';if(s<3600)return Math.floor(s/60)+'m '+s%60+'s';return Math.floor(s/3600)+'h '+Math.floor(s%3600/60)+'m';}
 const names={'/':'Home','/shop/':'Merchandise','/membership/':'Registration','/events/':'Events','/partners/':'Partner clubs','/gallery/':'Gallery','/visit/':'Weekly play','/about/':'About','/videos/':'Videos'};

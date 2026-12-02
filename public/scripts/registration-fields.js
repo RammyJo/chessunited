@@ -1,4 +1,4 @@
-(()=>{
+window.CUPage.register('registration-fields',(life)=>{
  'use strict';
  // Preserve access to cards issued before the registration redesign.
  const member=new URLSearchParams(location.search).get('m')||'';
@@ -10,4 +10,4 @@
  const updateRanking=()=>{const enabled=source.value!=='Unrated';form.querySelector('[data-ranking-field]').hidden=!enabled;ranking.disabled=!enabled;ranking.required=enabled;if(!enabled)ranking.value='';};
  const updateGuests=()=>{const enabled=Number(guests.value)>0;form.querySelector('[data-guests-field]').hidden=!enabled;names.required=enabled;if(!enabled)names.value='';};
  birth.addEventListener('input',updateAge);birth.addEventListener('change',updateAge);source.addEventListener('change',updateRanking);guests.addEventListener('input',updateGuests);guests.addEventListener('change',updateGuests);updateAge();updateRanking();updateGuests();
-})();
+});

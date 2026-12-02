@@ -25,7 +25,8 @@
     "test:club-registration": "node --test tests/club-registration.test.mjs && node tests/club-registration-runtime.mjs",
     "test:analytics": "node --test tests/analytics.test.mjs && node tests/analytics-runtime.mjs",
     "test:security": "node tests/security-runtime.mjs",
-    "qa:security": "node scripts/security-browser-qa.mjs"
+    "qa:security": "node scripts/security-browser-qa.mjs",
+    "qa:music": "node scripts/music-qa.mjs"
   },
   "dependencies": {
     "astro": "^7.4.2",

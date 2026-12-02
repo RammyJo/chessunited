@@ -1,5 +1,5 @@
 /* Chess United — small, dependency-free progressive enhancements. */
-(() => {
+window.CUPage.register('site',(life)=>{
   'use strict';
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
@@ -13,7 +13,7 @@
   if (header) {
     const setScrolled = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
     setScrolled();
-    window.addEventListener('scroll', setScrolled, { passive: true });
+    life.on(window,'scroll', setScrolled, { passive: true });
   }
 
   /* ---------------------------------------------------------------------- */
@@ -43,7 +43,7 @@
       document.body.classList.add('menu-open');
       document.documentElement.classList.add('has-menu-open');
       const first = focusable()[0];
-      if (first) window.setTimeout(() => first.focus(), 40);
+      if (first) life.timeout(() => first.focus(), 40);
     };
 
     const closeMenu = (restoreFocus = true) => {
@@ -76,7 +76,7 @@
       if (event.target === menu) closeMenu();
     });
 
-    document.addEventListener('keydown', (event) => {
+    life.on(document,'keydown', (event) => {
       if (!menu.classList.contains('is-open')) return;
       if (event.key === 'Escape') {
         event.preventDefault();
@@ -97,7 +97,7 @@
       }
     });
 
-    window.addEventListener('resize', () => {
+    life.on(window,'resize', () => {
       if (window.innerWidth > 980 && menu.classList.contains('is-open')) closeMenu(false);
     });
   }
@@ -154,9 +154,10 @@
         },
         { threshold: 0, rootMargin: '0px 0px 60px 0px' },
       );
+      life.cleanup(()=>io.disconnect());
       reveals.forEach((el) => io.observe(el));
       // Failsafe: never leave content invisible if the observer misses a section.
-      window.setTimeout(() => reveals.forEach((el) => el.classList.add('is-in')), 3000);
+      life.timeout(() => reveals.forEach((el) => el.classList.add('is-in')), 3000);
     }
   }
 
@@ -202,7 +203,7 @@
     };
 
     tick();
-    timer = window.setInterval(tick, 1000);
+    timer = life.interval(tick, 1000);
   });
 
   /* ---------------------------------------------------------------------- */
@@ -300,7 +301,7 @@
       if (!label) return;
       const original = label.textContent;
       label.textContent = ok ? 'Copied' : 'Copy failed';
-      window.setTimeout(() => {
+      life.timeout(() => {
         label.textContent = original;
       }, 1800);
     });
@@ -330,10 +331,10 @@
       if (label) {
         const original = label.textContent;
         label.textContent = ok ? 'Link copied' : 'Copy failed';
-        window.setTimeout(() => {
+        life.timeout(() => {
           label.textContent = original;
         }, 1800);
       }
     });
   });
-})();
+});

@@ -5,7 +5,7 @@
  * panel, and a live order subtotal. Nothing here is required to submit — the
  * markup is a real form first.
  */
-(() => {
+window.CUPage.register('forms',(life)=>{
   'use strict';
 
   const $ = (selector, ctx = document) => ctx.querySelector(selector);
@@ -160,7 +160,7 @@
         if (endpoint === '/api/orders' && !payload.quoteId) {
           if(button)button.textContent='Calculating delivery…';
           await new Promise(resolve=>{
-            const timer=setTimeout(()=>resolve(null),32000);
+            const timer=life.timeout(()=>resolve(null),32000);
             form.dispatchEvent(new CustomEvent('cu:shipping-refresh',{detail:{resolve:value=>{clearTimeout(timer);resolve(value);}}}));
           });
           payload=collect(form);
@@ -183,7 +183,7 @@
           }
           payload.submissionToken=retryKey;
         }
-        const response = await fetch(endpoint, {
+        const response = await life.fetch(endpoint, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify(payload),
@@ -275,7 +275,7 @@
       show(empty);
     } else {
       show(loading);
-      fetch('/api/members/' + encodeURIComponent(memberNo), {headers:key?{'X-Member-Card-Key':key}:{}})
+      life.fetch('/api/members/' + encodeURIComponent(memberNo), {headers:key?{'X-Member-Card-Key':key}:{}})
         .then(async (response) => {
           const payload = await response.json().catch(() => null);
           if (!response.ok || !payload || payload.ok === false) {
@@ -402,7 +402,7 @@
     };
 
     panel(loading);
-    fetch('/api/partner-clubs')
+    life.fetch('/api/partner-clubs')
       .then(async (response) => {
         const payload = await response.json().catch(() => null);
         if (!response.ok || !payload || payload.ok === false) throw new Error('unavailable');
@@ -419,4 +419,4 @@
       })
       .catch(() => panel(error));
   }
-})();
+});

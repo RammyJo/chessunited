@@ -6,7 +6,7 @@
  * lines this file writes into [data-order-lines], which /api/orders re-prices on
  * the server. Nothing here can change what a buyer is charged.
  */
-(() => {
+window.CUPage.register('cart',(life)=>{
   'use strict';
 
   const drawer = document.querySelector('[data-cart-drawer]');
@@ -256,9 +256,9 @@
 
   let checkingOut = false;
   let paying = false;
-  document.addEventListener('cu:order-payment', () => { paying = true; checkingOut = false; renderCheckout(); });
-  document.addEventListener('cu:order-complete', () => { paying = false; checkingOut = false; });
-  document.addEventListener('cu:order-restart', () => { paying = false; checkingOut = keys().length > 0; renderCheckout(); });
+  life.on(document,'cu:order-payment', () => { paying = true; checkingOut = false; renderCheckout(); });
+  life.on(document,'cu:order-complete', () => { paying = false; checkingOut = false; });
+  life.on(document,'cu:order-restart', () => { paying = false; checkingOut = keys().length > 0; renderCheckout(); });
   const renderCheckout = () => {
     const hasLines = keys().length > 0;
     if (!hasLines) checkingOut = false;
@@ -370,11 +370,12 @@
 
   /* Once the club has the order, the cart has done its job. */
   if (success) {
-    new MutationObserver(() => {
+    const observer=new MutationObserver(() => {
       if (success.hidden) return;
       cart = {};
       render();
-    }).observe(success, { attributes: true, attributeFilter: ['hidden'] });
+    });observer.observe(success, { attributes: true, attributeFilter: ['hidden'] });
+    life.cleanup(()=>observer.disconnect());
   }
 
   /* ---------------------------------------------------------------------- */
@@ -416,7 +417,7 @@
   if (closeButton) closeButton.addEventListener('click', closeCart);
   if (scrim) scrim.addEventListener('click', closeCart);
 
-  document.addEventListener('keydown', (event) => {
+  life.on(document,'keydown', (event) => {
     if (!drawer.hasAttribute('data-cart-open')) return;
     if (event.key === 'Escape') {
       closeCart();
@@ -443,4 +444,4 @@
   });
 
   render();
-})();
+});

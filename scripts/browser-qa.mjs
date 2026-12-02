@@ -75,6 +75,12 @@ for (const viewport of viewports) {
       timeout: 45000,
     });
 
+    // The welcome experience has its own music QA. Exercise the page behind it here.
+    if (await page.$eval('#cu-entrance', dialog => dialog.open)) {
+      await page.click('[data-cu-quiet]');
+      await page.waitForFunction(() => !document.getElementById('cu-entrance').open);
+    }
+
     await page.evaluate(async () => {
       // Scroll through the page so lazy images and reveal observers fire.
       const step = Math.max(300, Math.floor(window.innerHeight * 0.8));

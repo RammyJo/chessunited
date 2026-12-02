@@ -2,6 +2,8 @@
 import { scriptUrl } from '../lib/assets';
 import { site } from '../data/site';
 import '../styles/global.css';
+import {ClientRouter} from 'astro:transitions';
+import SiteExperience from '../components/SiteExperience.astro';
 
 export interface Props {
   title: string;
@@ -78,6 +80,9 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003
     <meta name="twitter:image" content={ogImage.href} />
 
     <script is:inline src={scriptUrl('boot.js')}></script>
+    <script is:inline src={scriptUrl('page-lifecycle.js')}></script>
+    <ClientRouter fallback="swap" />
+    <script is:inline src={scriptUrl('site-experience.js')} defer></script>
     <script is:inline src={scriptUrl('site.js')} defer></script>
     <script is:inline src={scriptUrl('forms.js')} defer></script>
     {Astro.url.pathname.replace(/\/+$/, '') === '/shop' && <script is:inline src={scriptUrl('cart.js')} defer></script>}
@@ -93,5 +98,6 @@ const safeJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <SiteExperience />
   </body>
 </html>

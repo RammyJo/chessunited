@@ -2,6 +2,7 @@ import type Hls from 'hls.js';
 
 // The streaming adapter is fetched only after a visitor presses Play.
 let hlsModule: Promise<typeof import('hls.js')> | undefined;
+window.CUPage.register('library-videos',(life)=>{
 const library = document.querySelector('[data-video-library]');
 const players = [...(library?.querySelectorAll<HTMLVideoElement>('video') ?? [])];
 players.forEach(video => {
@@ -9,6 +10,7 @@ players.forEach(video => {
   const launch = card.querySelector<HTMLButtonElement>('[data-stream-play]');
   const status = card.querySelector<HTMLElement>('[data-video-status]')!;
   let controller: Hls | undefined;
+  life.cleanup(()=>{video.pause();controller?.destroy();});
   const message = (text = '') => { status.textContent = text; status.hidden = !text; };
   video.addEventListener('playing', () => {
     message();
@@ -41,6 +43,7 @@ players.forEach(video => {
     try {
       hlsModule ??= import('hls.js');
       const { default: HlsPlayer } = await hlsModule;
+      if(life.signal.aborted)return;
       if (!HlsPlayer.isSupported()) {
         message('To play this video, open this page in a current version of Safari, Chrome, Firefox or Edge.');
         launch.hidden = true;
@@ -61,4 +64,5 @@ players.forEach(video => {
       retry();
     }
   });
+});
 });

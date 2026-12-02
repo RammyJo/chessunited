@@ -43,7 +43,10 @@ function refreshArchive() {
     detail.querySelectorAll('[data-past-only]').forEach(node => { node.hidden = !past; });
   }
 }
+window.CUPage.register('event-archive',(life)=>{
 refreshArchive();
-window.addEventListener('pageshow', refreshArchive);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshArchive(); });
-setInterval(refreshArchive, 60_000);
+life.on(window,'pageshow', refreshArchive);
+life.on(document,'visibilitychange', () => { if (!document.hidden) refreshArchive(); });
+life.interval(refreshArchive, 60_000);
+
+});

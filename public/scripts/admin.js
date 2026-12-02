@@ -8,7 +8,7 @@
  * Every row is built with createElement/textContent: the queue carries text
  * typed by members of the public, so it is never treated as markup.
  */
-(() => {
+window.CUPage.register('admin',(life)=>{
   'use strict';
 
   const dashboard = document.querySelector('[data-admin-dashboard]');
@@ -120,7 +120,7 @@
       tr.appendChild(
         td(actions(
           row.printed_id && action(row.payment_status === 'paid' ? 'Mark not paid' : 'Mark paid', { kind: 'member', id: row.id, payment: row.payment_status === 'paid' ? 'pending' : 'paid' }),
-          Object.assign(el('button','btn btn--xs','New private card link'),{type:'button',onclick:async event=>{const button=event.currentTarget;button.disabled=true;try{const r=await fetch('/api/admin/member-card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id})});const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'Could not issue a link.');const link=el('a',null,'Open private card — keep this link');link.href=data.cardUrl;link.target='_blank';link.rel='noopener noreferrer';button.replaceWith(link);}catch(e){setStatus(panelStatus,e.message,'bad');button.disabled=false;}}}),
+          Object.assign(el('button','btn btn--xs','New private card link'),{type:'button',onclick:async event=>{const button=event.currentTarget;button.disabled=true;try{const r=await life.fetch('/api/admin/member-card',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:row.id})});const data=await r.json();if(!r.ok||!data.ok)throw Error(data.error||'Could not issue a link.');const link=el('a',null,'Open private card — keep this link');link.href=data.cardUrl;link.target='_blank';link.rel='noopener noreferrer';button.replaceWith(link);}catch(e){setStatus(panelStatus,e.message,'bad');button.disabled=false;}}}),
           action('Approve', { kind: 'member', id: row.id, status: 'active' }),
           action('Reject', { kind: 'member', id: row.id, status: 'rejected' }),
         )),
@@ -316,7 +316,7 @@
     try {
       let checked = 0;
       for (let batch = 0; batch < (sync ? 20 : 1); batch++) {
-        const response = await fetch('/api/admin/sheets' + (check ? '?check=1' : ''), { method: sync || check ? 'POST' : 'GET', ...(sync || check ? {headers:{'Content-Type':'application/json'},body:'{}'} : {}) });
+        const response = await life.fetch('/api/admin/sheets' + (check ? '?check=1' : ''), { method: sync || check ? 'POST' : 'GET', ...(sync || check ? {headers:{'Content-Type':'application/json'},body:'{}'} : {}) });
         const status = await response.json();
         if (!response.ok || !status.ok) throw new Error();
         if (!status.configured) {
@@ -346,7 +346,7 @@
   const load = async () => {
     setStatus(panelStatus, 'Loading the queue…');
     try {
-      const response = await fetch('/api/admin/queue', { headers: { accept: 'application/json' } });
+      const response = await life.fetch('/api/admin/queue', { headers: { accept: 'application/json' } });
       const payload = await response.json().catch(() => null);
       if(response.status===401){showSignin('Your session has expired. Please sign in again.');return;}
       if (!response.ok || !payload || payload.ok === false) {
@@ -384,7 +384,7 @@
       if (button) button.disabled = true;
       setStatus(signinStatus, 'Signing in…');
       try {
-        const response = await fetch('/api/admin/session', {
+        const response = await life.fetch('/api/admin/session', {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ token: signinForm.elements.token.value.trim() }),
@@ -406,7 +406,7 @@
 
   if (signoutButton) {
     signoutButton.addEventListener('click', async () => {
-      try{const response=await fetch('/api/admin/session',{method:'DELETE'});if(!response.ok)throw Error();showSignin('Signed out.');}catch{setStatus(panelStatus,'Could not sign out. Check your connection and try again.','bad');}
+      try{const response=await life.fetch('/api/admin/session',{method:'DELETE'});if(!response.ok)throw Error();showSignin('Signed out.');}catch{setStatus(panelStatus,'Could not sign out. Check your connection and try again.','bad');}
     });
   }
 
@@ -451,7 +451,7 @@
     button.disabled = true;
     setStatus(panelStatus, 'Saving…');
     try {
-      const response = await fetch('/api/admin/update', {
+      const response = await life.fetch('/api/admin/update', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body),
@@ -475,7 +475,7 @@
 
   (async () => {
     try {
-      const response = await fetch('/api/admin/session', { headers: { accept: 'application/json' } });
+      const response = await life.fetch('/api/admin/session', { headers: { accept: 'application/json' } });
       const payload = await response.json().catch(() => null);
       if (!response.ok || !payload) {
         showSignin('The dashboard is not available right now.');
@@ -491,4 +491,4 @@
       showSignin('Could not reach the club’s server.');
     }
   })();
-})();
+});

@@ -29,6 +29,7 @@ const mime = {
   '.ico': 'image/x-icon',
   '.json': 'application/json; charset=utf-8',
   '.mp4': 'video/mp4',
+  '.m4a': 'audio/mp4',
   '.m3u8': 'application/vnd.apple.mpegurl',
   '.m4s': 'video/mp4',
 };

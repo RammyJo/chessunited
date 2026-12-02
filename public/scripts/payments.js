@@ -1,5 +1,5 @@
 /* GCash QR payments: buyers submit a claim; only officers verify receipt. */
-(() => {
+window.CUPage.register('payments',(life)=>{
  'use strict';
  const $=(s,c=document)=>c.querySelector(s);
  const peso=n=>'₱'+Number(n).toLocaleString('en-PH',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -7,7 +7,7 @@
   const division=$('[name="division"]',form),amount=$('[data-gcash-amount]',form);
   const update=()=>{const fee=Number(division?.selectedOptions[0]?.dataset.entryFee);if(amount)amount.textContent=Number.isFinite(fee)&&fee>0?peso(fee):'Select your division to see the entry fee.';};
   const checkOpen=()=>{if(form.dataset.registrationCloses && Date.now()>=Date.parse(form.dataset.registrationCloses)){form.hidden=true;let notice=form.parentElement.querySelector('[data-registration-closed]');if(!notice){notice=document.createElement('p');notice.dataset.registrationClosed='';notice.className='note-box';notice.textContent='Registration for this tournament has closed. Please choose an upcoming event.';form.after(notice);}}};
-  division?.addEventListener('change',update);update();checkOpen();setInterval(checkOpen,60000);
+  division?.addEventListener('change',update);update();checkOpen();life.interval(checkOpen,60000);
  });
  const member=$('form[data-api="/api/members"]');
  if(member){const checkbox=$('[name="printedId"]',member),panel=$('[data-printed-payment]',member),ref=$('[name="gcashRef"]',member);const update=()=>{if(panel)panel.hidden=!checkbox.checked;if(ref){ref.required=checkbox.checked;ref.closest('.field').hidden=!checkbox.checked;}};checkbox?.addEventListener('change',update);update();}
@@ -45,13 +45,13 @@
   message('Calculating the full total…');
   const pending=(async()=>{
    try{
-    const response=await fetch('/api/shipping/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});const body=await response.json();
+    const response=await life.fetch('/api/shipping/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data),signal:AbortSignal.timeout(30000)});const body=await response.json();
     if(version!==sequence||JSON.stringify(payload())!==signature)return null;
     if(!response.ok||!body.ok)throw new Error(body.error||'Could not calculate shipping. Please retry.');
     quoteId.value=body.quote.id;shipping.textContent=peso(body.quote.shippingFee);grand.textContent=peso(body.quote.total);submit.disabled=form.dataset.submitting==='true';
     const formStatus=form.querySelector('[data-form-status]');if(formStatus&&/shipping total is not ready/i.test(formStatus.textContent||'')){formStatus.textContent='';formStatus.hidden=true;}
     message(data.courier==='pickup'?'Pickup has no shipping fee. This is the amount to pay.':body.quote.pricingMessage||'Courier fee includes valuation. This is the full amount to pay.');
-    expiry=setTimeout(()=>{invalidate();message('Refresh the delivery total before continuing.');},Math.max(0,body.quote.expiresAt-Date.now()));
+    expiry=life.timeout(()=>{invalidate();message('Refresh the delivery total before continuing.');},Math.max(0,body.quote.expiresAt-Date.now()));
     return body.quote;
    }catch(e){if(version===sequence){message(e.name==='TimeoutError'?'The courier took too long to respond. Please retry the delivery total.':e.message||'Could not reach the shipping calculator. Please retry.');}return null;}
   })();
@@ -59,7 +59,7 @@
   void pending.then(()=>{if(activeQuote?.promise===pending)activeQuote=null;});
   return pending;
  };
- const schedule=()=>{const signature=JSON.stringify(payload());if(signature===lastSignature)return;lastSignature=signature;++sequence;invalidate();clearTimeout(timer);timer=setTimeout(quote,400);};
+ const schedule=()=>{const signature=JSON.stringify(payload());if(signature===lastSignature)return;lastSignature=signature;++sequence;invalidate();clearTimeout(timer);timer=life.timeout(quote,400);};
  const option=(value,label)=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o;};
  const loadProvinces=()=>{
   const previousService=service.value;
@@ -81,7 +81,7 @@
  form.addEventListener('input',schedule);
  $('[data-shipping-refresh]')?.addEventListener('click',quote);
  form.addEventListener('cu:shipping-refresh',event=>{const pending=quote();if(typeof event.detail?.resolve==='function')void pending.then(event.detail.resolve,()=>event.detail.resolve(null));});
- fetch('/data/shipping-locations.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{locations=data;loadProvinces();}).catch(()=>message('Delivery locations could not load. Refresh the page or choose pickup.'));
+ life.fetch('/data/shipping-locations.json').then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{locations=data;loadProvinces();}).catch(()=>message('Delivery locations could not load. Refresh the page or choose pickup.'));
  form.addEventListener('submit',()=>{if(!token){token=makeToken();persist();}},true);
  const setPayStatus=s=>{payStatus.textContent=s;payStatus.hidden=!s;};
  const complete=order=>{
@@ -103,15 +103,15 @@
   payButton.textContent=blocked?'I already paid — notify the club':'I’ve paid — submit order';
   document.dispatchEvent(new CustomEvent('cu:order-payment'));panel.focus();panel.scrollIntoView({behavior:'smooth',block:'start'});
  };
- document.addEventListener('cu:order-prepared',e=>{(e.detail.order.submitted||e.detail.order.paymentStatus==='paid')?complete(e.detail.order):showPayment(e.detail.order);});
+ life.on(document,'cu:order-prepared',e=>{(e.detail.order.submitted||e.detail.order.paymentStatus==='paid')?complete(e.detail.order):showPayment(e.detail.order);});
  payButton.addEventListener('click',async()=>{
   if(!prepared||!token)return;if(ref.value&&!ref.checkValidity()){ref.reportValidity();return;}
   payButton.disabled=true;setPayStatus('Submitting for verification…');
-  try{const r=await fetch('/api/orders/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',checkoutToken:token,gcashRef:ref.value.trim()})});const body=await r.json();if(!r.ok||!body.ok)throw Error(body.error||'Could not submit.');complete(body.order);}catch(e){setPayStatus((e.message||'Connection failed.')+' Your payment session is saved. Retry submitting; do not pay again.');}finally{payButton.disabled=false;}
+  try{const r=await life.fetch('/api/orders/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',checkoutToken:token,gcashRef:ref.value.trim()})});const body=await r.json();if(!r.ok||!body.ok)throw Error(body.error||'Could not submit.');complete(body.order);}catch(e){setPayStatus((e.message||'Connection failed.')+' Your payment session is saved. Retry submitting; do not pay again.');}finally{payButton.disabled=false;}
  });
  $('[data-order-start-over]',panel).addEventListener('click',()=>{prepared=null;token='';persist();panel.hidden=true;ref.value='';document.dispatchEvent(new CustomEvent('cu:order-restart'));lastSignature='';schedule();});
  if(token){
-  fetch('/api/orders/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'resume',checkoutToken:token})}).then(async r=>{const b=await r.json();if(r.status===404){token='';persist();return;}if(!r.ok)throw Error();(b.order.submitted||b.order.paymentStatus==='paid')?complete(b.order):showPayment(b.order);}).catch(()=>message('A previous payment session is saved on this tab. Continue checkout to resume it. If you already paid, do not pay again.'));
+  life.fetch('/api/orders/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'resume',checkoutToken:token})}).then(async r=>{const b=await r.json();if(r.status===404){token='';persist();return;}if(!r.ok)throw Error();(b.order.submitted||b.order.paymentStatus==='paid')?complete(b.order):showPayment(b.order);}).catch(()=>message('A previous payment session is saved on this tab. Continue checkout to resume it. If you already paid, do not pay again.'));
  }
  invalidate();
-})();
+});
