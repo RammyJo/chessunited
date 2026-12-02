@@ -22,7 +22,7 @@ const schema = {
   endDate:event.endDate, eventStatus:'https://schema.org/EventScheduled',
   eventAttendanceMode:'https://schema.org/OfflineEventAttendanceMode',
   image:abs(featuredImage?.src ?? '/images/og.jpg'),
-  organizer:event.organizer?{'@type':'Organization',name:event.organizer}:undefined,
+  organizer:event.organizerPerson?{'@type':'Person',name:event.organizerPerson,affiliation:event.organizer?{'@type':'Organization',name:event.organizer}:undefined}:event.organizer?{'@type':'Organization',name:event.organizer}:undefined,
   location:{'@type':event.venuePending?'AdministrativeArea':'Place',name:event.venuePending?event.region:event.venue,
     address:{'@type':'PostalAddress',addressLocality:event.locality,addressRegion:event.region,addressCountry:'PH'}},
 };
@@ -41,12 +41,18 @@ const schema = {
         <dl class="fact-grid">
           <div class="fact"><dt>Dates</dt><dd>{event.dateLabel}</dd></div>
           <div class="fact"><dt>Venue</dt><dd>{event.venue}<span>{event.locality}{event.locality!==event.region?`, ${event.region}`:''}</span></dd></div>
-          <div class="fact"><dt>{event.organizer?'Organiser':'Time control'}</dt><dd>{event.organizer ?? event.format ?? 'See the original poster'}</dd></div>
+          <div class="fact"><dt>{event.organizerPerson||event.organizer?'Organiser':'Time control'}</dt><dd>{event.organizerPerson ?? event.organizer ?? event.format ?? 'See the original poster'}</dd></div>
         </dl>
         <p class="lede mt-3">{event.description}</p>
         {event.format && <p class="event-note">{event.format}</p>}
         {event.categories && <p class="event-note">{event.categories}</p>}
         {event.prizes && <p class="event-note">{event.prizes}</p>}
+        {event.clubHistory && <section class="organiser-profile" aria-labelledby="organiser-profile-title">
+          <p class="eyebrow">Presenting club</p><h2 id="organiser-profile-title">{event.organizer}</h2>
+          <p class="event-note">{event.clubHistory}</p>
+          {event.organizerPerson && <p class="event-note"><strong>Event organiser:</strong> {event.organizerPerson}</p>}
+          {event.organizerImage && <figure class="organiser-image"><a href={event.organizerImage.src} target="_blank" rel="noopener noreferrer"><img {...event.organizerImage} sizes="(max-width:980px) 85vw, 540px" loading="lazy" decoding="async" /></a><figcaption>{event.organizerPerson} · Event organiser</figcaption></figure>}
+        </section>}
         <p class="event-note" data-past-only hidden={!past}>This event is archived. Registration and payment are closed.</p>
         {event.clubEvent?.detailsPending && <p class="note-box" id="register" data-present-only hidden={past}>Registration details coming soon. The official announcement will confirm the time, divisions and entry fees.</p>}
         <div class="event-actions" data-present-only hidden={past}>
@@ -71,5 +77,6 @@ const schema = {
 </Base>
 <style>
   .page-hero h1{font-size:clamp(2rem,5.5vw,4.8rem);line-height:1.08}
+  .organiser-profile{border-top:2px solid var(--ink);padding-top:1.5rem;margin-block:2rem}.organiser-profile h2{font-family:var(--font-display);font-size:clamp(1.25rem,3vw,1.75rem);line-height:1.35;margin-block:.75rem}.organiser-image{margin-top:1rem}.organiser-image img{width:100%;height:auto;display:block;object-fit:contain}.organiser-image figcaption{font-size:.75rem;line-height:1.7;margin-top:.6rem;color:var(--muted)}
   .original-details{margin-block:2rem}summary{cursor:pointer;padding:.8rem 0;font-weight:800;min-height:44px}.original-details img{max-width:436px;width:100%;height:auto}.announcement{padding:2rem;background:var(--ink);color:#fff;border-top:6px solid var(--azure);min-width:0}.announcement h2{font-family:var(--font-display);font-size:1.8rem;line-height:1.2;margin-block:1.5rem}.announcement p{line-height:1.7;margin-block:1rem}.prize-row{flex-wrap:wrap}.poster-card img{object-fit:contain;height:auto}
 </style>

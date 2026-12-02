@@ -75,9 +75,9 @@ const nextDay = date => {
 events.push(...regionalEvents.filter(event => event.date >= '2026-11-25').map(event => ({
   file: `${event.slug}.ics`, uid: `${event.slug}@chessunited`,
   start: event.date.replaceAll('-', ''), end: nextDay(event.endDate), dateOnly: true,
-  updated: true, stamp: '20261125T000000Z', summary: event.name,
+  updated: true, stamp: event.calendarUpdated ?? '20261125T000000Z', sequence: event.calendarSequence ?? 1, summary: event.name,
   location: `${event.venue}, ${event.locality}, ${event.region}`,
-  description: event.description, url: `${SITE}/events/${event.slug}/`,
+  description: [event.description, event.clubHistory, ...(event.calendarUpdated ? (event.contacts ?? []).map(contact => `${contact.name}: ${contact.phone}`) : [])].filter(Boolean).join('\n\n'), url: `${SITE}/events/${event.slug}/`,
 })));
 
 const esc = (text) =>

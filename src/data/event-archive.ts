@@ -9,7 +9,8 @@ export type ArchivedEvent = {
   slug: string; legacySlug?: string; name: string; shortName: string;
   kind: string; scope: string; date: string; endDate: string; dateLabel: string;
   venue: string; locality: string; region: string; description: string;
-  organizer?: string; venuePending?: boolean; format?: string; categories?: string;
+  organizer?: string; organizerPerson?: string; organizerImage?: Artwork; clubHistory?: string;
+  venuePending?: boolean; format?: string; categories?: string;
   registrationUrl?: string; contacts?: { name: string; phone: string }[];
   prizes?: string; poster?: Artwork; profileImage?: Artwork; profilePoster?: Artwork; clubEvent?: Event;
   ics?: string;
