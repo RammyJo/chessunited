@@ -26,7 +26,9 @@
     "test:analytics": "node --test tests/analytics.test.mjs && node tests/analytics-runtime.mjs",
     "test:security": "node tests/security-runtime.mjs",
     "qa:security": "node scripts/security-browser-qa.mjs",
-    "qa:music": "node scripts/music-qa.mjs"
+    "qa:music": "node scripts/music-qa.mjs",
+    "test:payment-options": "node tests/payment-options-runtime.mjs",
+    "qa:payment-options": "node scripts/payment-options-qa.mjs"
   },
   "dependencies": {
     "astro": "^7.4.2",

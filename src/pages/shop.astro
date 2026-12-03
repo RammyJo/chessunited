@@ -5,6 +5,8 @@ import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import GcashPayment from '../components/GcashPayment.astro';
 import MerchandiseCollection from '../components/MerchandiseCollection.astro';
+import ShopSalesIntro from '../components/ShopSalesIntro.astro';
+import PaymentMethods from '../components/PaymentMethods.astro';
 import { site, merch, couriers, formatPeso } from '../data/site';
 import { merchPhotos } from '../data/images';
 import type { UploadedImage } from '../data/uploads';
@@ -44,8 +46,6 @@ const groups = merch.map((group) => ({
   })),
 }));
 
-const products: Product[] = groups.flatMap((group) => group.items);
-
 const feeLabel = (fee: number | null) => fee === null ? 'calculated before payment' : `${formatPeso(fee)} shipping`;
 
 /* Held as a string so Astro does not read `{{…}}` in markup as a JS expression.
@@ -69,23 +69,7 @@ const orderTemplate = `
   <Header />
 
   <main id="main">
-    <header class="page-hero">
-      <div class="wrap">
-        <p class="eyebrow">Official club merchandise</p>
-        <h1>Shop the club.</h1>
-        <p class="lede">
-          From the board to the bag: Chess United shirts, sets, clocks and small things. Add what
-          you want to the cart, tell the club where to send it, and pay by GCash — delivered
-          anywhere in the Philippines by LBC or J&amp;T Express.
-        </p>
-        <div class="page-hero-meta">
-          <span><Icon name="cart" size={15} /> {products.length} products</span>
-          <span><Icon name="check" size={15} /> Pay by GCash</span>
-          <span><Icon name="pin" size={15} /> Nationwide delivery</span>
-        </div>
-        <a class="text-link mt-2" href="#collection">View accessories &amp; designs <Icon name="arrow" size={16} /></a>
-      </div>
-    </header>
+    <ShopSalesIntro />
 
     <section class="section" id="products" aria-labelledby="products-title">
       <div class="wrap">
@@ -99,8 +83,8 @@ const orderTemplate = `
           </p>
         </div>
 
-        {groups.map((group) => (
-          <div class="product-category">
+        {groups.map((group,index) => (
+          <div class="product-category" id={`category-${index}`} style="scroll-margin-top:100px">
             <div class="product-category-head">
               <h3>{group.name}</h3>
               <span>{group.items.length} products</span>
@@ -175,6 +159,8 @@ const orderTemplate = `
 
     <MerchandiseCollection />
 
+    <PaymentMethods />
+
     <section class="section" id="order" aria-labelledby="order-title">
       <div class="wrap">
         <div class="section-head">
@@ -184,7 +170,7 @@ const orderTemplate = `
           </div>
           <p class="lede">
             Open your cart and select Checkout. Choose delivery or pickup
-            and pay by GCash — a club officer confirms payment before handover.
+            and choose an available payment method. A club officer confirms payment before handover.
           </p>
         </div>
 
@@ -296,6 +282,7 @@ const orderTemplate = `
               </div>
             </div>
 
+            <div class="field mt-2"><label for="o-payment-method">Payment method</label><select id="o-payment-method" name="paymentMethod" data-payment-method><option value="gcash">GCash</option></select><p class="hint">Only payment methods currently offered by the club appear here. Your order is charged in Philippine pesos (PHP).</p><p class="field-error" data-error-for="paymentMethod" hidden></p></div>
             <input type="hidden" name="quoteId" data-shipping-quote-id />
             <input type="hidden" name="destinationId" data-shipping-destination-id />
             <input type="hidden" name="checkoutToken" data-checkout-token />
@@ -323,7 +310,7 @@ const orderTemplate = `
               <button class="btn btn--sm btn--ghost" type="button" data-shipping-refresh>Refresh delivery total</button>
             </div>
 
-            <p class="hint mt-2">Continue to GCash to pay the total shown above, then return to submit your order for verification.</p>
+            <p class="hint mt-2">Continue to payment, check the receiving account and exact total, then return to submit your payment reference for club verification.</p>
             <p class="hint mt-2"><a href="/about/#privacy">How the club uses your details</a></p>
             <p class="form-status" data-form-status hidden></p>
 
@@ -346,11 +333,16 @@ const orderTemplate = `
             <ul data-payment-items></ul>
             <p>Items <strong data-payment-subtotal></strong> · Shipping <strong data-payment-shipping></strong></p>
             <p data-payment-delivery></p>
-            <p class="mt-2"><a class="text-link" data-order-private-status>Save your private order link</a> before opening GCash. You can use it to resume checkout or check delivery later.</p>
+            <p class="mt-2"><a class="text-link" data-order-private-status>Save your private order link</a> before making payment. You can use it to resume checkout or check delivery later.</p>
             <p class="note-box mt-2" data-order-payment-warning role="status" hidden></p>
+            <p class="payment-total mt-2">Total to pay: <strong data-payment-total></strong></p>
             <GcashPayment dynamic />
-            <p class="note-box mt-2">Save your order number before opening GCash. Your order is saved as awaiting payment. After sending the amount in GCash, submit it below. A club officer verifies receipt before marking it paid.</p>
-            <div class="field mt-2"><label for="payment-ref">GCash reference <span class="hint">optional, helps us match your payment</span></label><input id="payment-ref" inputmode="numeric" maxlength="13" pattern="[0-9]{13}" data-order-payment-ref autocomplete="off" /></div>
+            <div class="pay-box mt-3" data-bank-payment hidden><h3>Pay by <span data-bank-name></span></h3><dl class="payment-bank"><div><dt>Account name</dt><dd data-bank-account-name></dd></div><div><dt>Account number</dt><dd data-bank-account-number></dd></div></dl><ol><li>Use the bank’s supported transfer or deposit channel to send the exact PHP total.</li><li>Check the receiving account name and number. Confirm any transfer fee with the bank before sending.</li><li>Keep your receipt and enter its reference below.</li></ol></div>
+            <div class="pay-box mt-3" data-paypal-payment hidden><h3>Pay with PayPal</h3><p>Recipient: <strong data-paypal-business></strong></p><p>PayPal email: <strong data-paypal-email></strong></p><ol><li>Open PayPal and choose Send. Enter the recipient email shown here.</li><li>Choose payment for goods or services and enter the exact PHP order total shown above.</li><li>Check the recipient, currency and amount, then send. Return here with the PayPal transaction ID.</li></ol><p class="hint">If PayPal cannot send PHP from your account, contact Ricky to agree the currency and conversion before paying. PayPal determines available funding methods and fees.</p><a class="btn btn--sm mt-2" data-paypal-link target="_blank" rel="noopener noreferrer">Open PayPal <Icon name="external" size={16}/></a></div>
+            <div class="pay-box mt-3" data-remittance-payment hidden><h3>Pay through <span data-remittance-provider></span></h3><dl class="payment-bank"><div><dt>Recipient</dt><dd data-remittance-name></dd></div><div><dt>Phone</dt><dd data-remittance-phone></dd></div><div><dt>Email</dt><dd data-remittance-email></dd></div><div><dt>Receiving address</dt><dd data-remittance-address style="white-space:pre-line"></dd></div></dl><p>Contact Ricky before sending to confirm the receiver’s exact name for identification, the provider’s payout arrangement and the PHP amount to be received. Provider fees and conversion are quoted by the remittance center. Your order stays awaiting payment until the club verifies receipt.</p><p class="hint">Keep your tracking number private. Return here to submit it below with the sender’s full name and sending country.</p></div>
+            <p class="note-box mt-2">Your order is saved as awaiting payment. After sending the exact total through your chosen method, submit its reference below. A screenshot or payment claim alone does not mark an order paid; the club verifies receipt in the receiving account.</p>
+            <div class="field mt-2"><label for="payment-ref"><span data-payment-reference-label>GCash reference (optional)</span></label><input id="payment-ref" inputmode="numeric" maxlength="13" pattern="[0-9]{13}" data-order-payment-ref autocomplete="off" /></div>
+            <div class="field mt-2" data-remittance-sender-field hidden><label for="payment-sender">Sender’s full name and sending country *</label><input id="payment-sender" data-order-payment-sender maxlength="180" placeholder="e.g. Maria Reyes — Canada" autocomplete="off" /></div>
             <p data-order-payment-status class="form-status" role="status" hidden></p>
             <div class="form-actions"><button class="btn" type="button" data-order-paid>I’ve paid — submit order</button><button class="btn btn--ghost" type="button" data-order-start-over>I haven’t paid — start a new checkout</button></div>
           </div>
@@ -362,7 +354,7 @@ const orderTemplate = `
       </div>
     </section>
 
-    <section class="section section--paper" aria-labelledby="steps-title">
+    <section class="section section--paper" id="how-to-order" aria-labelledby="steps-title">
       <div class="wrap">
         <div class="section-head">
           <div>
@@ -388,14 +380,14 @@ const orderTemplate = `
             <h3>Fill the form when you are ready.</h3>
             <p>
               Select Checkout from your cart. Choose a courier and enter your address, or select pickup.
-              Review the full total at the bottom of the form, then continue to GCash and submit after paying.
+              Review the full total at the bottom of the form, choose an available payment method and submit your reference after paying.
             </p>
           </article>
           <article class="value-card">
             <p class="value-num">03 / Handover</p>
             <h3>Delivery or pickup.</h3>
             <p>
-              The club checks the payment in its GCash account, packs the order and sends it by LBC
+              The club checks receipt in its receiving account, packs the order and sends it by LBC
               or J&amp;T Express anywhere in the Philippines, or contacts you to arrange pickup.
             </p>
           </article>
@@ -403,6 +395,13 @@ const orderTemplate = `
       </div>
     </section>
 
+    <section class="section" id="order-help" aria-labelledby="order-help-title"><div class="wrap shop-help"><div><p class="eyebrow">Before you order</p><h2 id="order-help-title">A little help<br />with your order.</h2><p>Need a custom design, help with an order or a delivery outside the Philippines? Ask the club before sending payment.</p><a class="btn btn--ghost" href={site.groupUrl} target="_blank" rel="noopener noreferrer">Contact Chess United <Icon name="external" size={16}/></a></div><div class="shop-faq">
+      <details><summary>Which payment methods can I use?</summary><p>Choose from the methods shown at checkout. Rang-Ay is our preferred local option. GCash, PayPal and the enabled remittance providers also appear at checkout. Contact Ricky before using any other payment arrangement. All website prices and order totals are in Philippine pesos.</p></details>
+      <details><summary>Can I order or pay from overseas?</summary><p>Online delivery is currently within the Philippines, or you can arrange club pickup. If PayPal appears at checkout, an overseas buyer can use it for an order delivered to a Philippine address. A Philippine contact mobile number is needed for handover. Contact the club to discuss international delivery or another payment arrangement before paying.</p></details>
+      <details><summary>When is my order confirmed?</summary><p>The website saves an order reference and private status link before you pay. Submitting your receipt reference lets the club match your payment; an officer verifies actual receipt before confirming payment. Bookmark your private link to check payment, handover and tracking updates.</p></details>
+      <details><summary>What if I need to cancel, return an item or ask for a refund?</summary><p>Contact the club with your order reference and explain the issue. For a damaged or incorrect item, keep the item, packaging and any useful photos so the club can help. The club will confirm the next steps and any return instructions for your order. Do not send another payment or return a parcel without discussing it first.</p></details>
+      <details><summary>How are my personal details used?</summary><p>Your contact and delivery details are used to process the order and arrange handover. Read <a href="/about/#privacy">how Chess United uses your details</a>. Never submit card numbers, banking passwords, PINs or one-time passwords to this website.</p></details>
+    </div></div></section>
   </main>
 
   <div class="cart-scrim" data-cart-scrim hidden></div>
@@ -449,3 +448,7 @@ const orderTemplate = `
 
   <Footer />
 </Base>
+
+<style>
+.shop-help{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(2rem,5vw,4rem)}.shop-help h2{font-family:var(--font-display);font-size:clamp(2rem,4vw,3.5rem);line-height:1.1;margin-block:1rem}.shop-help p{font-size:.85rem;line-height:1.8;margin-bottom:1.5rem}.shop-faq details{border-block-start:1px solid var(--ink);padding:1.2rem 0}.shop-faq summary{font-size:.85rem;font-weight:800;cursor:pointer;line-height:1.7}.shop-faq details p{margin:1rem 0 0}.payment-total{font-size:1.1rem}.payment-bank{margin-block:1rem;display:grid;gap:.6rem}.payment-bank dt{font-size:.72rem;color:var(--muted)}.payment-bank dd{font-size:.9rem;font-weight:800;overflow-wrap:anywhere}.pay-box ol{padding-left:1.2rem}.pay-box li+li{margin-top:.5rem}@media(max-width:800px){.shop-help{grid-template-columns:1fr}}
+</style>

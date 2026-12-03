@@ -34,7 +34,7 @@ export async function onRequestGet(context) {
       env.DB.prepare(
         `SELECT id, order_no, full_name, email, phone, ship_address, ship_city, ship_province,
                 ship_postcode, ship_country, courier, items_json, subtotal, shipping_note,
-                gcash_ref, payment_status, fulfilment_status, tracking_no, shipping_fee, total, payment_claimed_at, created_at
+                gcash_ref, payment_method, payment_reference, payment_sender_details, payment_status, fulfilment_status, tracking_no, shipping_fee, total, payment_claimed_at, created_at
            FROM orders
           ORDER BY id DESC
           LIMIT 200`,

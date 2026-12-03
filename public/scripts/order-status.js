@@ -17,7 +17,7 @@ window.CUPage.register('order-status',(life)=>{
    const order=body.order;panel.hidden=false;message.hidden=true;
    $('[data-status-order-no]').textContent=order.orderNo;
    $('[data-status-total]').textContent=peso(order.total);
-   $('[data-status-payment]').textContent=order.paymentStatus==='paid'?'GCash payment verified':order.paymentStatus==='refunded'?'Payment refunded':order.submitted?'Payment submitted — awaiting officer verification':'Awaiting payment';
+   $('[data-status-payment]').textContent=order.paymentStatus==='paid'?(order.payment?.label||'GCash')+' payment verified':order.paymentStatus==='refunded'?'Payment refunded':order.submitted?'Payment submitted — awaiting officer verification':'Awaiting payment';
    const pickup=order.courier==='Pick up';
    const labels={awaiting_payment:'Checkout saved',new:'Order received',packed:pickup?'Ready for pickup':'Packed for delivery',shipped:'Handed to courier',delivered:pickup?'Collected':'Delivered',cancelled:'Order cancelled'};
    $('[data-status-fulfilment]').textContent=labels[order.fulfilmentStatus]||'The club is reviewing your order.';
@@ -27,7 +27,7 @@ window.CUPage.register('order-status',(life)=>{
    const tracking=$('[data-tracking-link]');tracking.hidden=true;tracking.removeAttribute('href');
    if(order.trackingUrl){const url=new URL(order.trackingUrl);if(url.protocol==='https:'&&['www.jtexpress.ph','www.lbcexpress.com'].includes(url.hostname)){tracking.href=url.href;tracking.hidden=false;}}
    const guidance=$('[data-status-guidance]');
-   guidance.textContent=order.canPay?'If you have already paid in GCash, return to checkout to submit your reference. Do not pay twice.':order.fulfilmentStatus==='cancelled'?'This order is cancelled. Do not send payment. Contact the club if you have already paid.':order.paymentStatus==='refunded'?'Contact the club if you need help with your refund.':order.paymentStatus==='paid'?'Your payment is confirmed. Check here for handover and tracking updates. Do not pay again.':'The club will check the transfer in GCash. You do not need to pay again.';
+   guidance.textContent=order.canPay?'If you have already paid in GCash, return to checkout to submit your reference. Do not pay twice.':order.fulfilmentStatus==='cancelled'?'This order is cancelled. Do not send payment. Contact the club if you have already paid.':order.paymentStatus==='refunded'?'Contact the club if you need help with your refund.':order.paymentStatus==='paid'?'Your payment is confirmed. Check here for handover and tracking updates. Do not pay again.':'The club will check receipt in its receiving account. You do not need to pay again.';
    const pay=$('[data-status-pay]');pay.hidden=!order.canPay;
    pay.onclick=()=>{try{sessionStorage.setItem('cu_payment_session_v1',key);}catch{}};
   }catch(e){message.hidden=false;message.textContent=e.message||'Could not reach the club. Refresh to try again.';}

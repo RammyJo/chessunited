@@ -1,0 +1,12 @@
+{
+  "rangay": {"enabled": true, "accountName": "RICKY SHETTY", "accountNumber": "130251006763"},
+  "producers": {"enabled": false, "accountName": "", "accountNumber": ""},
+  "paypal": {"enabled": true, "businessName": "Ricky Shetty", "email": "tokyoricky@gmail.com", "link": "", "businessConfirmed": false},
+  "remittance": {
+    "enabled": true,
+    "recipientName": "Ricky Shetty",
+    "phone": "09619859015",
+    "email": "tokyoricky@gmail.com",
+    "address": "Apartment 432-D\nMount Dayawen Transient Apartments & Water Refilling\nOrtega Highway\nBarangay Santiago Norte\nSan Fernando City, La Union 2500"
+  }
+}

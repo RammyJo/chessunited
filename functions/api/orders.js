@@ -1,3 +1,4 @@
+import {paymentConfig,availablePayments,paymentSnapshot} from './_payment-options.js';
 import { scheduleSheetsSync } from './_sheets.js';
 import {
   json,
@@ -48,7 +49,9 @@ export async function onRequestPost(context) {
 
   const { lines, subtotal } = priceItems(body.items);
 
+  const config=await paymentConfig(env),paymentMethod=clean(body.paymentMethod||'gcash',20);
   const fields = {};
+  if(!availablePayments(config).some(method=>method.id===paymentMethod))fields.paymentMethod='Choose an available payment method.';
   if (fullName.length < 3) fields.fullName = 'Enter your full name.';
   if (!isEmail(email)) fields.email = 'Enter a valid email address.';
   if (!isPhone(phoneRaw)) fields.phone = 'Use a PH mobile number, e.g. 09171234567.';
@@ -83,8 +86,8 @@ export async function onRequestPost(context) {
       `INSERT INTO orders
          (order_no, full_name, email, phone, ship_address, ship_city, ship_province,
           ship_postcode, ship_country, courier, items_json, subtotal, shipping_note,
-          payment_method, payment_status, fulfilment_status, shipping_fee, total, shipping_quote_json, payment_token_hash)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'gcash', 'pending', 'awaiting_payment', ?, ?, ?, ?)`,
+          payment_method, payment_status, fulfilment_status, shipping_fee, total, shipping_quote_json, payment_token_hash, payment_details_json)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'awaiting_payment', ?, ?, ?, ?, ?)`,
     )
       .bind(
         orderNo,
@@ -99,8 +102,8 @@ export async function onRequestPost(context) {
         courier,
         JSON.stringify(lines),
         subtotal,
-        notes,
-        shippingFee, total, quote.details_json, hash,
+        notes, paymentMethod,
+        shippingFee, total, quote.details_json, hash, JSON.stringify(paymentSnapshot(paymentMethod,config)),
       )
       .run();
   } catch (error) {

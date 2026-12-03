@@ -188,7 +188,7 @@ window.CUPage.register('admin',(life)=>{
         ),
       );
 
-      tr.appendChild(td(el('strong', 'cell-nowrap', peso(row.total)), line('div', null, 'Items ' + peso(row.subtotal)), line('div', null, 'Shipping ' + peso(row.shipping_fee)), line('div', null, row.gcash_ref ? 'GCash ref ' + row.gcash_ref : ''), line('div', null, row.payment_claimed_at ? 'Buyer submitted payment for verification' : '')));
+      tr.appendChild(td(el('strong', 'cell-nowrap', peso(row.total)), line('div', null, 'Items ' + peso(row.subtotal)), line('div', null, 'Shipping ' + peso(row.shipping_fee)), line('div',null,({gcash:'GCash',rangay:'Rang-Ay Bank',producers:'Producers Bank',paypal:'PayPal','western-union':'Western Union',palawan:'Palawan Express',cebuana:'Cebuana'}[row.payment_method]||row.payment_method||'GCash')),line('div',null,(row.payment_reference||row.gcash_ref)?'Reference: '+(row.payment_reference||row.gcash_ref):''), line('div',null,row.payment_sender_details?'Sender: '+row.payment_sender_details:''),line('div', null, row.payment_claimed_at ? 'Buyer submitted payment for verification' : '')));
 
       const tracking = el('input');
       tracking.type = 'text';
@@ -288,7 +288,7 @@ window.CUPage.register('admin',(life)=>{
 
   const render = (payload) => {
     receiptRows = new Map([
-      ...(payload.orders||[]).map(row=>['order:'+row.id,{number:row.order_no,name:row.full_name,amount:row.total,reference:row.gcash_ref}]),
+      ...(payload.orders||[]).map(row=>['order:'+row.id,{number:row.order_no,name:row.full_name,amount:row.total,reference:row.payment_reference||row.gcash_ref,provider:row.payment_method,sender:row.payment_sender_details}]),
       ...(payload.registrations||[]).map(row=>['registration:'+row.id,{number:row.event_slug,name:row.full_name,amount:row.amount,reference:row.gcash_ref}]),
       ...(payload.members||[]).map(row=>['member:'+row.id,{number:row.member_no,name:[row.first_name,row.last_name].join(' '),amount:row.printed_id?200:0,reference:row.gcash_ref}]),
     ]);
@@ -440,7 +440,7 @@ window.CUPage.register('admin',(life)=>{
       const receipt=receiptRows.get(body.kind+':'+body.id);
       if(!receipt||!receiptDialog)return;
       const details=$('[data-receipt-details]',receiptDialog);details.replaceChildren();
-      for(const [label,value]of [['Record',receipt.number],['Customer',receipt.name],['Expected amount',peso(receipt.amount)],['GCash reference',receipt.reference||'Not provided — match the transfer with the customer']]){
+      for(const [label,value]of [['Record',receipt.number],['Customer',receipt.name],['Expected amount',peso(receipt.amount)],['Payment method',({gcash:'GCash',rangay:'Rang-Ay Bank',producers:'Producers Bank',paypal:'PayPal','western-union':'Western Union',palawan:'Palawan Express',cebuana:'Cebuana'}[receipt.provider]||'GCash')],['Payment reference',receipt.reference||'Not provided — match the payment with the customer'],['Remittance sender',receipt.sender||'Not applicable']]){
         details.append(el('dt',null,label),el('dd',null,value));
       }
       button.disabled=true;receiptDialog.returnValue='';

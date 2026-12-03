@@ -53,7 +53,7 @@ function google({header, occupied, lostReply=false, onWrite}={}) {
 test('scheduled sync imports a sheet payment edit while the website is idle',async()=>{
  const {env,sql}=database(),g=google();
  await drainSheets(env,{fetcher:g.fetcher});
- const cells=g.rows.get("'Orders'!A2:X2");cells[SHEET_COLUMNS.order.fields.indexOf('paid')]='Paid';
+ const cells=g.rows.get("'Orders'!A2:Z2");cells[SHEET_COLUMNS.order.fields.indexOf('paid')]='Paid';
  // A normal public directory request cannot request a job or import payments.
  assert.equal(await runScheduledSheetsSync(env,{fetcher:g.fetcher}),undefined);
  assert.equal(sql.prepare('SELECT payment_status FROM orders').get().payment_status,'pending');
@@ -93,7 +93,7 @@ test('missing/invalid credentials do not lose queued D1 records',async()=>{
 });
 test('JWT uses Google only; RAW writes preserve formulas, phone and reference strings',async()=>{
  const g=google();const client=await createSheetsClient({GOOGLE_SHEETS_SERVICE_ACCOUNT:credential},g.fetcher);await client.write('order',order);
- assert.equal(g.writes[0].range,"'Orders'!A2:X2");assert.equal(g.writes[0].values[3],order.full_name);assert.equal(g.writes[0].values[5],'09171234567');assert.equal(g.writes[0].values[9],'0012');
+ assert.equal(g.writes[0].range,"'Orders'!A2:Z2");assert.equal(g.writes[0].values[3],order.full_name);assert.equal(g.writes[0].values[5],'09171234567');assert.equal(g.writes[0].values[9],'0012');
 });
 test('lost Google reply retries the same row without duplicate append',async()=>{
  const {env,sql}=database();const g=google({lostReply:true});await drainSheets(env,{fetcher:g.fetcher});assert.equal(sql.prepare('SELECT pending FROM sheets_sync').get().pending,1);
@@ -149,16 +149,16 @@ test('membership inserts and officer updates mirror to Memberships and preserve 
 
 test('officers can mark Paid and Not paid in Sheets and the next sync imports both', async()=>{
  const {env,sql}=database();const g=google();await drainSheets(env,{fetcher:g.fetcher});
- const row=g.rows.get("'Orders'!A2:X2");assert.equal(row[19],'Not paid');row[19]='Paid';
+ const row=g.rows.get("'Orders'!A2:Z2");assert.equal(row[19],'Not paid');row[19]='Paid';
  await drainSheets(env,{fetcher:g.fetcher});assert.equal(sql.prepare('SELECT payment_status FROM orders').get().payment_status,'paid');assert.equal(sql.prepare('SELECT pending FROM sheets_sync').get().pending,0);
- row[19]='Not paid';g.rows.set("'Orders'!A2:X2",row);
+ row[19]='Not paid';g.rows.set("'Orders'!A2:Z2",row);
  await drainSheets(env,{fetcher:g.fetcher});assert.equal(sql.prepare('SELECT payment_status FROM orders').get().payment_status,'pending');
 });
 test('newer dashboard payment edits win; wrong row IDs and invalid marks never change payments',async()=>{
  const {env,sql}=database();const g=google();await drainSheets(env,{fetcher:g.fetcher});
- sql.exec("UPDATE orders SET payment_status='paid' WHERE id=1");await drainSheets(env,{fetcher:g.fetcher});assert.equal(sql.prepare('SELECT payment_status FROM orders').get().payment_status,'paid');assert.equal(g.rows.get("'Orders'!A2:X2")[19],'Paid');
- const row=g.rows.get("'Orders'!A2:X2");row[0]='999';row[19]='Not paid';await drainSheets(env,{fetcher:g.fetcher});assert.equal(sql.prepare('SELECT payment_status FROM orders').get().payment_status,'paid');
- row[0]=1;row[19]='anything';await drainSheets(env,{fetcher:g.fetcher});assert.equal(sql.prepare('SELECT payment_status FROM orders').get().payment_status,'paid');assert.equal(g.rows.get("'Orders'!A2:X2")[19],'Paid');
+ sql.exec("UPDATE orders SET payment_status='paid' WHERE id=1");await drainSheets(env,{fetcher:g.fetcher});assert.equal(sql.prepare('SELECT payment_status FROM orders').get().payment_status,'paid');assert.equal(g.rows.get("'Orders'!A2:Z2")[19],'Paid');
+ const row=g.rows.get("'Orders'!A2:Z2");row[0]='999';row[19]='Not paid';await drainSheets(env,{fetcher:g.fetcher});assert.equal(sql.prepare('SELECT payment_status FROM orders').get().payment_status,'paid');
+ row[0]=1;row[19]='anything';await drainSheets(env,{fetcher:g.fetcher});assert.equal(sql.prepare('SELECT payment_status FROM orders').get().payment_status,'paid');assert.equal(g.rows.get("'Orders'!A2:Z2")[19],'Paid');
 });
 test('Sheets payment edits verify tournaments, paid printed cards, and never charge free memberships',async()=>{
  const {env,sql}=database();const g=google();
@@ -170,4 +170,8 @@ test('Sheets payment edits verify tournaments, paid printed cards, and never cha
  await drainSheets(env,{fetcher:g.fetcher});
  assert.equal(sql.prepare('SELECT payment_status FROM registrations').get().payment_status,'verified');assert.equal(sql.prepare('SELECT payment_status FROM members WHERE printed_id=1').get().payment_status,'paid');assert.equal(sql.prepare('SELECT payment_status FROM members WHERE printed_id=0').get().payment_status,'pending');
  assert.equal(g.rows.get("'Memberships'!A3:O3")[14],'Not required');
+});
+
+test('payment reference header extends the existing 24-column Orders layout without moving columns',async()=>{
+ const oldHeader=SHEET_COLUMNS.order.fields.slice(0,24);const g=google({header:oldHeader});const client=await createSheetsClient({GOOGLE_SHEETS_SERVICE_ACCOUNT:credential},g.fetcher);await client.write('order',{...order,payment_method:'rangay',payment_reference:'BANK-REFERENCE-001'});const row=g.rows.get("'Orders'!A2:Z2");assert.equal(row[15],'rangay');assert.equal(row[24],'BANK-REFERENCE-001');assert.equal(row[19],'Not paid');
 });

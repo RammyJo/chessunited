@@ -67,6 +67,9 @@ CREATE TABLE IF NOT EXISTS orders (
   shipping_quote_json TEXT,
   payment_token_hash TEXT,
   payment_claimed_at TEXT,
+  payment_reference TEXT,
+  payment_details_json TEXT,
+  payment_sender_details TEXT,
   created_at        TEXT    NOT NULL DEFAULT (datetime('now'))
 );
 
@@ -341,3 +344,5 @@ CREATE TABLE IF NOT EXISTS sheets_cleanup (
  requested_at TEXT, completed_at TEXT, last_error TEXT, result_json TEXT
 );
 INSERT OR IGNORE INTO sheets_cleanup(id) VALUES(1);
+
+CREATE TABLE IF NOT EXISTS payment_settings (id INTEGER PRIMARY KEY CHECK(id=1),config_json TEXT NOT NULL,updated_at TEXT NOT NULL DEFAULT(datetime('now')));

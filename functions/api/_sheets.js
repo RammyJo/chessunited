@@ -9,7 +9,7 @@ const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 const enc = new TextEncoder();
 export const SHEET_COLUMNS = {
   member: { title: 'Memberships', table: 'members', fields: ['id', 'member_no', 'created_at', 'first_name', 'last_name', 'email', 'phone', 'city', 'province', 'birth_year', 'division', 'printed_id', 'gcash_ref', 'status', 'paid'] },
-  order: { title: 'Orders', table: 'orders', fields: ['id', 'order_no', 'created_at', 'full_name', 'email', 'phone', 'ship_address', 'ship_city', 'ship_province', 'ship_postcode', 'ship_country', 'courier', 'items_json', 'subtotal', 'shipping_note', 'payment_method', 'payment_status', 'fulfilment_status', 'tracking_no', 'paid', 'shipping_fee', 'total', 'gcash_ref', 'payment_claimed_at'] },
+  order: { title: 'Orders', table: 'orders', fields: ['id', 'order_no', 'created_at', 'full_name', 'email', 'phone', 'ship_address', 'ship_city', 'ship_province', 'ship_postcode', 'ship_country', 'courier', 'items_json', 'subtotal', 'shipping_note', 'payment_method', 'payment_status', 'fulfilment_status', 'tracking_no', 'paid', 'shipping_fee', 'total', 'gcash_ref', 'payment_claimed_at', 'payment_reference', 'payment_sender_details'] },
   registration: { title: 'Registrations', table: 'registrations', fields: ['id', 'created_at', 'event_slug', 'full_name', 'email', 'phone', 'division', 'club', 'member_no', 'gcash_ref', 'amount', 'payment_status', 'notes', 'paid'] },
 };
 class SyncError extends Error {}
@@ -77,7 +77,7 @@ export async function createSheetsClient(env, fetcher = fetch, deadline = Date.n
       if (!tab) throw new SyncError('sheet_tab_missing');
       if (tab.gridProperties.columnCount < spec.fields.length) await request(':batchUpdate', 'POST', { requests: [{ appendDimension: { sheetId: tab.sheetId, dimension: 'COLUMNS', length: spec.fields.length - tab.gridProperties.columnCount } }] });
       const header = (await request(rangePath(`'${spec.title}'!1:1`))).values?.[0] || [];
-      const legacyLengths = kind === 'order' ? [19,20] : [spec.fields.length - 1];
+      const legacyLengths = kind === 'order' ? [19,20,24,25] : [spec.fields.length - 1];
       const legacyHeader = legacyLengths.includes(header.length) && JSON.stringify(header) === JSON.stringify(spec.fields.slice(0, header.length));
       if (header.some(value => value !== '') && !legacyHeader && JSON.stringify(header) !== JSON.stringify(spec.fields)) throw new SyncError('sheet_headers_do_not_match');
       if (verifyWrite || legacyHeader || !header.some(value => value !== '')) await request(rangePath(`'${spec.title}'!A1`) + '?valueInputOption=RAW', 'PUT', { values: [spec.fields] });
