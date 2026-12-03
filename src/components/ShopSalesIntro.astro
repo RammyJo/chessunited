@@ -3,14 +3,14 @@ import Icon from './Icon.astro';
 import {merch,formatPeso,site} from '../data/site';
 import {merchPhotos} from '../data/images';
 const products=merch.flatMap(group=>group.items),lowest=Math.min(...products.map(item=>item.price));
-const featured=merchPhotos['tshirt'];
+const featured=merchPhotos['table-clock'];
 ---
 <header class="shop-intro"><div class="wrap shop-intro-grid"><div>
  <p class="eyebrow">Official Chess United merchandise</p><h1>Bring the club<br /><span>with you.</span></h1>
  <p class="lede">For your next game, your everyday bag and your favourite chess player. Explore club apparel, chess gear and accessories, with the full total shown before you pay.</p>
  <div class="form-actions"><a class="btn" href="#products">Shop the collection <Icon name="arrow" size={18} /></a><a class="btn btn--ghost" href="#how-to-order">How to order</a></div>
  <div class="shop-intro-facts"><span>{products.length} products</span><span>From {formatPeso(lowest)}</span><span>Prices in PHP</span></div>
-</div><div class="shop-intro-art">{featured&&<img {...featured} loading="eager" decoding="async" sizes="(max-width:800px) 85vw, 480px" />}<span class="shop-stamp">Play.<br />Wear.<br />Repeat.</span></div></div></header>
+</div><div class="shop-intro-art">{featured&&<img {...featured} loading="eager" decoding="async" sizes="(max-width:800px) 85vw, 480px" />}<span class="shop-stamp">Play.<br />Share.<br />Repeat.</span></div></div></header>
 <section class="shop-assurance" aria-label="Ordering at a glance"><div class="wrap shop-assurance-grid"><p><strong>Your total, upfront.</strong><span>Items and delivery are calculated before payment.</span></p><p><strong>Delivery or pickup.</strong><span>LBC or J&amp;T within the Philippines, or club pickup.</span></p><p><strong>A real club, ready to help.</strong><span>Save your private order link and follow its status.</span></p></div></section>
 <nav class="wrap shop-categories" aria-label="Shop categories">{merch.map((group,index)=><a href={`#category-${index}`}>{group.name} <Icon name="arrow" size={14}/></a>)}<a href={site.groupUrl} target="_blank" rel="noopener noreferrer">Ask the club <Icon name="external" size={14}/></a></nav>
 <style>
