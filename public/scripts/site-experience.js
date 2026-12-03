@@ -2,8 +2,8 @@
 (()=>{
  if(window.CUExperience)return;window.CUExperience=true;
  const audio=document.getElementById('cu-jingle'),dialog=document.getElementById('cu-entrance');if(!audio||!dialog)return;
- const KEY='cu_jingle_position_v2',SEEN='cu_entrance_v2',master=.45;
- let position=0,restored=false,navigating=false,leaving=false,awaitingGesture=false,starting=null;
+ const KEY='cu_jingle_position_v2',SEEN='cu_entrance_v3',master=.45;
+ let position=0,restored=false,navigating=false,leaving=false,awaitingGesture=false,starting=null,introTimer;
  try{position=Math.max(0,Number(sessionStorage.getItem(KEY))||0);}catch{}
  const save=()=>{try{sessionStorage.setItem(KEY,String(audio.currentTime||position));}catch{}};
  const duck=()=>{const videoPlaying=Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&!v.ended&&!v.muted&&v.volume>0);audio.volume=master*(videoPlaying?.12:1);};
@@ -15,7 +15,7 @@
   return starting;
  }
  function enterWebsite(){
-  if(leaving)return;leaving=true;try{sessionStorage.setItem(SEEN,'1');}catch{}
+  if(leaving)return;leaving=true;clearTimeout(introTimer);try{sessionStorage.setItem(SEEN,'1');}catch{}
   dialog.classList.add('is-leaving');
   const finish=()=>{if(dialog.open)dialog.close();dialog.hidden=true;const title=document.querySelector('main h1');if(title){title.tabIndex=-1;title.focus({preventScroll:true});}};
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)finish();else setTimeout(finish,430);
@@ -26,7 +26,6 @@
  audio.addEventListener('loadedmetadata',restorePosition);restorePosition();
  audio.addEventListener('timeupdate',()=>{position=audio.currentTime;save();});
  audio.addEventListener('pause',()=>{save();if(navigating)setTimeout(()=>void start(),0);});
- document.querySelector('[data-cu-enter]').addEventListener('click',enterWebsite);
  dialog.addEventListener('cancel',event=>{event.preventDefault();enterWebsite();});
  for(const event of ['play','pause','ended','volumechange'])document.addEventListener(event,e=>{if(e.target instanceof HTMLVideoElement)duck();},true);
  document.addEventListener('astro:before-swap',()=>{navigating=true;save();});
@@ -34,6 +33,9 @@
  addEventListener('pagehide',save);addEventListener('pageshow',e=>{if(e.persisted)void start();});
  for(const event of ['click','touchend','keydown'])document.addEventListener(event,e=>{if(e.isTrusted&&awaitingGesture&&audio.paused)void start();},{capture:true,passive:true});
  let seen=false;try{seen=sessionStorage.getItem(SEEN)==='1';}catch{}
- if(!seen&&typeof dialog.showModal==='function'){dialog.hidden=false;dialog.showModal();}
+ if(!seen){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)enterWebsite();
+  else if(typeof dialog.showModal==='function'){dialog.hidden=false;dialog.showModal();introTimer=setTimeout(enterWebsite,2400);}
+ }
  void start();
 })();

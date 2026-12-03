@@ -53,11 +53,12 @@ try{
  assert(await p.$eval('#cu-entrance',e=>e.open));
  assert.equal(await p.$$eval('[data-cu-music], [data-cu-play], [data-cu-quiet], #cu-music-volume',es=>es.length),0);
  assert.equal(await p.$eval('#cu-jingle',e=>e.controls),false);
- assert.match(await p.$eval('[data-cu-enter]',e=>e.textContent),/Enter Chess United/);
+ assert.equal(await p.$$eval('#cu-entrance button, #cu-entrance a, [data-cu-enter]',es=>es.length),0);
  assert.doesNotMatch(await p.$eval('#cu-entrance',e=>e.textContent),/music|jingle/i);
  assert(await p.$eval('#cu-jingle',e=>e.paused),'Fresh browser blocks sound until a gesture');
  await p.screenshot({path:'/tmp/chess-jingle-entrance-mobile.png'});
- await p.click('[data-cu-enter]');await p.waitForFunction(()=>!document.getElementById('cu-entrance').open);await playing(p);
+ await p.waitForFunction(()=>!document.getElementById('cu-entrance').open,{timeout:5000});
+ assert(await p.$eval('#cu-jingle',e=>e.paused),'Automatic entrance must finish even when audio is blocked');await p.click('main h1');await playing(p);
  await p.evaluate(()=>window.__audio=document.getElementById('cu-jingle'));
  for(const path of ['/events/','/membership/','/shop/','/videos/','/about/','/']){
   const time=await p.$eval('#cu-jingle',e=>e.currentTime);await route(p,path);await playing(p);
@@ -91,18 +92,18 @@ try{
  await p.$eval('#cu-jingle',e=>e.currentTime=30);await p.waitForFunction(()=>Number(sessionStorage.getItem('cu_jingle_position_v2'))>=30);await p.reload({waitUntil:'networkidle2'});assert.equal(await p.$eval('#cu-entrance',e=>e.open),false);if(await p.$eval('#cu-jingle',e=>e.paused))await p.click('main h1');await playing(p);assert(await p.$eval('#cu-jingle',e=>e.currentTime>=30));
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:'/tmp/chess-jingle-player-mobile.png'});
  assert.equal(analytics,0,'Automated browsers remain excluded from analytics');
- // Website entry via Escape works independently of audio permission or a music choice.
- const small=await b.newPage();await small.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await small.setViewport({width:320,height:568});await small.goto(base+'/',{waitUntil:'networkidle2'});await small.keyboard.press('Escape');assert.equal(await small.$eval('#cu-entrance',e=>e.open),false);await small.click('main h1');await playing(small);await small.reload({waitUntil:'networkidle2'});assert.equal(await small.$eval('#cu-entrance',e=>e.open),false);await small.close();
+ // Reduced motion reveals the website immediately, without input or animation.
+ const small=await b.newPage();await small.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await small.setViewport({width:320,height:568});await small.goto(base+'/',{waitUntil:'networkidle2'});assert.equal(await small.$eval('#cu-entrance',e=>e.open),false);await small.click('main h1');await playing(small);await small.reload({waitUntil:'networkidle2'});assert.equal(await small.$eval('#cu-entrance',e=>e.open),false);await small.close();
  const nojs=await b.newPage();await nojs.setJavaScriptEnabled(false);await nojs.goto(base+'/',{waitUntil:'domcontentloaded'});assert.equal(await nojs.$eval('#cu-entrance',e=>e.open),false);assert(await nojs.$('main h1'));await nojs.close();
- const tracked=await b.newPage();await tracked.evaluateOnNewDocument(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});sessionStorage.setItem('cu_entrance_v2','1');});
+ const tracked=await b.newPage();await tracked.evaluateOnNewDocument(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});sessionStorage.setItem('cu_entrance_v3','1');});
  const opens=[];await tracked.setRequestInterception(true);tracked.on('request',r=>{if(new URL(r.url()).pathname==='/api/analytics'&&r.method()==='POST'){const body=JSON.parse(r.postData());if(body.kind==='open')opens.push(body.path);return r.respond({status:200,contentType:'application/json',body:'{"ok":true}'});}r.continue();});
  await tracked.goto(base+'/',{waitUntil:'networkidle2'});await tracked.evaluate(()=>window.__audio=document.getElementById('cu-jingle'));for(const path of ['/events/','/membership/','/events/'])await route(tracked,path);assert.deepEqual(opens,['/','/events/','/membership/','/events/']);await tracked.close();
- const stream=await b.newPage();await stream.evaluateOnNewDocument(()=>{sessionStorage.setItem('cu_entrance_v2','1');const native=HTMLMediaElement.prototype.canPlayType;HTMLMediaElement.prototype.canPlayType=function(type){return type.includes('mpegurl')?'':native.call(this,type);};});
+ const stream=await b.newPage();await stream.evaluateOnNewDocument(()=>{sessionStorage.setItem('cu_entrance_v3','1');const native=HTMLMediaElement.prototype.canPlayType;HTMLMediaElement.prototype.canPlayType=function(type){return type.includes('mpegurl')?'':native.call(this,type);};});
  await stream.goto(base+'/videos/',{waitUntil:'networkidle2'});await stream.evaluate(()=>window.__audio=document.getElementById('cu-jingle'));for(let i=0;i<2;i++){await stream.click('[data-stream-play]:not([hidden])');await stream.waitForFunction(()=>Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&v.currentTime>0),{timeout:30000});await route(stream,'/about/');await route(stream,'/videos/');}await stream.close();
  assert.deepEqual(errors,[]);console.log('PASS: blocked autoplay, entrance, navigation/history, background tab, looping, no player controls, reload, repeated registration/checkout/gallery/HLS, CSP, no-JS and reduced motion. API fixtures only.');
 }finally{await b.close();}
 b=await browser('no-user-gesture-required');try{
  const p=await b.newPage();await p.evaluateOnNewDocument(()=>sessionStorage.setItem('cu_jingle_v1',JSON.stringify({wanted:false,muted:true,volume:0})));
- await p.goto(base+'/',{waitUntil:'networkidle2'});await playing(p);assert(await p.$eval('#cu-entrance',e=>e.open));assert.equal(await p.$eval('#cu-jingle',e=>e.muted),false);const before=await p.$eval('#cu-jingle',e=>e.currentTime);await p.click('[data-cu-enter]');await p.waitForFunction(()=>!document.getElementById('cu-entrance').open);assert(await p.$eval('#cu-jingle',(e,t)=>!e.paused&&e.currentTime>=t,before));console.log('PASS: permitted autoplay starts before website entry; entry preserves playback; previous player preferences do not disable the new automatic experience.');
+ await p.goto(base+'/',{waitUntil:'networkidle2'});await playing(p);assert(await p.$eval('#cu-entrance',e=>e.open));assert.equal(await p.$eval('#cu-jingle',e=>e.muted),false);const before=await p.$eval('#cu-jingle',e=>e.currentTime);await p.waitForFunction(()=>!document.getElementById('cu-entrance').open,{timeout:5000});assert(await p.$eval('#cu-jingle',(e,t)=>!e.paused&&e.currentTime>=t,before));console.log('PASS: permitted autoplay continues through automatic website reveal; previous player preferences do not disable the new automatic experience.');
 }finally{await b.close();}
 server?.close();
