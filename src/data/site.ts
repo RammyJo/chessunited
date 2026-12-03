@@ -63,8 +63,9 @@ export const site = {
   name: 'Chess United',
   legalName: 'Chess United',
   tagline: 'Chess for everyone.',
+  mission: 'CHESS UNITED is a Global Movement to promote CHESS ADVOCACY globally',
   description:
-    'Community chess in San Fernando City, La Union. Weekly Saturday play at SM City La Union, plus age-division tournaments with cash prizes.',
+    'CHESS UNITED is a Global Movement to promote CHESS ADVOCACY globally.',
   city: 'San Fernando City',
   region: 'La Union',
   country: 'Philippines',
@@ -410,8 +411,8 @@ export const merch: MerchGroup[] = [
     name: 'Apparel',
     blurb: 'Club colours for tournament day and everywhere else.',
     items: [
-      { id: 'tshirt', name: 'T-shirt', price: 300, sizes: ['S', 'M', 'L', 'XL', 'XXL'] },
-      { id: 'polo-shirt', name: 'Polo shirt', price: 400 },
+      { id: 'tshirt', name: 'Cotton T-shirt', price: 300, sizes: ['S', 'M', 'L', 'XL', 'XXL'] },
+      { id: 'polo-shirt', name: 'Polo shirt', price: 500 },
       { id: 'sublimation-shirt', name: 'Sublimation shirt', price: 600 },
       { id: 'cap', name: 'Cap', price: 150 },
     ],

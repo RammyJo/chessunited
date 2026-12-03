@@ -12,16 +12,16 @@ import { scriptUrl } from '../lib/assets';
 const origin = Astro.site ?? new URL('https://chessunitedglobal.com');
 const abs = (path: string) => new URL(path, origin).href;
 const archiveSchema = {
-  '@context':'https://schema.org','@type':'CollectionPage',name:'Elyu chess events archive',url:abs('/events/'),
+  '@context':'https://schema.org','@type':'CollectionPage',name:'Chess events and permanent archive',url:abs('/events/'),
   mainEntity:{'@type':'ItemList',itemListElement:eventArchive.map((event,index)=>({'@type':'ListItem',position:index+1,name:event.name,url:abs(eventPath(event))}))},
 };
 ---
-<Base title="Elyu chess events & permanent archive — Chess United" description="Explore present and past chess events in La Union. Tournament posters, dates, coaching visits and published results stay in the permanent Elyu archive." jsonLd={[archiveSchema,saturdayJsonLd(origin.href)]}>
+<Base title="Chess events & permanent archive — Chess United" description="Explore present and past chess events across the Chess United community. Tournament dates, posters, coaching visits and results stay in the permanent archive." jsonLd={[archiveSchema,saturdayJsonLd(origin.href)]}>
   <Header />
   <main id="main">
     <header class="page-hero"><div class="wrap">
-      <p class="eyebrow">La Union · The chess calendar</p><h1>Elyu chess events.</h1>
-      <p class="lede">Find your next tournament and revisit the games that came before. Chess United 1.0, 2.0, 3.0 and events across La Union, together in one permanent archive.</p>
+      <p class="eyebrow">The chess calendar</p><h1>Chess events.</h1>
+      <p class="lede">Find your next tournament and revisit the games that came before. Chess United 1.0, 2.0, 3.0 and tournaments across our community, together in one permanent archive.</p>
       <nav class="event-actions" aria-label="Event sections"><a class="btn" href="#present-events">Present Events <Icon name="arrow" size={16} /></a><a class="btn btn--ghost" href="#past-events">Past Events</a><a class="text-link" href="#saturday-chess">Weekly chess <Icon name="calendar" size={15} /></a></nav>
     </div></header>
     <EventArchive />

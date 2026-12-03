@@ -40,7 +40,7 @@ test('archive keeps multi-day events present through their last Manila day', () 
   assert.equal(eventPhase(championship, manilaToday(new Date('2026-11-29T15:59:59Z'))), 'present');
   assert.equal(eventPhase(championship, manilaToday(new Date('2026-11-29T16:00:00Z'))), 'past');
   assert.equal(regionalEvents.find(event => event.slug === 'first-la-union-chessmate-2025').date, '2025-12-06');
-  assert.equal(regionalEvents.length, 5, 'Expiration does not delete source records');
+  for(const slug of ['peoples-city-chess-2026','coach-henry-youth-visit-2026','agkaysa-cup-2026','elyu-open-kiddies-2026','first-la-union-chessmate-2025'])assert.ok(regionalEvents.some(event=>event.slug===slug),'Expiration does not delete '+slug);
 });
 
 test('poster-sourced calendars include both championship days without inventing hours', async () => {

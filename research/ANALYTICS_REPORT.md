@@ -1,6 +1,6 @@
 # Website analytics — 28 November 2026
 
-The owner's unlisted `/analytics/` report covers all five requested areas: traffic sources, active time, pages/tabs, exit pages and form problems, and new versus returning visits. It remains noindex, absent from navigation/sitemap and public to anyone with its link; no login is required. The existing site-open counter, date-only presentation, daily/weekly/monthly/yearly grouping, date filters, charts and 30-second refresh remain.
+The `/analytics/` report covers all five requested areas: traffic sources, active time, pages/tabs, exit pages and form problems, and new versus returning visits. At the owner’s request on 4 December 2026, About now links to the report. It remains noindex and absent from the main navigation/sitemap, with public access and no login required. The existing site-open counter, date-only presentation, daily/weekly/monthly/yearly grouping, date filters, charts and 30-second refresh remain.
 
 ## Coverage and definitions
 

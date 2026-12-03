@@ -5,7 +5,7 @@ import ArchiveEventCard from './ArchiveEventCard.astro';
 <div data-event-archive>
   <section class="section" id="present-events" aria-labelledby="present-events-title">
     <div class="wrap">
-      <div class="section-head"><div><p class="eyebrow">On the calendar</p><h2 id="present-events-title">Present Events</h2></div><p class="lede">Tournaments and coaching in Elyu, plus Chess United’s away dates.</p></div>
+      <div class="section-head"><div><p class="eyebrow">On the calendar</p><h2 id="present-events-title">Present Events</h2></div><p class="lede">Tournaments and coaching across our chess community, including Elyu, Baguio and Chess United’s away dates.</p></div>
       <div class="archive-grid" data-archive-list="present">{presentEvents.map(event => <ArchiveEventCard event={event} archive />)}</div>
       <p class="note-box" data-archive-empty="present" hidden={presentEvents.length > 0}>No present events are listed. Weekly Saturday chess continues below.</p>
     </div>

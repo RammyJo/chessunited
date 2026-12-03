@@ -1,5 +1,19 @@
-/** Poster facts transcribed from chessunited 2.zip. Never remove expired records. */
+/** Facts transcribed from supplied tournament posters. Never remove expired records. */
 export const regionalEvents = [
+  {
+    slug: 'baguio-center-mall-64th-non-master-2026',
+    name: '64th Non-Master Chess Tournament · Holiday Season Cup',
+    shortName: 'Baguio Holiday Season Cup', kind: 'Tournament', scope: 'Philippines',
+    date: '2026-12-05', endDate: '2026-12-05', dateLabel: 'Saturday, 5 December 2026',
+    calendarUpdated: '20261204T000000Z', calendarSequence: 1,
+    venue: 'Baguio Center Mall', locality: 'Baguio City', region: 'Cordillera Administrative Region',
+    organizer: 'Baguio Center Mall, in cooperation with Knight and Minds Association Inc.',
+    description: 'Baguio Center Mall’s 64th Non-Master Chess Tournament, the Holiday Season Cup, takes place on 5 December 2026. Late registration runs from 3–5 December: Kiddies PHP350; Open PHP400. On tournament day, register by 9 AM or before Round 1 pairing. Registration is at the fifth-floor administration office; contact Arnie Ignacio for details.',
+    format: 'Rapid · 15 minutes + 3 seconds increment',
+    categories: 'Open Division · Kiddies Division (FIDE rated). Early registration, 16 November–2 December: Kiddies PHP250, Open PHP300. Late registration, 3–5 December: Kiddies PHP350, Open PHP400.',
+    prizes: 'Open champion: PHP7,000 + trophy. Kiddies champion: PHP5,000 + trophy. Additional placings and special awards are listed on the official poster.',
+    contacts: [{ name: 'Arnie Ignacio', phone: '09232825990' }],
+  },
   {
     slug: 'peoples-city-chess-2026', name: 'People’s City Chess Championships',
     shortName: 'People’s City Chess', kind: 'Tournament', scope: 'Elyu',

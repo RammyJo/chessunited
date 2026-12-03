@@ -164,30 +164,10 @@ icon.resize((192, 192), Image.LANCZOS).save(OUT / "icon-192.png", "PNG", optimiz
 icon.resize((64, 64), Image.LANCZOS).save(OUT / "favicon-64.png", "PNG", optimize=True)
 icon.resize((180, 180), Image.LANCZOS).save(OUT / "apple-touch-icon.png", "PNG", optimize=True)
 
-# OG card 1200x630 — painted only in the three brand colours and their derivatives
-og = Image.new("RGB", (1200, 630), "#0a1533")
-d = ImageDraw.Draw(og)
-# checkerboard band
-sq = 30
-for y in range(0, 630, sq):
-    for x in range(0, 1200, sq):
-        if (x // sq + y // sq) % 2 == 0:
-            d.rectangle([x, y, x + sq, y + sq], fill="#16244c")
-# logo on the right
-badge = logo.resize((470, 470), Image.LANCZOS)
-og.paste(badge, (700, 80))
-try:
-    display = ImageFont.truetype("C:/Windows/Fonts/ariblk.ttf", 92)
-    small = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 30)
-    body = ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 26)
-except Exception:
-    display = small = body = None
-d.text((70, 120), "CHESS", font=display, fill="#ffffff")
-d.text((70, 212), "FOR", font=display, fill="#ffffff")
-d.text((70, 304), "EVERYONE.", font=display, fill="#f7e42e")
-d.text((74, 430), "SAN FERNANDO CITY  ·  LA UNION", font=small, fill="#4bbced")
-d.text((74, 480), "Two weekly tables every Saturday  ·  from 10 AM", font=body, fill="#d7ecf7")
-og.save(OUT / "og.jpg", "JPEG", quality=88, optimize=True, progressive=True)
+# Preserve the approved global mission sharing image when rebuilding photos.
+# Artwork was edited using image generation; do not restore the old local-only card.
+from shutil import copyfile
+copyfile(OUT / "og-global-mission.jpg", OUT / "og.jpg")
 
 (ROOT / "research" / "image-manifest.json").write_text(json.dumps(manifest, indent=2))
 print(json.dumps({k: len(v.get("sizes", [])) for k, v in manifest.items()}, indent=2))

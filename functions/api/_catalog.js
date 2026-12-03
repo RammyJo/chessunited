@@ -13,12 +13,12 @@
 /** Club merchandise, exactly as published on the club's price list. */
 export const CATALOG = {
   tshirt: {
-    name: 'T-shirt',
+    name: 'Cotton T-shirt',
     price: 300,
     group: 'Apparel',
     options: { label: 'Size', values: ['S', 'M', 'L', 'XL', 'XXL'] },
   },
-  'polo-shirt': { name: 'Polo shirt', price: 400, group: 'Apparel' },
+  'polo-shirt': { name: 'Polo shirt', price: 500, group: 'Apparel' },
   'sublimation-shirt': { name: 'Sublimation shirt', price: 600, group: 'Apparel' },
   cap: { name: 'Cap', price: 150, group: 'Apparel' },
   'chess-set': { name: 'Chess set', price: 800, group: 'Chess gear' },

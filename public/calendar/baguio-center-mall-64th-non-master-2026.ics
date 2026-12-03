@@ -1,0 +1,27 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Chess United//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:baguio-center-mall-64th-non-master-2026@chessunited
+DTSTAMP:20261204T000000Z
+LAST-MODIFIED:20261204T000000Z
+SEQUENCE:1
+DTSTART;VALUE=DATE:20261205
+DTEND;VALUE=DATE:20261206
+SUMMARY:64th Non-Master Chess Tournament · Holiday Season Cup
+LOCATION:Baguio Center Mall\, Baguio City\, Cordillera Administrative Regio
+ n
+DESCRIPTION:Baguio Center Mall’s 64th Non-Master Chess Tournament\, the H
+ oliday Season Cup\, takes place on 5 December 2026. Late registration runs
+  from 3–5 December: Kiddies PHP350\; Open PHP400. On tournament day\, re
+ gister by 9 AM or before Round 1 pairing. Registration is at the fifth-flo
+ or administration office\; contact Arnie Ignacio for details.\n\nArnie Ign
+ acio: 09232825990
+URL:https://chessunitedglobal.com/events/baguio-center-mall-64th-non-master
+ -2026/
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR
