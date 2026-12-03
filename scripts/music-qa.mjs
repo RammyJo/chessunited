@@ -51,6 +51,10 @@ try{
  });
  await p.goto(base+'/',{waitUntil:'networkidle2'});
  assert(await p.$eval('#cu-entrance',e=>e.open));
+ assert.equal(await p.$$eval('[data-cu-music], [data-cu-play], [data-cu-quiet], #cu-music-volume',es=>es.length),0);
+ assert.equal(await p.$eval('#cu-jingle',e=>e.controls),false);
+ assert.match(await p.$eval('[data-cu-enter]',e=>e.textContent),/Enter Chess United/);
+ assert.doesNotMatch(await p.$eval('#cu-entrance',e=>e.textContent),/music|jingle/i);
  assert(await p.$eval('#cu-jingle',e=>e.paused),'Fresh browser blocks sound until a gesture');
  await p.screenshot({path:'/tmp/chess-jingle-entrance-mobile.png'});
  await p.click('[data-cu-enter]');await p.waitForFunction(()=>!document.getElementById('cu-entrance').open);await playing(p);
@@ -59,14 +63,10 @@ try{
   const time=await p.$eval('#cu-jingle',e=>e.currentTime);await route(p,path);await playing(p);
   assert(await p.$eval('#cu-jingle',(e,t)=>e.currentTime>=t,time));assert.equal(await p.$eval('#cu-entrance',e=>e.open),false);
  }
- await p.goBack();await p.waitForFunction(()=>location.pathname==='/about/');assert(await p.evaluate(()=>document.getElementById('cu-jingle')===__audio));await playing(p);
- await p.goForward();await p.waitForFunction(()=>location.pathname==='/');await playing(p);
+ await p.goBack();await p.waitForFunction(()=>location.pathname==='/about/');await p.waitForNetworkIdle({idleTime:450});assert(await p.evaluate(()=>document.getElementById('cu-jingle')===__audio));await playing(p);
+ await p.goForward();await p.waitForFunction(()=>location.pathname==='/');await p.waitForNetworkIdle({idleTime:450});await playing(p);
  const time=await p.$eval('#cu-jingle',e=>e.currentTime);const other=await b.newPage();await other.goto('about:blank');await new Promise(r=>setTimeout(r,500));await p.bringToFront();assert(await p.$eval('#cu-jingle',(e,t)=>!e.paused&&e.currentTime>t,time));await other.close();
- await p.click('[data-cu-settings]');await p.$eval('#cu-music-volume',e=>{e.value='30';e.dispatchEvent(new Event('input',{bubbles:true}));});
- assert.equal(await p.$eval('#cu-jingle',e=>e.volume),.3);await p.click('[data-cu-mute]');assert(await p.$eval('#cu-jingle',e=>e.muted));
- await route(p,'/membership/');assert(await p.$eval('#cu-jingle',e=>e.muted));await p.click('[data-cu-settings]');await p.click('[data-cu-mute]');
- await p.click('[data-cu-play]');assert(await p.$eval('#cu-jingle',e=>e.paused));await route(p,'/events/');assert(await p.$eval('#cu-jingle',e=>e.paused));
- await p.click('[data-cu-play]');await playing(p);
+ assert.equal(await p.$eval('#cu-jingle',e=>e.volume),.45);
  // A real decode near the end must loop without rebuilding the player.
  await p.waitForFunction(()=>{const a=document.getElementById('cu-jingle');return a.seekable.length&&a.seekable.end(0)>=a.duration-.1;});
  await p.$eval('#cu-jingle',e=>e.currentTime=e.duration-.25);await p.waitForFunction(()=>document.getElementById('cu-jingle').currentTime<3);await playing(p);
@@ -85,22 +85,24 @@ try{
  // Gallery and HLS adapter must initialize again after a route revisit.
  await route(p,'/gallery/');await p.click('[data-lightbox]');await p.waitForSelector('[data-lightbox-dialog][open]');await p.keyboard.press('Escape');await route(p,'/about/');await route(p,'/gallery/');await p.click('[data-lightbox]');await p.waitForSelector('[data-lightbox-dialog][open]');await p.keyboard.press('Escape');
  for(let i=0;i<2;i++){
-  await route(p,'/videos/');const launch=await p.$('[data-stream-play]:not([hidden])');if(launch)await launch.click();else await p.$eval('[data-video-kind="hls"]',v=>v.play());{await p.waitForFunction(()=>Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&v.currentTime>0),{timeout:30000});assert(await p.$eval('#cu-jingle',e=>Math.abs(e.volume-.036)<.001));}
-  await route(p,'/about/');assert.equal(await p.$eval('#cu-jingle',e=>e.volume),.3);await playing(p);
+  await route(p,'/videos/');const launch=await p.$('[data-stream-play]:not([hidden])');if(launch)await launch.click();else await p.$eval('[data-video-kind="hls"]',v=>v.play());{await p.waitForFunction(()=>Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&v.currentTime>0),{timeout:30000});assert(await p.$eval('#cu-jingle',e=>Math.abs(e.volume-.054)<.001));}
+  await route(p,'/about/');assert.equal(await p.$eval('#cu-jingle',e=>e.volume),.45);await playing(p);
  }
- await p.$eval('#cu-jingle',e=>e.currentTime=30);await p.waitForFunction(()=>JSON.parse(sessionStorage.getItem('cu_jingle_v1')).position>=30);await p.reload({waitUntil:'networkidle2'});assert.equal(await p.$eval('#cu-entrance',e=>e.open),false);if(await p.$eval('#cu-jingle',e=>e.paused))await p.click('[data-cu-play]');await playing(p);assert(await p.$eval('#cu-jingle',e=>e.currentTime>=30));
+ await p.$eval('#cu-jingle',e=>e.currentTime=30);await p.waitForFunction(()=>Number(sessionStorage.getItem('cu_jingle_position_v2'))>=30);await p.reload({waitUntil:'networkidle2'});assert.equal(await p.$eval('#cu-entrance',e=>e.open),false);if(await p.$eval('#cu-jingle',e=>e.paused))await p.click('main h1');await playing(p);assert(await p.$eval('#cu-jingle',e=>e.currentTime>=30));
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:'/tmp/chess-jingle-player-mobile.png'});
  assert.equal(analytics,0,'Automated browsers remain excluded from analytics');
- // Quiet choice remains quiet across routes and reload, with accessible Escape.
- const quiet=await b.newPage();await quiet.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await quiet.setViewport({width:320,height:568});await quiet.goto(base+'/',{waitUntil:'networkidle2'});await quiet.keyboard.press('Escape');assert.equal(await quiet.$eval('#cu-entrance',e=>e.open),false);assert(await quiet.$eval('#cu-jingle',e=>e.paused));await quiet.reload({waitUntil:'networkidle2'});assert.equal(await quiet.$eval('#cu-entrance',e=>e.open),false);assert(await quiet.$eval('#cu-jingle',e=>e.paused));await quiet.close();
+ // Website entry via Escape works independently of audio permission or a music choice.
+ const small=await b.newPage();await small.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await small.setViewport({width:320,height:568});await small.goto(base+'/',{waitUntil:'networkidle2'});await small.keyboard.press('Escape');assert.equal(await small.$eval('#cu-entrance',e=>e.open),false);await small.click('main h1');await playing(small);await small.reload({waitUntil:'networkidle2'});assert.equal(await small.$eval('#cu-entrance',e=>e.open),false);await small.close();
  const nojs=await b.newPage();await nojs.setJavaScriptEnabled(false);await nojs.goto(base+'/',{waitUntil:'domcontentloaded'});assert.equal(await nojs.$eval('#cu-entrance',e=>e.open),false);assert(await nojs.$('main h1'));await nojs.close();
- const tracked=await b.newPage();await tracked.evaluateOnNewDocument(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});sessionStorage.setItem('cu_entrance_v1','1');sessionStorage.setItem('cu_jingle_v1',JSON.stringify({wanted:false}));});
+ const tracked=await b.newPage();await tracked.evaluateOnNewDocument(()=>{Object.defineProperty(navigator,'webdriver',{get:()=>false});sessionStorage.setItem('cu_entrance_v2','1');});
  const opens=[];await tracked.setRequestInterception(true);tracked.on('request',r=>{if(new URL(r.url()).pathname==='/api/analytics'&&r.method()==='POST'){const body=JSON.parse(r.postData());if(body.kind==='open')opens.push(body.path);return r.respond({status:200,contentType:'application/json',body:'{"ok":true}'});}r.continue();});
  await tracked.goto(base+'/',{waitUntil:'networkidle2'});await tracked.evaluate(()=>window.__audio=document.getElementById('cu-jingle'));for(const path of ['/events/','/membership/','/events/'])await route(tracked,path);assert.deepEqual(opens,['/','/events/','/membership/','/events/']);await tracked.close();
- const stream=await b.newPage();await stream.evaluateOnNewDocument(()=>{sessionStorage.setItem('cu_entrance_v1','1');sessionStorage.setItem('cu_jingle_v1',JSON.stringify({wanted:false}));const native=HTMLMediaElement.prototype.canPlayType;HTMLMediaElement.prototype.canPlayType=function(type){return type.includes('mpegurl')?'':native.call(this,type);};});
+ const stream=await b.newPage();await stream.evaluateOnNewDocument(()=>{sessionStorage.setItem('cu_entrance_v2','1');const native=HTMLMediaElement.prototype.canPlayType;HTMLMediaElement.prototype.canPlayType=function(type){return type.includes('mpegurl')?'':native.call(this,type);};});
  await stream.goto(base+'/videos/',{waitUntil:'networkidle2'});await stream.evaluate(()=>window.__audio=document.getElementById('cu-jingle'));for(let i=0;i<2;i++){await stream.click('[data-stream-play]:not([hidden])');await stream.waitForFunction(()=>Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&v.currentTime>0),{timeout:30000});await route(stream,'/about/');await route(stream,'/videos/');}await stream.close();
- assert.deepEqual(errors,[]);console.log('PASS: blocked autoplay, entrance, navigation/history, background tab, looping, controls, reload, repeated registration/checkout/gallery/HLS, CSP, no-JS and reduced motion. API fixtures only.');
+ assert.deepEqual(errors,[]);console.log('PASS: blocked autoplay, entrance, navigation/history, background tab, looping, no player controls, reload, repeated registration/checkout/gallery/HLS, CSP, no-JS and reduced motion. API fixtures only.');
 }finally{await b.close();}
-b=await browser('no-user-gesture-required');try{const p=await b.newPage();await p.goto(base+'/',{waitUntil:'networkidle2'});await playing(p);assert(await p.$eval('#cu-entrance',e=>e.open));await p.click('[data-cu-quiet]');assert(await p.$eval('#cu-jingle',e=>e.paused));console.log('PASS: permitted autoplay starts immediately; quiet entrance stops it.');}finally{await b.close();}
-
+b=await browser('no-user-gesture-required');try{
+ const p=await b.newPage();await p.evaluateOnNewDocument(()=>sessionStorage.setItem('cu_jingle_v1',JSON.stringify({wanted:false,muted:true,volume:0})));
+ await p.goto(base+'/',{waitUntil:'networkidle2'});await playing(p);assert(await p.$eval('#cu-entrance',e=>e.open));assert.equal(await p.$eval('#cu-jingle',e=>e.muted),false);const before=await p.$eval('#cu-jingle',e=>e.currentTime);await p.click('[data-cu-enter]');await p.waitForFunction(()=>!document.getElementById('cu-entrance').open);assert(await p.$eval('#cu-jingle',(e,t)=>!e.paused&&e.currentTime>=t,before));console.log('PASS: permitted autoplay starts before website entry; entry preserves playback; previous player preferences do not disable the new automatic experience.');
+}finally{await b.close();}
 server?.close();

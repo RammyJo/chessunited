@@ -77,7 +77,7 @@ for (const viewport of viewports) {
 
     // The welcome experience has its own music QA. Exercise the page behind it here.
     if (await page.$eval('#cu-entrance', dialog => dialog.open)) {
-      await page.click('[data-cu-quiet]');
+      await page.click('[data-cu-enter]');
       await page.waitForFunction(() => !document.getElementById('cu-entrance').open);
     }
 
