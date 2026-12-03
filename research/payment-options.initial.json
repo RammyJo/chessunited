@@ -1,7 +1,21 @@
 {
-  "rangay": {"enabled": true, "accountName": "RICKY SHETTY", "accountNumber": "130251006763"},
-  "producers": {"enabled": false, "accountName": "", "accountNumber": ""},
-  "paypal": {"enabled": true, "businessName": "Ricky Shetty", "email": "tokyoricky@gmail.com", "link": "", "businessConfirmed": false},
+  "rangay": {
+    "enabled": true,
+    "accountName": "RICKY SHETTY",
+    "accountNumber": "01-51-0001305-1"
+  },
+  "producers": {
+    "enabled": false,
+    "accountName": "RICKY SHETTY",
+    "accountNumber": "130251006763"
+  },
+  "paypal": {
+    "enabled": true,
+    "businessName": "Ricky Shetty",
+    "email": "tokyoricky@gmail.com",
+    "link": "",
+    "businessConfirmed": false
+  },
   "remittance": {
     "enabled": true,
     "recipientName": "Ricky Shetty",
