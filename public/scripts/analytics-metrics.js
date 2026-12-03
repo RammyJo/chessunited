@@ -5,7 +5,7 @@ export function shiftDate(value, days) { const date=toDate(value); date.setUTCDa
 export function validDate(value) { return typeof value==='string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(toDate(value).valueOf()) && dateKey(toDate(value))===value; }
 export function manilaDate(now=new Date()) { return new Date(now.valueOf()+8*3600000).toISOString().slice(0,10); }
 export function publicPath(path) {
- return typeof path==='string' && (['/','/events/','/videos/','/gallery/','/shop/','/about/','/visit/','/membership/','/partners/'].includes(path) || /^\/events\/[a-z0-9-]{1,80}\/$/.test(path));
+ return typeof path==='string' && (['/','/events/','/videos/','/gallery/','/shop/','/about/','/visit/','/membership/','/register/','/partners/'].includes(path) || /^\/events\/[a-z0-9-]{1,80}\/$/.test(path));
 }
 export function fillDays(rows, from, to) {
  const byDate=new Map(rows.map(row=>[row.date,row]));const days=[];

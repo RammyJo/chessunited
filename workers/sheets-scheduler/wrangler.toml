@@ -21,3 +21,7 @@ invocation_logs = true
 
 [observability.traces]
 enabled = true
+
+# Transactional registration notices; Cloudflare verified destinations only.
+[[send_email]]
+name = "REGISTRATION_EMAIL"

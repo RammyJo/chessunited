@@ -1,3 +1,4 @@
+import {runEventSheetWork} from './_event-sheets.js';
 import {clubSetup,LEGACY_TOURNAMENT_TAB} from './_club-registration.js';
 import {runClubSheetWork,verifyClubHeaders} from './_club-sheets.js';
 import {pendingSheetsCleanup,runSheetsCleanup} from './_sheets-cleanup.js';
@@ -144,6 +145,8 @@ export async function syncStatus(env) {
   const club=await clubSetup(env);
   const clubStats=club?await env.DB.prepare('SELECT COUNT(*) AS total,COALESCE(SUM(pending),0) AS pending FROM club_registrations').first():{total:0,pending:0};
   stats.total+=clubStats.total;stats.pending+=clubStats.pending;
+  const eventStats=await env.DB.prepare('SELECT COUNT(*) AS total,COALESCE(SUM(pending),0) AS pending,COALESCE(SUM(CASE WHEN last_error IS NOT NULL THEN 1 ELSE 0 END),0) AS failed FROM event_registrations').first();
+  stats.total+=eventStats.total;stats.pending+=eventStats.pending;stats.failed+=eventStats.failed;
   return { configured: config.configured, issue: config.issue || null, ...stats, clubRegistration:{enabled:!!club?.enabled,ready:!!club?.reset_completed,pending:clubStats.pending}, lastError: failure?.last_error || club?.last_error || null,
     schedule: { ...schedule, healthy: !!schedule?.lastTick && !!schedule?.lastRun && Date.now()-schedule.lastTick<15*60*1000 && Date.now()-schedule.lastRun<15*60*1000 && !schedule.lastError } };
 }
@@ -189,8 +192,10 @@ export async function drainSheets(env, { fetcher = fetch, deadline = Date.now() 
     if(cleanup){const client=await createSheetsClient(env,fetcher,deadline);return{processed,checked,...await runSheetsCleanup(env,client,cleanup,SHEET_COLUMNS)};}
     const candidates = (await env.DB.prepare('SELECT kind,record_id,version,paid_snapshot FROM sheets_sync ORDER BY payment_checked_at, kind, record_id LIMIT 40').all()).results || [];
     const setup=await clubSetup(env);
-    if (!candidates.length && !setup?.enabled) return { processed, checked };
+    // The dedicated December event tab also needs background work when legacy queues are empty.
     const client = await createSheetsClient(env, fetcher, deadline);
+    const eventWork=await runEventSheetWork(env,client,deadline);
+    processed+=eventWork.processed;
     const clubWork=await runClubSheetWork(env,client,deadline);
     processed+=clubWork.processed;
     const legacyBlocked=clubWork.blocked && !(await clubSetup(env))?.reset_completed;
@@ -198,7 +203,7 @@ export async function drainSheets(env, { fetcher = fetch, deadline = Date.now() 
     await pullPaymentMarks(env, client, readable);
     checked = readable.length;
     const jobs = (await env.DB.prepare(legacyBlocked?"SELECT * FROM sheets_sync WHERE pending=1 AND kind!='registration' ORDER BY attempts,record_id,kind LIMIT 3":'SELECT * FROM sheets_sync WHERE pending=1 ORDER BY attempts,record_id,kind LIMIT 3').all()).results || [];
-    if (!jobs.length) return { processed, checked,...(clubWork.issue?{issue:clubWork.issue}:{}) };
+    if (!jobs.length) return { processed, checked,...((eventWork.issue||clubWork.issue)?{issue:eventWork.issue||clubWork.issue}:{}) };
     for (const job of jobs) {
       if (Date.now() > deadline - 1000) break;
       try {
@@ -217,7 +222,7 @@ export async function drainSheets(env, { fetcher = fetch, deadline = Date.now() 
         return { processed, issue: code };
       }
     }
-    return { processed, checked,...(clubWork.issue?{issue:clubWork.issue}:{}) };
+    return { processed, checked,...((eventWork.issue||clubWork.issue)?{issue:eventWork.issue||clubWork.issue}:{}) };
   } catch (error) {
     const code = error instanceof SyncError ? error.message : 'sync_internal_error';
     await env.DB.prepare(`UPDATE sheets_sync SET attempts = attempts + 1, last_error = ? WHERE (kind,record_id) =

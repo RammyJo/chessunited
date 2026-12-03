@@ -54,7 +54,7 @@ const schema = {
           {event.organizerImage && <figure class="organiser-image"><a href={event.organizerImage.src} target="_blank" rel="noopener noreferrer"><img {...event.organizerImage} sizes="(max-width:980px) 85vw, 540px" loading="lazy" decoding="async" /></a><figcaption>{event.organizerPerson} · Event organiser</figcaption></figure>}
         </section>}
         <p class="event-note" data-past-only hidden={!past}>This event is archived. Registration and payment are closed.</p>
-        {event.clubEvent?.detailsPending && <p class="note-box" id="register" data-present-only hidden={past}>Registration details coming soon. The official announcement will confirm the time, divisions and entry fees.</p>}
+        {event.clubEvent?.detailsPending && <p class="note-box" id="register" data-present-only hidden={past}>{event.slug==='tournament-3-0' ? <Fragment>Online registration is open: adults ₱350, kids ₱300. <a href="/register/">Register for December 12 →</a> The official announcement will confirm the time and remaining tournament details.</Fragment> : 'Registration details coming soon. The official announcement will confirm the time, divisions and entry fees.'}</p>}
         <div class="event-actions" data-present-only hidden={past}>
           {event.registrationUrl && <a class="btn" href={event.registrationUrl} target="_blank" rel="noopener noreferrer">Organiser’s registration form <Icon name="external" size={15} /></a>}
           {event.contacts?.map(contact => <a class="btn btn--ghost" href={`tel:+63${contact.phone.slice(1)}`}>{contact.name} · {contact.phone}</a>)}

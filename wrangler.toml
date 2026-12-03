@@ -15,6 +15,10 @@ binding = "DB"
 database_name = "chess-united"
 database_id = "41d6bcc5-6c5b-44a9-9e4b-3008f5861560"
 
+[vars]
+# Delivery runs in the private five-minute scheduler Worker.
+REGISTRATION_EMAIL_READY = "1"
+
 # Secrets (set with `npx wrangler pages secret put <NAME>`):
 #   ADMIN_TOKEN  — passphrase for the /admin/ dashboard
 #   GOOGLE_SHEETS_SERVICE_ACCOUNT — dedicated Google service-account JSON

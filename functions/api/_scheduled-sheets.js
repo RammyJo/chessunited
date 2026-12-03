@@ -1,3 +1,4 @@
+import {drainEventEmails} from './_event-email.js';
 import { drainSheets } from './_sheets.js';
 
 /** Only the bound scheduler/operator can request work in D1. A public GET can
@@ -12,6 +13,7 @@ export async function runScheduledSheetsSync(env, options = {}) {
  if(!job)return;
  try{
   const result=await drainSheets(env,options);
+  await drainEventEmails(env);
   await env.DB.prepare(`UPDATE sheets_schedule SET
    completed_at=CASE WHEN ?=1 THEN completed_at ELSE ? END,
    finished_at=?,last_error=?,owner=NULL,lease_until=0 WHERE id=1 AND owner=?`)

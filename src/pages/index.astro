@@ -1,4 +1,5 @@
 ---
+import DecemberRegistration from '../components/DecemberRegistration.astro';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -125,6 +126,7 @@ const highlightJsonLd = highlightVideo ? [{
 
   <main id="main">
     <CoachingVisit />
+    <div class="wrap dec12-banner"><p><strong>Chess United Tournament 3.0</strong> · December 12 · SM City La Union</p><a class="btn btn--sm" href="#dec12-registration">Register for December 12 →</a></div>
     <section class="hero" data-promotion-fallback hidden={coachActive}>
       <div class="wrap hero-grid">
         <div class="hero-copy">
@@ -194,6 +196,8 @@ const highlightJsonLd = highlightVideo ? [{
       </div>
     </section>
 
+    <DecemberRegistration />
+
     <section class="section" aria-labelledby="next-title">
       <div class="wrap">
         <div class="section-head">
@@ -256,6 +260,7 @@ const highlightJsonLd = highlightVideo ? [{
 </Base>
 
 <style>
+ .dec12-banner{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:1.2rem}.dec12-banner p{font-size:.85rem;line-height:1.7}
   .community-supporters-title{font-family:var(--font-display);font-size:1.2rem;margin-top:2rem}
   .home-payments{padding-block:2.5rem;background:var(--azure-tint);border-top:1px solid var(--ink)}.home-payments h2{font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2rem);margin-block:.7rem}.home-payments p{font-size:.85rem;line-height:1.8;max-width:42rem}.home-payments .btn{margin-top:1rem}
   .home-archive{padding-block:2rem;border-top:1px solid rgba(10,21,51,.18)}.home-archive-inner{display:flex;justify-content:space-between;align-items:center;gap:1.25rem;flex-wrap:wrap}.home-archive h2{font-family:var(--font-display);font-size:1.15rem;line-height:1.4}.home-archive p{font-size:.85rem;color:var(--muted);line-height:1.6;margin-top:.4rem}.home-archive .btn{min-height:44px;box-shadow:none}

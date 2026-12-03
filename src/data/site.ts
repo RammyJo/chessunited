@@ -205,7 +205,7 @@ export const events: Event[] = [
     mapsQuery: 'SM City La Union, San Fernando City, La Union',
     status: 'upcoming', detailsPending: true,
     highlight: 'New poster coming soon',
-    note: 'The tournament has moved to 12 December at SM City La Union. The official poster will confirm the time, divisions, fees and prizes. Registration opens when those details are published.',
+    note: 'The tournament has moved to 12 December at SM City La Union. Register online: adults ₱350, kids ₱300. The official poster will confirm the time and remaining tournament details.',
     ics: '/calendar/chess-united-super-mario-cup.ics',
     divisions: [],
   },

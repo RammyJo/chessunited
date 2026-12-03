@@ -23,6 +23,7 @@ const htmlFiles = [
   ['about/index.html', '/about/'],
   ['visit/index.html', '/visit/'],
   ['membership/index.html', '/membership/'],
+  ['register/index.html', '/register/'],
   ['partners/index.html', '/partners/'],
   ['404.html', '/404.html'],
 ];

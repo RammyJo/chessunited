@@ -1,3 +1,4 @@
+import {EVENT_HEADERS} from '../functions/api/_event-registration.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
@@ -37,10 +38,10 @@ function google({header, occupied, lostReply=false, onWrite}={}) {
     }
     assert.equal(u.hostname,'sheets.googleapis.com');assert.equal(init.headers.Authorization,'Bearer mock-token');
     if(u.pathname.endsWith('/values:batchGet')) return Response.json({valueRanges:u.searchParams.getAll('ranges').map(range=>({range,values:[rows.get(range)||[]]}))});
-    if(!u.pathname.includes('/values/')) return Response.json({sheets:['Orders','Registrations','Memberships'].map((title,index)=>({properties:{title,sheetId:index+1,gridProperties:{rowCount:1000,columnCount:26}}}))});
+    if(!u.pathname.includes('/values/')) return Response.json({sheets:['Orders','Registrations','Memberships','Dec 12 Registrations'].map((title,index)=>({properties:{title,sheetId:index+1,gridProperties:{rowCount:1000,columnCount:26}}}))});
     const range=decodeURIComponent(u.pathname.split('/values/')[1]);
     const title=range.split('!')[0];
-    if(init.method==='GET') return Response.json({values:range.endsWith('1:1')?[headers.get(title) || header || []]:[occupied || rows.get(range) || []]});
+    if(init.method==='GET') return Response.json({values:range.endsWith('1:1')?[headers.get(title) || (title === "'Dec 12 Registrations'" ? EVENT_HEADERS : header) || []]:[occupied || rows.get(range) || []]});
     assert.equal(u.searchParams.get('valueInputOption'),'RAW');
     const values=JSON.parse(init.body).values[0];
     if(range.endsWith('A1')) headers.set(title,values);

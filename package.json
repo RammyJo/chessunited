@@ -28,7 +28,9 @@
     "qa:security": "node scripts/security-browser-qa.mjs",
     "qa:music": "node scripts/music-qa.mjs",
     "test:payment-options": "node tests/payment-options-runtime.mjs",
-    "qa:payment-options": "node scripts/payment-options-qa.mjs"
+    "qa:payment-options": "node scripts/payment-options-qa.mjs",
+    "test:event-registration": "node tests/event-registration-runtime.mjs",
+    "qa:event-registration": "node scripts/event-registration-qa.mjs"
   },
   "dependencies": {
     "astro": "^7.4.2",

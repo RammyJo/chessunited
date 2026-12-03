@@ -1,3 +1,4 @@
+import {drainEventEmails} from '../../functions/api/_event-email.js';
 /** Pages cannot receive Cron events. This small Worker queues a private D1
  * wake-up, then calls the public Pages directory to service it. No Google or
  * admin credential is copied, and there is no public trigger on this Worker.
@@ -14,6 +15,6 @@ export async function tick(env,fetcher=fetch){
  console.log(JSON.stringify({event:'sheets_sync_requested',at:now}));
 }
 export default {
- async scheduled(_event,env){await tick(env);},
+ async scheduled(_event,env){await tick(env);await drainEventEmails(env);},
  async fetch(){return new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}});}
 };
