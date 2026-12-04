@@ -1,3 +1,35 @@
+# GCash registration update — 4 December 2026
+
+GCash is now the default registration payment choice. After saving a new entry,
+the form immediately shows the existing authorised GCash QR, exact server-priced
+entry fee, Save QR and Open GCash app links. The app link opens GCash home; it is
+not an approved WebPay checkout or an automatic debit. The player uploads/scans
+the supplied QR, checks the masked recipient and enters the shown PHP amount.
+
+The GCash flow has no receipt-reference field. The player explicitly taps
+“I’ve paid with GCash” after success in the app. This saves an immutable
+payment_claimed_at timestamp and queues the normal Sheet mirror, while trusted
+payment_status stays pending. “Payment reported — awaiting verification” appears
+in the same existing Sheet status column. A customer claim, app launch or return
+to the website never marks an entry paid. Automatic verification still requires
+approved GCash WebPay access; the earlier merchant enquiry is not approval.
+
+Existing unpaid/unreported bank entries have an explicit Use GCash instead
+button with a warning not to switch after already paying. Only a private entry
+capability can request the switch. It retains the server amount, archives the
+old method/receiving snapshot and queues the updated Sheet row. Confirmed or
+reported payments cannot switch. Retries/concurrent reports do not replace the
+first report or create duplicate entries. Other payment methods retain their
+reference and remittance sender requirements. Existing shop checkout is unchanged.
+
+Applied additive migration0016: nullable payment_claimed_at/payment_history_json
+on event_registrations only. No existing entries or bank instructions were
+changed by rollout; two pending Rang-Ay entries and one shop order were preserved.
+There is no Sheet reset or new header schema. Local Workers/D1 and browser tests
+cover reference-free reports, pending-versus-paid distinction, safe switching,
+old bank snapshot preservation, concurrency, same-tab Sheet/CSV updates, exact
+fees/QR links, private resume, officer confirmation and 320/390/768/1440 layouts.
+
 # December 12, 2026 registration
 
 Homepage inline form and `/register/` collect full name, age on event day, DOB,

@@ -361,6 +361,7 @@ CREATE TABLE IF NOT EXISTS event_registrations (
  tournament_history TEXT NOT NULL, chesscom_rating TEXT NOT NULL, category TEXT,
  amount REAL, payment_method TEXT, payment_details_json TEXT,
  payment_reference TEXT NOT NULL DEFAULT '', payment_sender_details TEXT NOT NULL DEFAULT '',
+ payment_claimed_at TEXT, payment_history_json TEXT,
  payment_status TEXT NOT NULL DEFAULT 'pending' CHECK(payment_status IN ('pending','paid')),
  revision INTEGER NOT NULL DEFAULT 1, pending INTEGER NOT NULL DEFAULT 1,
  attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, synced_at TEXT,
