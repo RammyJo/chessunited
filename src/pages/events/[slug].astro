@@ -1,4 +1,5 @@
 ---
+import RegistrationSale from '../../components/RegistrationSale.astro';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
@@ -35,6 +36,7 @@ const schema = {
       <p class="lede">{event.dateLabel} · {event.venue}</p>
       <div class="page-hero-meta"><span class:list={['status-pill',{'status-pill--past':past}]} data-event-status>{past?'Past event':'Present event'}</span><a class="text-link" href={`/events/#${past?'past':'present'}-events`}>All events <Icon name="arrow" size={15} /></a></div>
     </div></header>
+    {event.slug==='tournament-3-0' && <RegistrationSale />}
     <section class="section"><div class="wrap event-detail">
       <div>
         <h2>Event details</h2>
@@ -54,7 +56,7 @@ const schema = {
           {event.organizerImage && <figure class="organiser-image"><a href={event.organizerImage.src} target="_blank" rel="noopener noreferrer"><img {...event.organizerImage} sizes="(max-width:980px) 85vw, 540px" loading="lazy" decoding="async" /></a><figcaption>{event.organizerPerson} · Event organiser</figcaption></figure>}
         </section>}
         <p class="event-note" data-past-only hidden={!past}>This event is archived. Registration and payment are closed.</p>
-        {event.clubEvent?.detailsPending && <p class="note-box" id="register" data-present-only hidden={past}>{event.slug==='tournament-3-0' ? <Fragment>Online registration is open: adults ₱350, kids ₱300. <a href="/register/">Register for December 12 →</a> The official announcement will confirm the time and remaining tournament details.</Fragment> : 'Registration details coming soon. The official announcement will confirm the time, divisions and entry fees.'}</p>}
+        {event.clubEvent?.detailsPending && <p class="note-box" id="register" data-present-only hidden={past}>{event.slug==='tournament-3-0' ? <Fragment>Online registration is open. Standard fees: Open (Adult) ₱350, Kids ₱300. Check the registration form for any available offer. <a href="/register/">Register for December 12 →</a> The official announcement will confirm the time and remaining tournament details.</Fragment> : 'Registration details coming soon. The official announcement will confirm the time, divisions and entry fees.'}</p>}
         <div class="event-actions" data-present-only hidden={past}>
           {event.registrationUrl && <a class="btn" href={event.registrationUrl} target="_blank" rel="noopener noreferrer">Organiser’s registration form <Icon name="external" size={15} /></a>}
           {event.contacts?.map(contact => <a class="btn btn--ghost" href={`tel:+63${contact.phone.slice(1)}`}>{contact.name} · {contact.phone}</a>)}

@@ -1,11 +1,12 @@
 import {json,fail,readJson} from './_utils.js';
 import {digest} from './_security.js';
 import {eventValidation,eventSettings,eventReceipt,EVENT} from './_event-registration.js';
+import {eventPricing,EVENT_INSERT} from './_event-pricing.js';
 import {manilaToday} from './_club-registration.js';
 import {paymentConfig,availablePayments,paymentSnapshot,REMITTANCE_METHODS} from './_payment-options.js';
 import {scheduleSheetsSync} from './_sheets.js';
 import {scheduleEventEmail} from './_event-email.js';
-export async function onRequestGet({env}){const s=await eventSettings(env);return json({event:EVENT,fees:{Adult:s.adult_fee,Kids:s.kids_fee},kidsMaxAge:s.kids_max_age,open:manilaToday()<=EVENT.date,methods:availablePayments(await paymentConfig(env))});}
+export async function onRequestGet({env}){const s=await eventSettings(env);return json({event:EVENT,...await eventPricing(env,s),kidsMaxAge:s.kids_max_age,open:manilaToday()<=EVENT.date,methods:availablePayments(await paymentConfig(env))});}
 export async function onRequestPost(context){
  const {env,request}=context,b=await readJson(request);if(!b||typeof b.token!=='string'||!/^[a-f0-9]{64}$/.test(b.token))return fail('Reload the form and try again.',422);
  const hash=await digest('dec12:'+b.token);let row=await env.DB.prepare('SELECT * FROM event_registrations WHERE token_hash=?').bind(hash).first();
@@ -42,7 +43,7 @@ export async function onRequestPost(context){
   const amount=settings[p.category==='Kids'?'kids_fee':'adult_fee'];
   const fingerprint=await digest(JSON.stringify(p));if(row){if(row.fingerprint!==fingerprint)return fail('These details differ from your saved entry. Choose Register another player to start a new form.',409);}
   else{const identity=await digest('dec12:'+p.fullName.toLocaleLowerCase('en')+':'+p.dateOfBirth);
-   try{await env.DB.prepare('INSERT INTO event_registrations(token_hash,identity_key,fingerprint,full_name,age,date_of_birth,barangay,city,province,tournament_history,chesscom_rating,category,amount) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)').bind(hash,identity,fingerprint,p.fullName,p.age,p.dateOfBirth,p.barangay,p.city,p.province,p.tournamentHistory,p.chesscomRating,p.category,amount).run();}
+   try{await env.DB.prepare(EVENT_INSERT).bind(hash,identity,fingerprint,p.fullName,p.age,p.dateOfBirth,p.barangay,p.city,p.province,p.tournamentHistory,p.chesscomRating,p.category,p.category,amount).run();}
    catch{row=await env.DB.prepare('SELECT * FROM event_registrations WHERE token_hash=?').bind(hash).first();if(!row)return fail('This player may already be registered. Use the saved private registration link or contact the club.',409);if(row.fingerprint!==fingerprint)return fail('This submission changed. Please reload.',409);}
   }
  }

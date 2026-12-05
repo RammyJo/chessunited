@@ -16,5 +16,5 @@ export function eventValidation(body){
  p.chesscomRating=clean(body.chesscomRating,20);if(p.chesscomRating.toLowerCase()==='unrated')p.chesscomRating='Unrated';else if(!/^\d{1,4}$/.test(p.chesscomRating)||Number(p.chesscomRating)>4000)fields.chesscomRating='Enter a rating from 0–4000, or Unrated.';
  return {payload:p,fields};
 }
-export function eventReceipt(r){return {id:r.id,event:EVENT,fullName:r.full_name,age:r.age,category:r.category,amount:r.amount,paymentStatus:r.payment_status,submitted:!!(r.payment_claimed_at||r.payment_reference),payment:r.payment_method?paymentForOrder({...r,total:r.amount}):null};}
+export function eventReceipt(r){return {id:r.id,event:EVENT,fullName:r.full_name,age:r.age,category:r.category,amount:r.amount,promotionCode:r.promotion_code||null,paymentStatus:r.payment_status,submitted:!!(r.payment_claimed_at||r.payment_reference),payment:r.payment_method?paymentForOrder({...r,total:r.amount}):null};}
 export function csvCell(v){const s=String(v??'');return '"'+(/^[\s]*[=+@-]/.test(s)?"'"+s:s).replaceAll('"','""')+'"';}

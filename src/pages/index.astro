@@ -1,4 +1,5 @@
 ---
+import RegistrationSale from '../components/RegistrationSale.astro';
 import DecemberRegistration from '../components/DecemberRegistration.astro';
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
@@ -126,6 +127,7 @@ const highlightJsonLd = highlightVideo ? [{
 
   <main id="main">
     <CoachingVisit />
+    <RegistrationSale />
     <div class="wrap dec12-banner"><p><strong>Chess United Tournament 3.0</strong> · December 12 · SM City La Union</p><a class="btn btn--sm" href="#dec12-registration">Register for December 12 →</a></div>
     <section class="hero" data-promotion-fallback hidden={coachActive}>
       <div class="wrap hero-grid">

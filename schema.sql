@@ -361,7 +361,7 @@ CREATE TABLE IF NOT EXISTS event_registrations (
  tournament_history TEXT NOT NULL, chesscom_rating TEXT NOT NULL, category TEXT,
  amount REAL, payment_method TEXT, payment_details_json TEXT,
  payment_reference TEXT NOT NULL DEFAULT '', payment_sender_details TEXT NOT NULL DEFAULT '',
- payment_claimed_at TEXT, payment_history_json TEXT,
+ payment_claimed_at TEXT, payment_history_json TEXT, promotion_code TEXT,
  payment_status TEXT NOT NULL DEFAULT 'pending' CHECK(payment_status IN ('pending','paid')),
  revision INTEGER NOT NULL DEFAULT 1, pending INTEGER NOT NULL DEFAULT 1,
  attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, synced_at TEXT,
@@ -374,3 +374,12 @@ CREATE TABLE IF NOT EXISTS event_registration_emails (
  UNIQUE(registration_id,revision,recipient)
 );
 CREATE INDEX IF NOT EXISTS event_registration_pending ON event_registrations(pending,id);
+
+CREATE INDEX IF NOT EXISTS event_registration_promotion ON event_registrations(promotion_code);
+CREATE TABLE IF NOT EXISTS event_registration_promotions (
+ code TEXT PRIMARY KEY, starts_at TEXT NOT NULL, ends_at TEXT NOT NULL,
+ capacity INTEGER NOT NULL CHECK(capacity>0), adult_fee REAL NOT NULL CHECK(adult_fee>=0),
+ kids_fee REAL NOT NULL CHECK(kids_fee>=0), enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1))
+);
+INSERT OR IGNORE INTO event_registration_promotions(code,starts_at,ends_at,capacity,adult_fee,kids_fee)
+ VALUES('dec5-2026','2026-12-04 16:00:00','2026-12-05 16:00:00',20,250,200);

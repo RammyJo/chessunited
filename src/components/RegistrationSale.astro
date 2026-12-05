@@ -1,0 +1,14 @@
+---
+import {scriptUrl} from '../lib/assets';
+---
+<section class="registration-sale" data-registration-sale hidden aria-label="Tournament 3.0 registration sale">
+ <div class="wrap sale-inner">
+  <div><p class="eyebrow">Chess United · Tournament 3.0</p><h2>1 day sale!</h2><p class="sale-event">12 December · SM City La Union</p></div>
+  <div class="sale-prices"><p>Open division <del>₱350</del><strong data-sale-adult>₱250</strong></p><p>Kids division <del>₱300</del><strong data-sale-kids>₱200</strong></p></div>
+  <div class="sale-details"><p><strong>Saturday, December 5 only</strong><br />Until 11:59 PM Philippine time · First 20 registrations</p><p class="sale-remaining" data-sale-remaining role="status"></p><a class="btn" href="/register/#dec12-registration">Register at the sale rate →</a><p class="sale-fine">Your fee is confirmed when your registration is saved. Existing entries keep their saved fee.</p></div>
+ </div>
+</section>
+<script is:inline src={scriptUrl('registration-sale.js')} defer></script>
+<style>
+ .registration-sale{background:var(--azure);color:var(--ink);border-block:2px solid var(--ink);background-image:linear-gradient(45deg,#ffffff15 25%,transparent 25%,transparent 75%,#ffffff15 75%),linear-gradient(45deg,#ffffff15 25%,transparent 25%,transparent 75%,#ffffff15 75%);background-size:100px 100px;background-position:0 0,50px 50px}.sale-inner{display:grid;grid-template-columns:1fr 1fr 1.15fr;gap:2rem;align-items:center;padding-block:2.5rem}.registration-sale h2{font-family:var(--font-display);font-size:clamp(2.5rem,5vw,4rem);line-height:1.05;text-transform:uppercase;margin-block:.75rem}.sale-event{font-weight:700;font-size:.85rem}.sale-prices{display:grid;gap:.75rem}.sale-prices p{background:white;border:2px solid var(--ink);padding:1rem;display:flex;align-items:center;flex-wrap:wrap;gap:.5rem;font-weight:800;box-shadow:4px 4px 0 var(--ink)}.sale-prices strong{display:block;width:100%;font-size:2.5rem;line-height:1.1}.sale-prices del{font-size:.9rem;color:var(--muted);margin-left:auto}.sale-details{font-size:.85rem;line-height:1.7}.sale-remaining{font-weight:800;margin-block:.5rem}.sale-fine{font-size:.75rem;margin-top:1rem}.sale-details .btn{background:var(--gold)}@media(max-width:900px){.sale-inner{grid-template-columns:1fr 1fr}.sale-details{grid-column:1/-1}}@media(max-width:540px){.sale-inner{grid-template-columns:minmax(0,1fr);gap:1.5rem}.sale-prices{grid-template-columns:repeat(2,minmax(0,1fr))}.sale-prices p{padding:.75rem;align-content:start}.sale-prices del{margin-left:0}.sale-prices strong{font-size:2rem}.sale-details{grid-column:auto}}
+</style>
