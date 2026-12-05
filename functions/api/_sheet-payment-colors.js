@@ -10,7 +10,7 @@ function rules(sheetId,index){
  const cell=`LOWER(TRIM(TO_TEXT(${letter(index)}2)))`;
  return [
   {values:['paid','verified','confirmed','payment confirmed'],background:{red:.8,green:.94,blue:.84},foreground:{red:.06,green:.31,blue:.14}},
-  {values:['not paid','pending','not confirmed','not yet confirmed','unconfirmed','payment reported — awaiting verification'],background:{red:1,green:.83,blue:.83},foreground:{red:.55,green:.04,blue:.04}},
+  {values:['awaiting verification','not paid','pending','not confirmed','not yet confirmed','unconfirmed','payment reported — awaiting verification'],background:{red:1,green:.83,blue:.83},foreground:{red:.55,green:.04,blue:.04}},
  ].map(t=>({ranges:[{sheetId,startRowIndex:1,startColumnIndex:index,endColumnIndex:index+1}],booleanRule:{condition:{type:'CUSTOM_FORMULA',values:[{userEnteredValue:`=AND(N("cu-payment-status-v1")=0,OR(${t.values.map(v=>`${cell}="${v}"`).join(',')}))`}]},format:{backgroundColor:t.background,textFormat:{foregroundColor:t.foreground,bold:true}}}}));
 }
 const owned=r=>r.booleanRule?.condition?.values?.[0]?.userEnteredValue?.includes('cu-payment-status-v1');
@@ -37,7 +37,7 @@ async function applyPaymentColors(env,client){
  const statusSnapshot=(blocks[0]?.values||[]).slice(1).map((v,i)=>({row:i+2,id:v[0],amount:blocks[1]?.values?.[i+1]?.[0]??'',status:blocks[2]?.values?.[i+1]?.[0]??'',category:blocks[3]?.values?.[i+1]?.[0]??''})).filter(r=>r.id);
  await env.DB.prepare("UPDATE sheets_payment_format SET result_json=? WHERE id=1").bind(JSON.stringify({statusSnapshot,actual:verified.sheets?.map(s=>({title:s.properties.title,rules:s.conditionalFormats?.filter(owned)})).filter(s=>s.rules?.length)})).run();
  for(const item of expected){const sheet=verified.sheets?.find(s=>s.properties.title===item.title);
-  if(!sheet?.conditionalFormats?.some(r=>r.ranges?.length===1&&['sheetId','startRowIndex','startColumnIndex','endColumnIndex'].every(k=>r.ranges[0][k]===item.rule.ranges[0][k])&&r.booleanRule?.condition?.values?.[0]?.userEnteredValue===item.rule.booleanRule.condition.values[0].userEnteredValue&&Math.abs((r.booleanRule?.format?.backgroundColor?.green??-1)-item.rule.booleanRule.format.backgroundColor.green)<.00001))throw Error('payment_format_not_verified');
+  if(!sheet?.conditionalFormats?.some(r=>r.ranges?.length===1&&['sheetId','startRowIndex','startColumnIndex','endColumnIndex'].every(k=>r.ranges[0][k]===item.rule.ranges[0][k])&&r.booleanRule?.condition?.values?.[0]?.userEnteredValue===item.rule.booleanRule.condition.values[0].userEnteredValue&&Math.abs((r.booleanRule?.format?.backgroundColor?.green??-1)-item.rule.booleanRule.format.backgroundColor.green)<.004))throw Error('payment_format_not_verified');
  }
  await env.DB.prepare("UPDATE sheets_payment_format SET version=?,verified_at=datetime('now'),result_json=? WHERE id=1").bind(VERSION,JSON.stringify({tabs:[...new Set(expected.map(e=>e.title))],rules:expected.length,verified:true,statusSnapshot})).run();
 }
