@@ -200,11 +200,11 @@ export const photos: Record<string, Photo> = {
 };
 
 export const heroImage = {
-  src: '/images/hero-960.webp',
-  srcset: '/images/hero-640.webp 640w, /images/hero-960.webp 960w, /images/hero-1280.webp 1280w',
-  jpg: '/images/hero.jpg',
-  width: 960,
-  height: 1280,
+  src: '/images/hero-bright-800.webp',
+  srcset: '/images/hero-bright-480.webp 480w, /images/hero-bright-800.webp 800w, /images/hero-bright-1200.webp 1200w',
+  jpg: '/images/hero-bright.jpg',
+  width: 800,
+  height: 800,
   alt: 'A young Chess United player studying the board at table 19 during Tournament 1.0, surrounded by players and spectators in a warm-lit hall.',
 };
 

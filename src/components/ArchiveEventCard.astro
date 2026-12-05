@@ -1,10 +1,15 @@
 ---
 import { eventPath, type ArchivedEvent } from '../data/event-archive';
+import {heroImage,photos} from '../data/images';
 import Icon from './Icon.astro';
 interface Props { event: ArchivedEvent; archive?: boolean }
 const { event, archive = false }: Props = Astro.props;
+// Gallery photos provide a club setting rather than event-specific documentary imagery.
+const photo=event.slug==='tournament-1-0'?photos.champion:event.slug==='tournament-3-0'?heroImage:photos.hall2;
+const hallPhoto=photo===photos.hall2;
 ---
-<article class="archive-card" id={archive ? event.legacySlug ?? event.slug : undefined} data-archive-event={archive ? event.slug : undefined} data-current-event={archive ? undefined : true} data-event-date={event.date} data-event-end={event.endDate}>
+<article class:list={['archive-card',{'archive-card--hall':hallPhoto}]} id={archive ? event.legacySlug ?? event.slug : undefined} data-archive-event={archive ? event.slug : undefined} data-current-event={archive ? undefined : true} data-event-date={event.date} data-event-end={event.endDate}>
+  <img class="archive-card-photo" src={photo.src} srcset={photo.srcset} sizes="(max-width:650px) 92vw, (max-width:980px) 46vw, 560px" width={photo.width} height={photo.height} alt="" aria-hidden="true" loading="lazy" decoding="async" />
   <div class="archive-card-body">
     <p class="eyebrow">{event.scope} · {event.kind}</p>
     <time datetime={event.date}>{event.dateLabel}</time>
@@ -15,8 +20,14 @@ const { event, archive = false }: Props = Astro.props;
   </div>
 </article>
 <style>
-  .archive-card{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:var(--card);min-width:0;scroll-margin-top:100px}
-  .archive-card-body{display:flex;flex-direction:column;align-items:start;gap:1rem;padding:clamp(1.15rem,2.5vw,1.75rem);height:100%}
-  time{font-weight:800;font-size:.9rem;color:var(--red-ink)}h3{font-family:var(--font-display);font-size:clamp(1.1rem,2vw,1.45rem);line-height:1.2;overflow-wrap:normal}
+  .archive-card{position:relative;isolation:isolate;overflow:hidden;border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#fffdf5;min-width:0;scroll-margin-top:100px;transition:transform .2s,box-shadow .2s}
+  .archive-card-photo{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:50% 45%}
+  .archive-card--hall .archive-card-photo{transform:scale(1.14);transform-origin:center 85%;filter:brightness(1.13) saturate(1.04)}
+  .archive-card::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,transparent 0%,rgba(255,253,245,.06) 22%,rgba(255,253,245,.9) 47%,rgba(255,253,245,.98) 72%,#fffdf5 100%);pointer-events:none}
+  .archive-card-body{display:flex;flex-direction:column;align-items:start;gap:1rem;padding:clamp(1.15rem,2.5vw,1.75rem);padding-top:190px;min-height:480px;height:100%;position:relative}
+  .archive-card:hover{transform:translateY(-3px);box-shadow:4px 7px 0 var(--ink)}
+  @media(prefers-reduced-motion:reduce){.archive-card{transition:none}.archive-card:hover{transform:none}}
+  @media(max-width:650px){.archive-card-body{padding-top:185px;min-height:465px}}
+  time{font-weight:800;font-size:.9rem;color:var(--red-ink)}h3{font-family:var(--font-display);font-size:clamp(1.25rem,2vw,1.6rem);line-height:1.2;overflow-wrap:normal}
   .eyebrow{font-size:.6rem}.archive-venue{display:flex;align-items:start;gap:.5rem;font-size:.85rem;line-height:1.6;color:var(--muted)}svg{flex-shrink:0}.text-link{margin-top:auto}
 </style>
