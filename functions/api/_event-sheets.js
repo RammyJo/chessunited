@@ -7,12 +7,17 @@ export async function runEventSheetWork(env,client,deadline){
  if(!sheet){await client.request(':batchUpdate','POST',{requests:[{addSheet:{properties:{title:EVENT_TAB,gridProperties:{rowCount:1000,columnCount:EVENT_HEADERS.length,frozenRowCount:1}}}}]});meta=await client.request('?fields=sheets.properties');sheet=meta.sheets.find(s=>s.properties.title===EVENT_TAB)?.properties;}
  if(!sheet)throw Error('event_sheet_missing');
  const headers=(await client.request(path(`'${EVENT_TAB}'!1:1`))).values?.[0]||[];
- if(!headers.length){const existing=(await client.request(path(`'${EVENT_TAB}'!A2:P`))).values||[];if(existing.some(r=>r.some(v=>String(v)!=='')))throw Error('event_sheet_header_conflict');await client.request(path(`'${EVENT_TAB}'!A1`)+'?valueInputOption=RAW','PUT',{values:[EVENT_HEADERS]});}
- else if(!equal(headers,EVENT_HEADERS))throw Error('event_sheet_header_conflict');
+ if(!headers.length){const existing=(await client.request(path(`'${EVENT_TAB}'!A2:Q`))).values||[];if(existing.some(r=>r.some(v=>String(v)!=='')))throw Error('event_sheet_header_conflict');await client.request(path(`'${EVENT_TAB}'!A1`)+'?valueInputOption=RAW','PUT',{values:[EVENT_HEADERS]});}
+ else if(equal(headers,EVENT_HEADERS.slice(0,-1))){
+  if(sheet.gridProperties.columnCount<EVENT_HEADERS.length)await client.request(':batchUpdate','POST',{requests:[{appendDimension:{sheetId:sheet.sheetId,dimension:'COLUMNS',length:EVENT_HEADERS.length-sheet.gridProperties.columnCount}}]});
+  const old=(await client.request(path(`'${EVENT_TAB}'!Q1:Q${sheet.gridProperties.rowCount}`))).values||[];
+  if(old.some(r=>r.some(v=>String(v)!=='')))throw Error('event_sheet_proof_column_conflict');
+  await client.request(path(`'${EVENT_TAB}'!Q1`)+'?valueInputOption=RAW','PUT',{values:[[EVENT_HEADERS.at(-1)]]});
+ }else if(!equal(headers,EVENT_HEADERS))throw Error('event_sheet_header_conflict');
  if(!equal((await client.request(path(`'${EVENT_TAB}'!1:1`))).values?.[0]||[],EVENT_HEADERS))throw Error('event_sheet_header_not_verified');
  const jobs=(await env.DB.prepare('SELECT * FROM event_registrations WHERE pending=1 ORDER BY attempts,id LIMIT 5').all()).results||[];
  for(const r of jobs){if(Date.now()>deadline-1500)break;
- try{const row=r.id+1,range=`'${EVENT_TAB}'!A${row}:P${row}`;
+ try{const row=r.id+1,range=`'${EVENT_TAB}'!A${row}:Q${row}`;
  if(sheet.gridProperties.rowCount<row){await client.request(':batchUpdate','POST',{requests:[{appendDimension:{sheetId:sheet.sheetId,dimension:'ROWS',length:row-sheet.gridProperties.rowCount+100}}]});sheet.gridProperties.rowCount=row+100;}
  const old=(await client.request(path(range))).values?.[0]||[];if(old.some(v=>String(v)!=='')&&String(old[0])!==String(r.id))throw Error('event_sheet_row_conflict');
  const values=eventCells(r);await client.request(path(range)+'?valueInputOption=RAW','PUT',{values:[values]});

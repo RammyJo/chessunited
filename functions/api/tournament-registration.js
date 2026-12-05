@@ -6,7 +6,7 @@ import {manilaToday} from './_club-registration.js';
 import {paymentConfig,availablePayments,paymentSnapshot,REMITTANCE_METHODS} from './_payment-options.js';
 import {scheduleSheetsSync} from './_sheets.js';
 import {scheduleEventEmail} from './_event-email.js';
-export async function onRequestGet({env}){const s=await eventSettings(env);return json({event:EVENT,...await eventPricing(env,s),kidsMaxAge:s.kids_max_age,open:manilaToday()<=EVENT.date,methods:availablePayments(await paymentConfig(env))});}
+export async function onRequestGet({env}){const s=await eventSettings(env),proof=await env.DB.prepare('SELECT ready FROM event_proof_storage WHERE id=1').first();return json({event:EVENT,proofUploadReady:!!proof?.ready,...await eventPricing(env,s),kidsMaxAge:s.kids_max_age,open:manilaToday()<=EVENT.date,methods:availablePayments(await paymentConfig(env))});}
 export async function onRequestPost(context){
  const {env,request}=context,b=await readJson(request);if(!b||typeof b.token!=='string'||!/^[a-f0-9]{64}$/.test(b.token))return fail('Reload the form and try again.',422);
  const hash=await digest('dec12:'+b.token);let row=await env.DB.prepare('SELECT * FROM event_registrations WHERE token_hash=?').bind(hash).first();
@@ -25,7 +25,7 @@ export async function onRequestPost(context){
  }
  if(b.action==='payment'){
   if(!row)return fail('Register the player first.',404);if(row.payment_status==='paid'||row.payment_claimed_at||row.payment_reference)return json({ok:true,registration:eventReceipt(row)});
-  if(b.submit===true&&b.screenshotSent!==true)return fail('Send your successful payment screenshot to tokyoricky@gmail.com with the player’s name and entry number, then confirm that you have sent it.',422);
+  if(b.submit===true&&!row.payment_proof_uploaded_at)return fail('Upload your successful payment screenshot before confirming your payment.',422);
   const config=await paymentConfig(env),settings=await eventSettings(env);
   if(row.amount===null&&settings[row.category==='Kids'?'kids_fee':'adult_fee']===null)return fail('The entry fee is awaiting confirmation. Your registration is saved; please check back before paying.',409);
   if(!row.payment_method&&!availablePayments(config).some(m=>m.id===b.paymentMethod))return fail('Choose an available payment method.',422);

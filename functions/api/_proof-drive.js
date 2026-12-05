@@ -19,7 +19,12 @@ export async function checkProofDrive(env){
   if(!folder){await env.DB.prepare("UPDATE event_proof_storage SET ready=0,check_requested=0,checked_at=datetime('now'),last_error='drive_folder_required',diagnostic_json=? WHERE id=1").bind(JSON.stringify({storageQuota:about.storageQuota,serviceAccount:client.accountEmail})).run();return;}
   const meta=await client.request('files/'+encodeURIComponent(folder)+'?supportsAllDrives=true&fields=id,mimeType,driveId,capabilities(canAddChildren)');
   if(meta.mimeType!=='application/vnd.google-apps.folder'||!meta.capabilities?.canAddChildren)throw Error('drive_folder_not_writable');
-  if(!meta.driveId&&Number(about.storageQuota?.limit||0)===0)throw Error('drive_shared_folder_required');
+  if(!meta.driveId&&Number(about.storageQuota?.limit||0)===0){
+   const boundary='cu-check-'+crypto.randomUUID(),image=Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII='),c=>c.charCodeAt(0));
+   const probe=new Blob(['--'+boundary+'\r\nContent-Type: application/json\r\n\r\n'+JSON.stringify({name:'Chess United upload connection check (temporary).png',parents:[folder]})+'\r\n--'+boundary+'\r\nContent-Type: image/png\r\n\r\n',image,'\r\n--'+boundary+'--\r\n'],{type:'multipart/related; boundary='+boundary});
+   const file=await client.request('files?uploadType=multipart&supportsAllDrives=true&fields=id','POST',probe,true);
+   await client.request('files/'+file.id+'?supportsAllDrives=true','DELETE');
+  }
   await env.DB.prepare("UPDATE event_proof_storage SET folder_id=?,ready=1,check_requested=0,checked_at=datetime('now'),last_error=NULL,diagnostic_json=? WHERE id=1").bind(folder,JSON.stringify({driveId:meta.driveId||null,serviceAccount:client.accountEmail})).run();
  }catch(e){await env.DB.prepare("UPDATE event_proof_storage SET ready=0,check_requested=0,checked_at=datetime('now'),last_error=? WHERE id=1").bind(/^drive_[a-zA-Z_0-9]+$/.test(e.message)?e.message:'drive_check_failed').run();}
 }

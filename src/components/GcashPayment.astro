@@ -13,7 +13,7 @@ const {amount,dynamic=false,registration=false}=Astro.props;
     <p class="hint">Receiving details have changed. If you already paid, do not send again; keep your payment proof and contact the club.</p>
     <ol>
       {receiver.qr ? <><li>Save this QR to your phone, or scan it using a second device.</li><li>Open GCash → QR → Upload. Select the saved QR and enter the exact amount shown here.</li></> : <><li>Open GCash → Send Money → Express Send.</li><li>Enter {receiver.formattedPhone} and the exact amount shown above.</li></>}
-      <li>{registration ? "Check the recipient and amount in GCash, then pay. After GCash shows a successful payment, take a screenshot and email it to Ricky with the player’s name and entry number. Then return here and confirm you have sent it." : "Check the recipient and amount in GCash, then send. Return here to submit your details."}</li>
+      <li>{registration ? "Check the recipient and amount in GCash, then pay. After GCash shows a successful payment, take a screenshot, return here and upload it. Then confirm your payment below." : "Check the recipient and amount in GCash, then send. Return here to submit your details."}</li>
     </ol>
     <p class="hint">The button opens the GCash app. Complete the payment there. The club verifies receipt before marking it paid.</p>
     <div class="form-actions">
