@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import TeamRoster from '../components/TeamRoster.astro';
+---
+<Base title="Team" description="Meet the Chess United team: founder Ricky Shetty, our marketing and media team, promotional partners, book production and tournament support.">
+  <Header />
+  <main id="main">
+    <header class="page-hero"><div class="wrap"><p class="eyebrow">Behind the board</p><h1>The Chess United team.</h1><p class="lede">The people helping our global chess movement grow.</p></div></header>
+    <section class="section"><div class="wrap"><TeamRoster /></div></section>
+  </main>
+  <Footer />
+</Base>

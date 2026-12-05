@@ -85,7 +85,9 @@ export const site = {
     { href: '/gallery/', label: 'Gallery' },
     { href: '/videos/', label: 'Videos' },
     { href: '/shop/', label: 'Merchandise' },
+    { href: '/book/', label: 'Book' },
     { href: '/partners/', label: 'Partner clubs' },
+    { href: '/team/', label: 'Team' },
     { href: '/about/', label: 'About' },
     { href: '/visit/', label: 'Visit' },
   ],
@@ -574,62 +576,37 @@ export const globalMarkers: Record<string, { x: number; y: number }> = {
   mindanao: { x: 84.75, y: 46.17 },
 };
 
-export type Officer = {
-  name: string;
-  role: string;
-  note?: string;
-  open?: boolean;
-  /* Portrait path, e.g. '/images/officers/yel-romero.webp'.
-     Until a photo is supplied the card falls back to the officer's initials. */
-  photo?: string;
-  photoAlt?: string;
-};
-
-export type OfficerGroup = { id: string; title: string; caption: string; officers: Officer[] };
-
-export const officerGroups: OfficerGroup[] = [
-  {
-    id: 'senior',
-    title: 'Senior club officers',
-    caption: 'Senior officers serving the club.',
-    officers: [
-      { name: 'Yel Romero', role: 'Club President' },
-      { name: 'Elito Batulan', role: 'Club Vice President' },
-      { name: 'Ricky Shetty', role: 'Master of Ceremonies' },
-      /* Unconfirmed entries stay unpublished until the club sends the
-         names, roles and photos. Replace these four entries with the real
-         officers; add `photo: '/images/officers/<file>.webp'` to each. */
-      { name: 'Officer', role: 'To be confirmed', open: true },
-      { name: 'Officer', role: 'To be confirmed', open: true },
-      { name: 'Officer', role: 'To be confirmed', open: true },
-      { name: 'Officer', role: 'To be confirmed', open: true },
-    ],
-  },
-  {
-    id: 'junior',
-    title: 'Junior club officers',
-    caption: 'The kids’ own cabinet — the same offices, elected from the Kiddies Division.',
-    officers: [
-      { name: 'Ryan Shetty', role: 'President' },
-      { name: 'Daniel Allan', role: 'Vice President', note: 'Tournament Director' },
-      { name: 'Ymer Cargamento', role: 'Secretary', note: 'Isaac' },
-      { name: 'Rianne Shetty', role: 'Public Relations Officer', note: 'Official video editor' },
-      { name: 'Renzo Shetty', role: 'Treasurer' },
-      { name: 'Auditor', role: 'Seat open', open: true },
-    ],
-  },
-];
-
-/* The working team behind the club — the people who build, document and run it.
-   Add `photo: '/images/team/<file>.webp'` when portraits are supplied. */
 export type TeamMember = { name: string; role: string; photo?: string; photoAlt?: string };
+export type TeamGroup = { id: string; title: string; members: TeamMember[] };
 
-export const team: TeamMember[] = [
-  { name: 'Ram', role: 'Website & App Developer' },
-  { name: 'Bryce', role: 'Chess United VA' },
-  { name: 'Marck', role: 'Chess United Drone Pilot' },
-  { name: 'Noel', role: 'Chess United Photographer' },
-  { name: 'Vee', role: 'Chess United Videographer' },
+export const teamGroups: TeamGroup[] = [
+  {
+    id: 'founder', title: 'Founder', members: [
+      { name: 'Ricky Shetty', role: 'Founder' },
+    ],
+  },
+  {
+    id: 'marketing', title: 'Marketing team', members: [
+      { name: 'Ram Martínez', role: 'Website Designer' },
+      { name: 'Bryldon Bico', role: 'VA Manager & Social Media Manager' },
+      { name: 'Michelle Morales Jolo', role: 'VA (Graphic Designer)' },
+      { name: 'Marck Paolo Casuga Mallare', role: 'Media Team – Photo & Video' },
+      { name: 'Lacuata Rivera Eugene', role: 'Drone Pilot & DJI Video Editor' },
+      { name: 'Jayvee Amigable', role: 'Video Team' },
+      { name: 'Noel Infante', role: 'Official Photographer' },
+      { name: 'Jomz delos Reyes', role: 'Sound & Lighting' },
+      { name: 'Nheall Arish', role: 'Chess United Visayas Director' },
+      { name: 'Eddie Vicente', role: 'Chess Vlogger, DJ & Promotional Partner' },
+      { name: 'Joel Subido', role: 'Promotional Partner' },
+      { name: 'Joan Del', role: 'Print Partner – Uniforms, IDs, Lanyards, Notebooks, Trophies, Medals, Merchandise' },
+    ],
+  },
+  {
+    id: 'production-events', title: 'Book production & tournaments', members: [
+      { name: 'Ken', role: 'VA (Book Producer)' },
+      { name: 'Blair', role: 'Judges Team' },
+    ],
+  },
 ];
 
 

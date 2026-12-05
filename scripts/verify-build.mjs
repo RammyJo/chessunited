@@ -21,6 +21,8 @@ const htmlFiles = [
   ['videos/index.html', '/videos/'],
   ['shop/index.html', '/shop/'],
   ['about/index.html', '/about/'],
+  ['team/index.html', '/team/'],
+  ['book/index.html', '/book/'],
   ['visit/index.html', '/visit/'],
   ['membership/index.html', '/membership/'],
   ['register/index.html', '/register/'],

@@ -2996,3 +2996,7 @@ html.has-menu-open, html.has-lightbox-open { overflow: hidden; }
   .product-card:hover, .btn:hover, .brand:hover .brand-logo, .gallery-item:hover img { transform: none; }
   .gallery-item:hover { translate: none; }
 }
+
+/* Keep the expanded Team / Book navigation clear of the brand and actions. */
+@media(min-width:981px){.site-nav{gap:15px}.site-nav a{font-size:.7rem;letter-spacing:.06em}.header-cta{display:none}}
+@media(min-width:981px) and (max-width:1200px){.site-nav{display:none}.menu-toggle{display:inline-flex}}

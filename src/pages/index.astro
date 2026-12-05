@@ -21,6 +21,7 @@ import { site, upcomingEvents, saturdayEvent, saturdayJsonLd } from '../data/sit
 import NetworkPartner from '../components/NetworkPartner.astro';
 import { heroImage } from '../data/images';
 import { smLogo } from '../data/partners';
+import { book } from '../data/book';
 
 const coachActive = eventPhase(coachingVisit) === 'present';
 const GenericHeroHeading = coachActive ? 'h2' : 'h1';
@@ -248,6 +249,7 @@ const highlightJsonLd = highlightVideo ? [{
         <PartnerLogoGrid names={['ELYUSCRAPER']} />
       </div>
     </section>
+    <section class="home-book" aria-labelledby="home-book-title"><div class="wrap home-book-inner"><div><p class="eyebrow">A book by Ricky Shetty</p><h2 id="home-book-title">{book.title}</h2><p>Global release · {book.releaseLabel} · {book.venue}</p><p><strong>₱{book.price} per copy</strong></p></div><a class="btn btn--ghost" href="/book/">Explore the book <Icon name="arrow" size={16} /></a></div></section>
     <section class="home-payments"><div class="wrap"><p class="eyebrow">ELYU Strong · #SupportLocal</p><h2>Local roots. Global community.</h2><p>Rang-Ay is our preferred local bank. Explore PayPal, remittance and other payment arrangements with Chess United.</p><a class="btn btn--ghost btn--sm" href="/shop/#payments">View payment options <Icon name="arrow" size={15}/></a></div></section>
     <section class="home-archive" aria-labelledby="archive-title">
       <div class="wrap home-archive-inner">
@@ -262,6 +264,7 @@ const highlightJsonLd = highlightVideo ? [{
 </Base>
 
 <style>
+  .home-book{padding-block:3rem;border-top:2px solid var(--ink);background:var(--white)}.home-book-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem}.home-book h2{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.2;margin-block:.8rem}.home-book p{font-size:.9rem;line-height:1.8}.home-book .eyebrow{font-size:.65rem}
  .dec12-banner{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:1.2rem}.dec12-banner p{font-size:.85rem;line-height:1.7}
   .community-supporters-title{font-family:var(--font-display);font-size:1.2rem;margin-top:2rem}
   .home-payments{padding-block:2.5rem;background:var(--azure-tint);border-top:1px solid var(--ink)}.home-payments h2{font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2rem);margin-block:.7rem}.home-payments p{font-size:.85rem;line-height:1.8;max-width:42rem}.home-payments .btn{margin-top:1rem}
