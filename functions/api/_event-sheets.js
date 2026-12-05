@@ -21,7 +21,8 @@ export async function runEventSheetWork(env,client,deadline){
  if(sheet.gridProperties.rowCount<row){await client.request(':batchUpdate','POST',{requests:[{appendDimension:{sheetId:sheet.sheetId,dimension:'ROWS',length:row-sheet.gridProperties.rowCount+100}}]});sheet.gridProperties.rowCount=row+100;}
  const old=(await client.request(path(range))).values?.[0]||[];if(old.some(v=>String(v)!=='')&&String(old[0])!==String(r.id))throw Error('event_sheet_row_conflict');
  const values=eventCells(r);await client.request(path(range)+'?valueInputOption=RAW','PUT',{values:[values]});
- if(!equal((await client.request(path(range))).values?.[0]||[],values))throw Error('event_sheet_write_not_verified');
+ const readback=(await client.request(path(range))).values?.[0]||[];const padded=Array.from({length:values.length},(_,i)=>readback[i]??'');
+ if(!equal(padded,values))throw Error('event_sheet_write_not_verified');
  await env.DB.prepare("UPDATE event_registrations SET pending=0,attempts=0,last_error=NULL,synced_at=datetime('now') WHERE id=? AND revision=?").bind(r.id,r.revision).run();processed++;
  }catch(e){await env.DB.prepare('UPDATE event_registrations SET attempts=attempts+1,last_error=? WHERE id=?').bind(/^event_sheet_/.test(e.message)?e.message:'event_sheet_sync_failed',r.id).run();throw e;}}
  return{processed};
