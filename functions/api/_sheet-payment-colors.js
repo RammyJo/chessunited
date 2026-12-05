@@ -16,6 +16,9 @@ function rules(sheetId,index){
 const owned=r=>r.booleanRule?.condition?.values?.[0]?.userEnteredValue?.includes('cu-payment-status-v1');
 /** Uses the existing server-side Sheets client; credentials never leave Pages. */
 export async function ensurePaymentColors(env,client){
+ try{return await applyPaymentColors(env,client);}catch(e){await env.DB.prepare("UPDATE sheets_payment_format SET result_json=? WHERE id=1").bind(JSON.stringify({error:/^[a-z_0-9]+$/.test(e.message)?e.message:"format_internal_error"})).run();throw e;}
+}
+async function applyPaymentColors(env,client){
  const state=await env.DB.prepare('SELECT version FROM sheets_payment_format WHERE id=1').first();
  if(state?.version>=VERSION)return;
  const meta=await client.request('?fields=sheets(properties,conditionalFormats)');
