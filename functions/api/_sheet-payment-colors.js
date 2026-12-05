@@ -1,4 +1,4 @@
-const VERSION=1;
+const VERSION=2;
 const columns={
  'Dec 12 Registrations':[13],
  'Orders':[16,19],
@@ -39,5 +39,9 @@ async function applyPaymentColors(env,client){
  for(const item of expected){const sheet=verified.sheets?.find(s=>s.properties.title===item.title);
   if(!sheet?.conditionalFormats?.some(r=>r.ranges?.length===1&&['sheetId','startRowIndex','startColumnIndex','endColumnIndex'].every(k=>r.ranges[0][k]===item.rule.ranges[0][k])&&r.booleanRule?.condition?.values?.[0]?.userEnteredValue===item.rule.booleanRule.condition.values[0].userEnteredValue&&Math.abs((r.booleanRule?.format?.backgroundColor?.green??-1)-item.rule.booleanRule.format.backgroundColor.green)<.004))throw Error('payment_format_not_verified');
  }
- await env.DB.prepare("UPDATE sheets_payment_format SET version=?,verified_at=datetime('now'),result_json=? WHERE id=1").bind(VERSION,JSON.stringify({tabs:[...new Set(expected.map(e=>e.title))],rules:expected.length,verified:true,statusSnapshot})).run();
+ // Verify the colors Google actually computes for the payment cells.
+ const rendered=await client.request('?ranges='+encodeURIComponent("'Dec 12 Registrations'!N2:N100")+'&includeGridData=true&fields=sheets(data(startRow,rowData(values(formattedValue,effectiveFormat(backgroundColor)))))');
+ const cellColors=(rendered.sheets||[]).flatMap(sheet=>(sheet.data||[]).flatMap(grid=>(grid.rowData||[]).map((row,i)=>({row:(grid.startRow||0)+i+1,value:row.values?.[0]?.formattedValue||'',color:row.values?.[0]?.effectiveFormat?.backgroundColor||{}})))).filter(c=>c.value);
+ for(const cell of cellColors){const c=cell.color;if(cell.value.toLowerCase()==='paid'&&!(c.green>c.red&&c.green>c.blue))throw Error('payment_green_not_verified');}
+ await env.DB.prepare("UPDATE sheets_payment_format SET version=?,verified_at=datetime('now'),result_json=? WHERE id=1").bind(VERSION,JSON.stringify({tabs:[...new Set(expected.map(e=>e.title))],rules:expected.length,verified:true,statusSnapshot,cellColors})).run();
 }
