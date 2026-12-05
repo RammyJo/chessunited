@@ -31,5 +31,9 @@ export async function ensurePaymentColors(env,client){
  for(const item of expected){const sheet=verified.sheets?.find(s=>s.properties.title===item.title);
   if(!sheet?.conditionalFormats?.some(r=>r.ranges?.length===1&&['sheetId','startRowIndex','startColumnIndex','endColumnIndex'].every(k=>r.ranges[0][k]===item.rule.ranges[0][k])&&r.booleanRule?.condition?.values?.[0]?.userEnteredValue===item.rule.booleanRule.condition.values[0].userEnteredValue&&Math.abs((r.booleanRule?.format?.backgroundColor?.green??-1)-item.rule.booleanRule.format.backgroundColor.green)<.00001))throw Error('payment_format_not_verified');
  }
- await env.DB.prepare("UPDATE sheets_payment_format SET version=?,verified_at=datetime('now'),result_json=? WHERE id=1").bind(VERSION,JSON.stringify({tabs:[...new Set(expected.map(e=>e.title))],rules:expected.length,verified:true})).run();
+ const ranges=['A1:A100','J1:J100','N1:N100','P1:P100'].map(r=>encodeURIComponent("'Dec 12 Registrations'!"+r));
+ const snapshot=await client.request('/values:batchGet?'+ranges.map(r=>'ranges='+r).join('&'));
+ const blocks=snapshot.valueRanges||[];
+ const statusSnapshot=(blocks[0]?.values||[]).slice(1).map((v,i)=>({row:i+2,id:v[0],amount:blocks[1]?.values?.[i+1]?.[0]??'',status:blocks[2]?.values?.[i+1]?.[0]??'',category:blocks[3]?.values?.[i+1]?.[0]??''})).filter(r=>r.id);
+ await env.DB.prepare("UPDATE sheets_payment_format SET version=?,verified_at=datetime('now'),result_json=? WHERE id=1").bind(VERSION,JSON.stringify({tabs:[...new Set(expected.map(e=>e.title))],rules:expected.length,verified:true,statusSnapshot})).run();
 }
