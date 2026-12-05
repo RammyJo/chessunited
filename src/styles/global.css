@@ -2842,8 +2842,8 @@ html.has-cart-open body { overflow: hidden; }
   text-transform: uppercase;
   white-space: nowrap;
 }
-.chip--pending { background: var(--gold); }
-.chip--good { background: var(--azure); }
+.chip--pending { background: var(--red); color: #fff; }
+.chip--good { background: #218647; color: #fff; }
 .chip--bad { background: var(--red); color: #fff; }
 .chip--neutral { background: var(--surface); }
 

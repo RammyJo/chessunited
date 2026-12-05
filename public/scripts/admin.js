@@ -116,7 +116,7 @@ window.CUPage.register('admin',(life)=>{
         ),
       );
       tr.appendChild(td(chip(row.status)));
-      tr.appendChild(td(el('strong', null, !row.printed_id ? 'Not required' : row.payment_status === 'paid' ? 'Paid' : 'Not paid')));
+      tr.appendChild(td(!row.printed_id ? chip('Not required') : chip(row.payment_status === 'paid' ? 'Paid' : 'Not paid')));
       tr.appendChild(
         td(actions(
           row.printed_id && action(row.payment_status === 'paid' ? 'Mark not paid' : 'Mark paid', { kind: 'member', id: row.id, payment: row.payment_status === 'paid' ? 'pending' : 'paid' }),
