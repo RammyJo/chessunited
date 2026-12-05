@@ -362,6 +362,7 @@ CREATE TABLE IF NOT EXISTS event_registrations (
  amount REAL, payment_method TEXT, payment_details_json TEXT,
  payment_reference TEXT NOT NULL DEFAULT '', payment_sender_details TEXT NOT NULL DEFAULT '',
  payment_claimed_at TEXT, payment_history_json TEXT, promotion_code TEXT,
+ payment_proof_file_id TEXT, payment_proof_digest TEXT, payment_proof_mime TEXT, payment_proof_size INTEGER, payment_proof_uploaded_at TEXT, payment_proof_lease_until INTEGER NOT NULL DEFAULT 0,
  payment_status TEXT NOT NULL DEFAULT 'pending' CHECK(payment_status IN ('pending','paid')),
  revision INTEGER NOT NULL DEFAULT 1, pending INTEGER NOT NULL DEFAULT 1,
  attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, synced_at TEXT,
@@ -389,3 +390,9 @@ CREATE TABLE IF NOT EXISTS sheets_payment_format (
  verified_at TEXT, result_json TEXT
 );
 INSERT OR IGNORE INTO sheets_payment_format(id) VALUES(1);
+
+CREATE TABLE IF NOT EXISTS event_proof_storage (
+ id INTEGER PRIMARY KEY CHECK(id=1), folder_id TEXT, ready INTEGER NOT NULL DEFAULT 0,
+ check_requested INTEGER NOT NULL DEFAULT 1, checked_at TEXT, last_error TEXT, diagnostic_json TEXT
+);
+INSERT OR IGNORE INTO event_proof_storage(id) VALUES(1);
