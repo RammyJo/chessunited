@@ -16,7 +16,7 @@ function rules(sheetId,index){
 const owned=r=>r.booleanRule?.condition?.values?.[0]?.userEnteredValue?.includes('cu-payment-status-v1');
 /** Uses the existing server-side Sheets client; credentials never leave Pages. */
 export async function ensurePaymentColors(env,client){
- try{return await applyPaymentColors(env,client);}catch(e){await env.DB.prepare("UPDATE sheets_payment_format SET result_json=? WHERE id=1").bind(JSON.stringify({error:/^[a-z_0-9]+$/.test(e.message)?e.message:"format_internal_error"})).run();throw e;}
+ try{return await applyPaymentColors(env,client);}catch(e){await env.DB.prepare("UPDATE sheets_payment_format SET result_json=json_set(COALESCE(result_json,'{}'),'$.error',?) WHERE id=1").bind(/^[a-z_0-9]+$/.test(e.message)?e.message:"format_internal_error").run();throw e;}
 }
 async function applyPaymentColors(env,client){
  const state=await env.DB.prepare('SELECT version FROM sheets_payment_format WHERE id=1').first();
@@ -31,12 +31,13 @@ async function applyPaymentColors(env,client){
  if(!expected.some(e=>e.title==='Dec 12 Registrations'))throw Error('payment_format_event_tab_missing');
  await client.request(':batchUpdate','POST',{requests});
  const verified=await client.request('?fields=sheets(properties,conditionalFormats)');
- for(const item of expected){const sheet=verified.sheets?.find(s=>s.properties.title===item.title);
-  if(!sheet?.conditionalFormats?.some(r=>r.ranges?.length===1&&['sheetId','startRowIndex','startColumnIndex','endColumnIndex'].every(k=>r.ranges[0][k]===item.rule.ranges[0][k])&&r.booleanRule?.condition?.values?.[0]?.userEnteredValue===item.rule.booleanRule.condition.values[0].userEnteredValue&&Math.abs((r.booleanRule?.format?.backgroundColor?.green??-1)-item.rule.booleanRule.format.backgroundColor.green)<.00001))throw Error('payment_format_not_verified');
- }
  const ranges=['A1:A100','J1:J100','N1:N100','P1:P100'].map(r=>encodeURIComponent("'Dec 12 Registrations'!"+r));
  const snapshot=await client.request('/values:batchGet?'+ranges.map(r=>'ranges='+r).join('&'));
  const blocks=snapshot.valueRanges||[];
  const statusSnapshot=(blocks[0]?.values||[]).slice(1).map((v,i)=>({row:i+2,id:v[0],amount:blocks[1]?.values?.[i+1]?.[0]??'',status:blocks[2]?.values?.[i+1]?.[0]??'',category:blocks[3]?.values?.[i+1]?.[0]??''})).filter(r=>r.id);
+ await env.DB.prepare("UPDATE sheets_payment_format SET result_json=? WHERE id=1").bind(JSON.stringify({statusSnapshot,actual:verified.sheets?.map(s=>({title:s.properties.title,rules:s.conditionalFormats?.filter(owned)})).filter(s=>s.rules?.length)})).run();
+ for(const item of expected){const sheet=verified.sheets?.find(s=>s.properties.title===item.title);
+  if(!sheet?.conditionalFormats?.some(r=>r.ranges?.length===1&&['sheetId','startRowIndex','startColumnIndex','endColumnIndex'].every(k=>r.ranges[0][k]===item.rule.ranges[0][k])&&r.booleanRule?.condition?.values?.[0]?.userEnteredValue===item.rule.booleanRule.condition.values[0].userEnteredValue&&Math.abs((r.booleanRule?.format?.backgroundColor?.green??-1)-item.rule.booleanRule.format.backgroundColor.green)<.00001))throw Error('payment_format_not_verified');
+ }
  await env.DB.prepare("UPDATE sheets_payment_format SET version=?,verified_at=datetime('now'),result_json=? WHERE id=1").bind(VERSION,JSON.stringify({tabs:[...new Set(expected.map(e=>e.title))],rules:expected.length,verified:true,statusSnapshot})).run();
 }
