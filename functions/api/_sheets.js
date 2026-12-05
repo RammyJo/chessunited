@@ -1,3 +1,4 @@
+import {ensurePaymentColors} from './_sheet-payment-colors.js';
 import {runEventSheetWork} from './_event-sheets.js';
 import {clubSetup,LEGACY_TOURNAMENT_TAB} from './_club-registration.js';
 import {runClubSheetWork,verifyClubHeaders} from './_club-sheets.js';
@@ -196,6 +197,7 @@ export async function drainSheets(env, { fetcher = fetch, deadline = Date.now() 
     const client = await createSheetsClient(env, fetcher, deadline);
     const eventWork=await runEventSheetWork(env,client,deadline);
     processed+=eventWork.processed;
+    await ensurePaymentColors(env,client);
     const clubWork=await runClubSheetWork(env,client,deadline);
     processed+=clubWork.processed;
     const legacyBlocked=clubWork.blocked && !(await clubSetup(env))?.reset_completed;
