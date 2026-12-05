@@ -392,7 +392,7 @@ CREATE TABLE IF NOT EXISTS sheets_payment_format (
 INSERT OR IGNORE INTO sheets_payment_format(id) VALUES(1);
 
 CREATE TABLE IF NOT EXISTS event_proof_storage (
- id INTEGER PRIMARY KEY CHECK(id=1), folder_id TEXT, ready INTEGER NOT NULL DEFAULT 0,
+ id INTEGER PRIMARY KEY CHECK(id=1), folder_id TEXT, bridge_url TEXT, ready INTEGER NOT NULL DEFAULT 0,
  check_requested INTEGER NOT NULL DEFAULT 1, checked_at TEXT, last_error TEXT, diagnostic_json TEXT
 );
 INSERT OR IGNORE INTO event_proof_storage(id) VALUES(1);

@@ -1,5 +1,6 @@
 import {json,fail} from './_utils.js';
 import {digest} from './_security.js';
+import {ownerDriveRequest,encodeImage} from './_owner-drive.js';
 import {proofDriveClient} from './_proof-drive.js';
 import {eventReceipt} from './_event-registration.js';
 import {scheduleSheetsSync} from './_sheets.js';
@@ -27,17 +28,23 @@ export async function onRequestPost(context){
  if(!locked)return fail('An upload is already in progress. Wait a moment, then retry.',409);
  row=locked;
  try{
+  let id=row.payment_proof_file_id,file;
+  if(storage.bridge_url){
+   if(!id){id=crypto.randomUUID();await env.DB.prepare('UPDATE event_registrations SET payment_proof_file_id=?,payment_proof_digest=?,payment_proof_mime=?,payment_proof_size=? WHERE id=? AND payment_proof_lease_until=?').bind(id,hash,mime,bytes.length,row.id,lease).run();}
+   else if(row.payment_proof_digest!==hash)return fail('Retry the same screenshot while the previous upload is being recovered.',409);
+   const result=await ownerDriveRequest(env,storage.bridge_url,{action:'upload',folderId:storage.folder_id,jobId:id,entryId:row.id,mime,digest:hash,image:encodeImage(bytes)});file=result.file;
+  }else{
   const client=await proofDriveClient(env);
-  let id=row.payment_proof_file_id;
   if(!id){const ids=await client.request('files/generateIds?count=1&space=drive&type=files');id=ids.ids?.[0];if(!id||!/^[A-Za-z0-9_-]+$/.test(id))throw Error('drive_id_failed');await env.DB.prepare('UPDATE event_registrations SET payment_proof_file_id=?,payment_proof_digest=?,payment_proof_mime=?,payment_proof_size=? WHERE id=? AND payment_proof_lease_until=?').bind(id,hash,mime,bytes.length,row.id,lease).run();}
   else if(row.payment_proof_digest!==hash)return fail('Retry the same screenshot while the previous upload is being recovered.',409);
-  let file;try{file=await client.request('files/'+id+'?supportsAllDrives=true&fields=id,size,mimeType,appProperties');}catch(e){if(e.message!=='drive_notFound'&&e.message!=='drive_404')throw e;}
+  try{file=await client.request('files/'+id+'?supportsAllDrives=true&fields=id,size,mimeType,appProperties');}catch(e){if(e.message!=='drive_notFound'&&e.message!=='drive_404')throw e;}
   if(!file){const boundary='cu-'+crypto.randomUUID(),meta={id,name:'Entry-'+row.id+'-payment.'+({ 'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[mime]),mimeType:mime,parents:[storage.folder_id],appProperties:{entryId:String(row.id),receiptDigest:hash}};
    const body=new Blob(['--'+boundary+'\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n'+JSON.stringify(meta)+'\r\n--'+boundary+'\r\nContent-Type: '+mime+'\r\n\r\n',bytes,'\r\n--'+boundary+'--\r\n'],{type:'multipart/related; boundary='+boundary});
    file=await client.request('files?uploadType=multipart&supportsAllDrives=true&fields=id,size,mimeType,appProperties','POST',body,true);
   }
-  if(file.id!==id||Number(file.size)!==bytes.length||file.appProperties?.receiptDigest!==hash||file.mimeType!==mime)throw Error('drive_upload_not_verified');
-  const updated=await env.DB.prepare("UPDATE event_registrations SET payment_proof_uploaded_at=datetime('now'),payment_proof_lease_until=0,revision=revision+1,pending=1 WHERE id=? AND payment_proof_lease_until=? RETURNING *").bind(row.id,lease).first();
+  }
+  if(!file?.id||!/^[A-Za-z0-9_-]+$/.test(file.id)||(!storage.bridge_url&&file.id!==id)||Number(file.size)!==bytes.length||file.appProperties?.receiptDigest!==hash||file.mimeType!==mime)throw Error('drive_upload_not_verified');
+  const updated=await env.DB.prepare("UPDATE event_registrations SET payment_proof_file_id=?,payment_proof_uploaded_at=datetime('now'),payment_proof_lease_until=0,revision=revision+1,pending=1 WHERE id=? AND payment_proof_lease_until=? RETURNING *").bind(file.id,row.id,lease).first();
   if(!updated)throw Error('drive_upload_retry');scheduleSheetsSync(context);return json({ok:true,registration:eventReceipt(updated)});
  }catch(e){console.error(/^drive_[a-zA-Z_0-9]+$/.test(e.message)?e.message:'receipt_upload_failed');return fail('Your screenshot could not be saved. Keep the original and retry the same file. Do not pay again.',503);}
  finally{await env.DB.prepare('UPDATE event_registrations SET payment_proof_lease_until=0 WHERE id=? AND payment_proof_lease_until=?').bind(row.id,lease).run();}

@@ -1,3 +1,4 @@
+import {ownerDriveRequest} from './_owner-drive.js';
 import {sheetsConfig} from './_sheets.js';
 const enc=new TextEncoder(),b64=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
 export async function proofDriveClient(env,fetcher=fetch){
@@ -13,7 +14,9 @@ export async function proofDriveClient(env,fetcher=fetch){
 }
 export async function checkProofDrive(env){
  const state=await env.DB.prepare('SELECT * FROM event_proof_storage WHERE id=1').first();if(!state?.check_requested)return;
- try{const client=await proofDriveClient(env),about=await client.request('about?fields=storageQuota');
+ try{
+  if(state.bridge_url){const result=await ownerDriveRequest(env,state.bridge_url,{action:'check',folderId:state.folder_id});if(result.folderId!==state.folder_id||!result.restricted)throw Error('drive_folder_must_be_restricted');await env.DB.prepare("UPDATE event_proof_storage SET ready=1,check_requested=0,checked_at=datetime('now'),last_error=NULL,diagnostic_json=? WHERE id=1").bind(JSON.stringify({ownerAuthorized:true,restricted:true,writeVerified:!!result.writeVerified})).run();return;}
+  const client=await proofDriveClient(env),about=await client.request('about?fields=storageQuota');
   let folder=state.folder_id;
   if(!folder){const sheet=await client.request('files/'+client.sheetId+'?supportsAllDrives=true&fields=driveId,parents');if(sheet.driveId&&sheet.parents?.[0])folder=sheet.parents[0];}
   if(!folder){await env.DB.prepare("UPDATE event_proof_storage SET ready=0,check_requested=0,checked_at=datetime('now'),last_error='drive_folder_required',diagnostic_json=? WHERE id=1").bind(JSON.stringify({storageQuota:about.storageQuota,serviceAccount:client.accountEmail})).run();return;}
