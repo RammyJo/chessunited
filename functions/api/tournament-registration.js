@@ -25,6 +25,7 @@ export async function onRequestPost(context){
  }
  if(b.action==='payment'){
   if(!row)return fail('Register the player first.',404);if(row.payment_status==='paid'||row.payment_claimed_at||row.payment_reference)return json({ok:true,registration:eventReceipt(row)});
+  if(b.submit===true&&b.screenshotSent!==true)return fail('Send your successful payment screenshot to tokyoricky@gmail.com with the player’s name and entry number, then confirm that you have sent it.',422);
   const config=await paymentConfig(env),settings=await eventSettings(env);
   if(row.amount===null&&settings[row.category==='Kids'?'kids_fee':'adult_fee']===null)return fail('The entry fee is awaiting confirmation. Your registration is saved; please check back before paying.',409);
   if(!row.payment_method&&!availablePayments(config).some(m=>m.id===b.paymentMethod))return fail('Choose an available payment method.',422);
