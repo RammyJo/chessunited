@@ -1,3 +1,5 @@
+import { book } from './book.ts';
+
 export type Prize = { place: string; amount: number; note?: string };
 
 export type Division = {
@@ -85,7 +87,6 @@ export const site = {
     { href: '/gallery/', label: 'Gallery' },
     { href: '/videos/', label: 'Videos' },
     { href: '/shop/', label: 'Merchandise' },
-    { href: '/book/', label: 'Book' },
     { href: '/partners/', label: 'Partner clubs' },
     { href: '/team/', label: 'Team' },
     { href: '/about/', label: 'About' },
@@ -452,6 +453,11 @@ export const merch: MerchGroup[] = [
       { id: 'ref-magnet', name: 'Ref magnet', price: 50 },
       { id: 'stickers', name: 'Stickers', price: 5 },
     ],
+  },
+  {
+    name: 'Books',
+    blurb: 'Chess Mastery by Ricky Shetty, Founder of Chess United.',
+    items: [{ id: 'chess-mastery', name: book.title, price: book.price, note: `By ${book.author}. Global release: ${book.releaseLabel} at ${book.venue}.` }],
   },
 ];
 

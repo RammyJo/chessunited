@@ -12,6 +12,7 @@
 
 /** Club merchandise, exactly as published on the club's price list. */
 export const CATALOG = {
+  'chess-mastery': { name: 'Chess Mastery', price: 350, group: 'Books' },
   tshirt: {
     name: 'Cotton T-shirt',
     price: 300,

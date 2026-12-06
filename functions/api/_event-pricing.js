@@ -1,4 +1,4 @@
-export const SALE_CODE='dec5-2026';
+export const SALE_CODE='dec7-2026';
 // Evaluated inside the INSERT: capacity checks and fee allocation are one
 // serialized SQLite write, so simultaneous registrations cannot oversell.
 const eligibleSale=`SELECT * FROM event_registration_promotions p WHERE code='${SALE_CODE}' AND enabled=1
@@ -19,5 +19,5 @@ export async function eventPricing(env,settings){
  const active=status==='active';
  return {fees:active?{Adult:p.adult_fee,Kids:p.kids_fee}:regularFees,regularFees,
   promotion:{code:p.code,status,active,limit:p.capacity,remaining:Math.max(0,p.capacity-p.used),
-   endsAt:p.ends_at.replace(' ','T')+'Z',fees:{Adult:p.adult_fee,Kids:p.kids_fee}}};
+   startsAt:p.starts_at.replace(' ','T')+'Z',endsAt:p.ends_at.replace(' ','T')+'Z',fees:{Adult:p.adult_fee,Kids:p.kids_fee}}};
 }

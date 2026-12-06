@@ -63,7 +63,7 @@ const orderTemplate = `
 
 <Base
   title="Official merchandise — Chess United"
-  description="Shop Chess United shirts, caps, chess sets and clocks. Pay by GCash, choose nationwide delivery by LBC or J&T Express, or arrange pickup with the club."
+  description="Shop Chess Mastery by Ricky Shetty for ₱350, plus Chess United shirts and chess gear. Pay by GCash with delivery or club pickup."
   jsonLd={breadcrumbJsonLd}
 >
   <Header />
@@ -94,6 +94,7 @@ const orderTemplate = `
             <div class="product-grid">
               {group.items.map((item) => (
                 <article
+                  id={item.id}
                   class="product-card"
                   data-product
                   data-product-id={item.id}

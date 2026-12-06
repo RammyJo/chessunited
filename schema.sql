@@ -384,6 +384,10 @@ CREATE TABLE IF NOT EXISTS event_registration_promotions (
 );
 INSERT OR IGNORE INTO event_registration_promotions(code,starts_at,ends_at,capacity,adult_fee,kids_fee)
  VALUES('dec5-2026','2026-12-04 16:00:00','2026-12-05 16:00:00',20,250,200);
+-- December 7 in Asia/Manila. A fresh campaign preserves all earlier allocations.
+INSERT OR IGNORE INTO event_registration_promotions(code,starts_at,ends_at,capacity,adult_fee,kids_fee)
+ VALUES('dec7-2026','2026-12-06 16:00:00','2026-12-07 16:00:00',20,250,200);
+
 
 CREATE TABLE IF NOT EXISTS sheets_payment_format (
  id INTEGER PRIMARY KEY CHECK(id=1), version INTEGER NOT NULL DEFAULT 0,

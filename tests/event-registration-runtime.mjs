@@ -55,29 +55,35 @@ try{const db=await mf.getD1Database('DB');let sql='';for(const line of readFileS
  rows.set(`'${tab}'!A2:Q2`,eventCells(r));assert.equal((await runEventSheetWork({DB:db},client,Date.now()+10000)).issue,undefined);assert.match(rows.get(`'${tab}'!A${reported.id+1}:Q${reported.id+1}`)[13],/Payment reported/);assert.equal(rows.get(`'${tab}'!A${reported.id+1}:Q${reported.id+1}`)[11],'');const reportCsv=await(await get('/api/admin/tournament-registration?format=csv',cookie)).text();assert.match(reportCsv,/Payment reported/);
 
  await post('/api/admin/tournament-registration',{action:'verify',id:savedGcash.id,paid:true},cookie);assert.equal((await(await post(api,{action:'resume',token:gcashEntry.token})).json()).registration.paymentStatus,'paid');
+ // The new campaign cannot consume or reprice a December 5 allocation.
+ const legacySale=await post(api,{...p,token:'9'.repeat(64),fullName:'December 5 saved fixture'});assert.equal(legacySale.status,200);
+ const legacyId=(await legacySale.json()).registration.id;
+ await db.prepare("UPDATE event_registrations SET amount=200,promotion_code='dec5-2026',payment_status='paid' WHERE id=?").bind(legacyId).run();
+ const legacySnapshot=await db.prepare('SELECT id,amount,promotion_code,payment_status FROM event_registrations WHERE id=?').bind(legacyId).first();
  // Sale allocations are atomic across categories, forged fees and concurrent retries.
  const freshEntry=(n,category='Kids')=>({...p,token:n.toString(16).padStart(64,'0'),fullName:'Sale fixture '+n,category,amount:1,promotionCode:'forged'});
- await db.prepare("UPDATE event_registration_promotions SET enabled=1,starts_at=datetime('now','+1 day'),ends_at=datetime('now','+2 days')").run();
+ await db.prepare("UPDATE event_registration_promotions SET enabled=1,starts_at=datetime('now','+1 day'),ends_at=datetime('now','+2 days') WHERE code='dec7-2026'").run();
  assert.equal((await(await get(api)).json()).promotion.status,'scheduled');
  const before=(await(await post(api,freshEntry(100))).json()).registration;assert.equal(before.amount,300);assert.equal(before.promotionCode,null);
- await db.prepare("UPDATE event_registration_promotions SET starts_at=datetime('now','-1 hour'),ends_at=datetime('now','+1 hour')").run();
+ await db.prepare("UPDATE event_registration_promotions SET starts_at=datetime('now','-1 hour'),ends_at=datetime('now','+1 hour') WHERE code='dec7-2026'").run();
  let saleConfig=await(await get(api)).json();assert.equal(saleConfig.promotion.active,true);assert.equal(saleConfig.promotion.remaining,20);assert.deepEqual(saleConfig.fees,{Adult:250,Kids:200});
  const start=await Promise.all([post(api,freshEntry(101,'Adult')),post(api,freshEntry(101,'Adult'))]);
  for(const response of start){assert.equal(response.status,200,await response.clone().text());assert.equal((await response.json()).registration.amount,250);}
- assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM event_registrations WHERE promotion_code='dec5-2026'").first()).n,1);
+ assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM event_registrations WHERE promotion_code='dec7-2026'").first()).n,1);
  const concurrent=await Promise.all(Array.from({length:24},(_,i)=>post(api,freshEntry(102+i,i%2?'Adult':'Kids'))));
  const entries=[];for(const response of concurrent){assert.equal(response.status,200,await response.clone().text());entries.push((await response.json()).registration);}
- assert.equal(entries.filter(e=>e.promotionCode==='dec5-2026').length,19);assert.equal(entries.filter(e=>!e.promotionCode).length,5);
+ assert.equal(entries.filter(e=>e.promotionCode==='dec7-2026').length,19);assert.equal(entries.filter(e=>!e.promotionCode).length,5);
  for(const e of entries)assert.equal(e.amount,e.promotionCode?(e.category==='Kids'?200:250):(e.category==='Kids'?300:350));
  saleConfig=await(await get(api)).json();assert.equal(saleConfig.promotion.status,'full');assert.equal(saleConfig.promotion.remaining,0);assert.deepEqual(saleConfig.fees,{Adult:350,Kids:300});
  // Expiry is exclusive, and never reprices a saved promotional entry.
- await db.prepare("UPDATE event_registration_promotions SET capacity=30,ends_at=datetime('now')").run();
+ await db.prepare("UPDATE event_registration_promotions SET capacity=30,ends_at=datetime('now') WHERE code='dec7-2026'").run();
  saleConfig=await(await get(api)).json();assert.equal(saleConfig.promotion.status,'expired');
  const after=(await(await post(api,freshEntry(130,'Adult'))).json()).registration;assert.equal(after.amount,350);assert.equal(after.promotionCode,null);
  const saved=(await(await post(api,{action:'payment',token:freshEntry(101).token,paymentMethod:'gcash'})).json()).registration;
- assert.equal(saved.amount,250);assert.equal(saved.promotionCode,'dec5-2026');assert.equal(saved.paymentStatus,'pending');
+ assert.equal(saved.amount,250);assert.equal(saved.promotionCode,'dec7-2026');assert.equal(saved.paymentStatus,'pending');
  const locked=await db.prepare('SELECT * FROM event_registrations WHERE id=?').bind(saved.id).first();assert.equal(eventCells(locked)[9],'250');
  assert.equal((await(await post(api,{action:'resume',token:p.token})).json()).registration.amount,300);
+ assert.deepEqual(await db.prepare('SELECT id,amount,promotion_code,payment_status FROM event_registrations WHERE id=?').bind(legacyId).first(),legacySnapshot);
  console.log('PASS sale: scheduled/active/full/expired, combined 20-place atomic cap under concurrent mixed-category submissions, retry uses one slot, forged amount ignored, saved fees retained after expiry, existing entries unchanged, exact Sheet amount.');
  console.log('PASS: new reference-free GCash reports remain pending, switching preserves original bank details, concurrent reports are idempotent, Sheet/CSV distinguish reported from paid; real Workers/D1 registration validation, concurrent retries, private receipts, fee gating, immutable payment snapshots, claim verification, private CSV, safe Sheets retry/conflicts, deduplicated officer email. No production records or real emails.');
 }finally{await mf.dispose();rmSync(temp,{recursive:true,force:true});}
