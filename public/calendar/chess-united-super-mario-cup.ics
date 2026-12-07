@@ -5,16 +5,17 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:ortega-super-mario-cup-2026@chessunited
-DTSTAMP:20261125T000000Z
-LAST-MODIFIED:20261125T000000Z
-SEQUENCE:2
+DTSTAMP:20261207T000000Z
+LAST-MODIFIED:20261207T000000Z
+SEQUENCE:3
 DTSTART;VALUE=DATE:20261212
 DTEND;VALUE=DATE:20261213
 SUMMARY:Chess United Tournament 3.0
 LOCATION:SM City La Union\, San Fernando City\, La Union
-DESCRIPTION:Date and venue confirmed. Time\, divisions\, entry fees and pri
- zes will be announced with the new official poster. Registration details c
- oming soon.
+DESCRIPTION:Register for Tournament 3.0 at https://chessunitedglobal.com/re
+ gister/ . Standard entry fees: Open PHP350 and Kids PHP300\; current offer
+ s appear on the registration form. Time and remaining tournament details t
+ o be announced.
 URL:https://chessunitedglobal.com/events/tournament-3-0/
 STATUS:CONFIRMED
 TRANSP:OPAQUE

@@ -9,7 +9,7 @@ export type ArchivedEvent = {
   slug: string; legacySlug?: string; name: string; shortName: string;
   kind: string; scope: string; date: string; endDate: string; dateLabel: string;
   venue: string; locality: string; region: string; description: string;
-  organizer?: string; organizerPerson?: string; organizerImage?: Artwork; clubHistory?: string;
+  organizer?: string; partner?: string; organizerPerson?: string; organizerImage?: Artwork; clubHistory?: string;
   venuePending?: boolean; format?: string; categories?: string;
   registrationUrl?: string; contacts?: { name: string; phone: string }[];
   prizes?: string; poster?: Artwork; profileImage?: Artwork; profilePoster?: Artwork; clubEvent?: Event;
@@ -23,7 +23,7 @@ const clubEvents: ArchivedEvent[] = events.map(event => ({
   scope: event.city === 'Manila' ? 'Club away event' : 'Elyu',
   date: event.date, endDate: event.date, dateLabel: event.dateLabel,
   venue: event.venue, locality: event.city ?? 'San Fernando City', region: event.region ?? 'La Union',
-  venuePending: event.venuePending, organizer: 'Chess United',
+  venuePending: event.venuePending, organizer: event.partner ? undefined : 'Chess United', partner: event.partner,
   description: event.note ?? `${event.name} at ${event.venue}.`,
   poster: event.poster ? { src: event.poster, width: event.posterWidth ?? 900, height: event.posterHeight ?? 675, alt: `Original poster for ${event.name}` } : undefined,
   clubEvent: event, ics: event.ics,

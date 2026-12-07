@@ -7,10 +7,11 @@ import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import ExclusiveSponsors from '../components/ExclusiveSponsors.astro';
 import ArchiveEventCard from '../components/ArchiveEventCard.astro';
-import CoachingVisit from '../components/CoachingVisit.astro';
+import SocialFollow from '../components/SocialFollow.astro';
+import LearningOverview from '../components/LearningOverview.astro';
 import MajorSponsors from '../components/MajorSponsors.astro';
 import PartnerLogoGrid from '../components/PartnerLogoGrid.astro';
-import { homeEvents, coachingVisit } from '../data/event-archive';
+import { homeEvents } from '../data/event-archive';
 import { eventPhase } from '../lib/event-dates.mjs';
 import { scriptUrl } from '../lib/assets';
 import AddToCalendar from '../components/AddToCalendar.astro';
@@ -23,9 +24,9 @@ import { heroImage } from '../data/images';
 import { smLogo } from '../data/partners';
 import { book } from '../data/book';
 
-const coachActive = eventPhase(coachingVisit) === 'present';
-const GenericHeroHeading = coachActive ? 'h2' : 'h1';
-const priorityImage = coachActive && coachingVisit.profileImage ? coachingVisit.profileImage : heroImage;
+const tournamentActive = eventPhase({date:'2026-12-12'}) === 'present';
+const GenericHeroHeading = tournamentActive ? 'h2' : 'h1';
+const priorityImage = heroImage;
 const origin = Astro.site ?? new URL('https://chessunitedglobal.com');
 const abs = (path: string) => new URL(path, origin).href;
 
@@ -83,7 +84,7 @@ const eventJsonLd = upcomingEvents.map((event) => ({
       addressCountry: 'PH',
     },
   },
-  organizer: { '@type': 'Organization', name: site.name, url: abs('/') },
+  organizer: event.partner ? undefined : { '@type': 'Organization', name: site.name, url: abs('/') },
   offers: event.detailsPending ? undefined : event.divisions.map((division) => ({
     '@type': 'Offer',
     name: division.name,
@@ -108,29 +109,33 @@ const highlightJsonLd = highlightVideo ? [{
 ---
 
 <Base
-  title={coachActive ? 'Coach Henry in La Union · 28–29 November — Chess United' : 'Chess United — a global movement for chess advocacy'}
-  description={coachActive ? 'Coach Henry Calacday visits La Union on 28–29 November to coach Chess United kids and teens. Get the latest session updates.' : site.description}
-  image={coachActive ? coachingVisit.profileImage?.src : undefined}
-  imageWidth={coachActive ? coachingVisit.profileImage?.width : undefined}
-  imageHeight={coachActive ? coachingVisit.profileImage?.height : undefined}
-  imageAlt={coachActive ? coachingVisit.profileImage?.alt : undefined}
-  jsonLd={[clubJsonLd, websiteJsonLd, saturdayJsonLd(origin.href), ...eventJsonLd, ...highlightJsonLd, ...(coachActive ? [{ '@context':'https://schema.org', '@type':'EducationEvent', name:coachingVisit.name, description:coachingVisit.description, startDate:coachingVisit.date, endDate:coachingVisit.endDate, url:abs('/events/coach-henry-youth-visit-2026/'), image:abs(coachingVisit.profileImage!.src), location:{'@type':'AdministrativeArea',name:'La Union'}, organizer:{'@type':'Organization',name:site.name} }] : [])]}
+  title="Chess United Tournament 3.0 · December 12"
+  description="Register for Chess United Tournament 3.0 on December 12 at SM City La Union. Open and Kids divisions, online registration and payment screenshot uploads."
+  jsonLd={[clubJsonLd, websiteJsonLd, saturdayJsonLd(origin.href), ...eventJsonLd, ...highlightJsonLd]}
 >
   <link
     slot="head"
     rel="preload"
     as="image"
     imagesrcset={priorityImage.srcset}
-    imagesizes={coachActive ? "(max-width:980px) 92vw, 55vw" : "(max-width:980px) 92vw, 46vw"}
+    imagesizes="(max-width:980px) 92vw, 46vw"
   />
 
   <Header />
 
   <main id="main">
-    <CoachingVisit />
     <RegistrationSale />
-    <div class="wrap dec12-banner"><p><strong>Chess United Tournament 3.0</strong> · December 12 · SM City La Union</p><a class="btn btn--sm" href="#dec12-registration">Register for December 12 →</a></div>
-    <section class="hero" data-promotion-fallback hidden={coachActive}>
+    <section class="tournament-hero" data-priority-promotion data-event-end="2026-12-12" hidden={!tournamentActive} aria-labelledby="tournament-hero-title">
+      <div class="wrap tournament-hero-grid"><div>
+        <p class="eyebrow">Our monthly main event · December 12, 2026</p>
+        <h1 id="tournament-hero-title" data-promotion-title>Tournament <span>3.0.</span></h1>
+        <p class="tournament-invite">Make your move.<br />Join us at SM City La Union.</p>
+        <p class="lede">Open and Kids divisions. Register online, complete your payment and upload the successful-payment screenshot for the club to verify.</p>
+        <div class="hero-actions"><a class="btn" href="#dec12-registration">Register for Tournament 3.0 <Icon name="arrow" size={17}/></a><a class="text-link" href="/events/tournament-3-0/">Event details <Icon name="arrow" size={16}/></a></div>
+        <p class="tournament-small">Current fees and available flash-sale offers are shown on the form. One registration per player.</p>
+      </div><figure class="tournament-hero-photo"><img src={heroImage.src} srcset={heroImage.srcset} sizes="(max-width:980px) 90vw, 46vw" width={heroImage.width} height={heroImage.height} alt={heroImage.alt} loading="eager" fetchpriority="high" decoding="async"/><figcaption>Chess United community · Tournament 1.0</figcaption><span class="tournament-date" aria-hidden="true">12<span>DECEMBER</span></span></figure></div>
+    </section>
+    <section class="hero" data-promotion-fallback hidden={tournamentActive}>
       <div class="wrap hero-grid">
         <div class="hero-copy">
           <p class="eyebrow">San Fernando City · La Union</p>
@@ -174,8 +179,8 @@ const highlightJsonLd = highlightVideo ? [{
                 width={heroImage.width}
                 height={heroImage.height}
                 alt={heroImage.alt}
-                loading={coachActive ? "lazy" : "eager"}
-                fetchpriority={coachActive ? "auto" : "high"}
+                loading={tournamentActive ? "lazy" : "eager"}
+                fetchpriority={tournamentActive ? "auto" : "high"}
                 decoding="async"
               />
             </picture>
@@ -200,6 +205,7 @@ const highlightJsonLd = highlightVideo ? [{
     </section>
 
     <DecemberRegistration />
+    <SocialFollow />
 
     <section class="section" aria-labelledby="next-title">
       <div class="wrap">
@@ -235,6 +241,7 @@ const highlightJsonLd = highlightVideo ? [{
       <div class="wrap"><NetworkPartner /></div>
     </section>
 
+    <LearningOverview />
     <MerchPromos />
 
     <section class="section--tight" aria-labelledby="partners-title">
@@ -249,8 +256,9 @@ const highlightJsonLd = highlightVideo ? [{
         <PartnerLogoGrid names={['ELYUSCRAPER']} />
       </div>
     </section>
-    <section class="home-book" id="book-overview" aria-labelledby="home-book-title"><div class="wrap home-book-inner"><div><p class="eyebrow">A book by Ricky Shetty</p><h2 id="home-book-title">{book.title}</h2><p>Global release · {book.releaseLabel} · {book.venue}</p><p><strong>₱{book.price} per copy</strong></p></div><a class="btn btn--ghost" href="/shop/#chess-mastery">View in merchandise <Icon name="arrow" size={16} /></a></div></section>
+    <section class="home-book" id="book-overview" aria-labelledby="home-book-title"><div class="wrap home-book-inner"><div><p class="eyebrow">A book by Ricky Shetty</p><h2 id="home-book-title">{book.title}</h2><p>Global release · {book.releaseLabel} · {book.venue}</p><p><strong>₱{book.price} per copy</strong></p></div><a class="btn btn--ghost" href="/book/">Book launch details <Icon name="arrow" size={16} /></a></div></section>
     <section class="home-payments"><div class="wrap"><p class="eyebrow">ELYU Strong · #SupportLocal</p><h2>Local roots. Global community.</h2><p>Rang-Ay is our preferred local bank. Explore PayPal, remittance and other payment arrangements with Chess United.</p><a class="btn btn--ghost btn--sm" href="/shop/#payments">View payment options <Icon name="arrow" size={15}/></a></div></section>
+    <section class="home-services"><div class="wrap home-book-inner"><div><p class="eyebrow">From the Chess United team</p><h2>Need a website or an app?</h2><p>Explore website design, app development and bookkeeping support with Ram Martínez.</p></div><a class="btn btn--ghost btn--sm" href="/services/">Explore services <Icon name="arrow" size={16}/></a></div></section>
     <section class="home-archive" aria-labelledby="archive-title">
       <div class="wrap home-archive-inner">
         <div><h2 id="archive-title">From the archives.</h2><p>Past tournaments, original posters and published results.</p></div>
@@ -264,6 +272,9 @@ const highlightJsonLd = highlightVideo ? [{
 </Base>
 
 <style>
+  .tournament-hero{padding:clamp(2rem,5vw,4rem) 0;background-color:var(--azure-tint);border-bottom:2px solid var(--ink);background-image:repeating-conic-gradient(rgba(75,188,237,.08) 0 25%,transparent 0 50%);background-size:120px 120px}.tournament-hero-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(2rem,5vw,4rem);align-items:center}.tournament-hero-grid>div{min-width:0}.tournament-hero .btn{white-space:normal;max-width:100%;text-align:center}.tournament-hero h1{font-family:var(--font-display);font-size:clamp(2.9rem,5.8vw,5.5rem);line-height:1.03;letter-spacing:-.04em;margin:1rem 0}.tournament-hero h1 span{display:block;color:var(--red-ink);font-size:1.55em}.tournament-invite{font-size:clamp(1.05rem,2vw,1.4rem);font-weight:800;line-height:1.5;margin-bottom:1rem}.tournament-hero .lede{font-size:.95rem;max-width:42rem}.tournament-small{font-size:.75rem;color:var(--muted);line-height:1.7;margin-top:1.5rem}.tournament-hero-photo{position:relative;min-width:0}.tournament-hero-photo img{display:block;width:100%;height:auto;border:2px solid var(--ink);box-shadow:7px 7px 0 var(--ink)}.tournament-hero-photo figcaption{font-size:.7rem;color:var(--muted);line-height:1.7;margin-top:1rem}.tournament-date{position:absolute;right:-.5rem;top:1rem;display:flex;flex-direction:column;background:var(--gold);border:2px solid var(--ink);padding:1rem;font-family:var(--font-display);font-size:3rem;text-align:center;line-height:1}.tournament-date span{font-size:.6rem;margin-top:.5rem}.home-services{padding-block:3rem;background:var(--white);border-top:1px solid var(--ink)}.home-services h2{font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2rem);line-height:1.3;margin-block:.75rem}.home-services p{font-size:.85rem;line-height:1.8}
+  @media(max-width:980px){.tournament-hero-grid{grid-template-columns:minmax(0,1fr)}.tournament-hero-photo{max-width:620px;width:calc(100% - 7px)}.tournament-hero h1{font-size:clamp(2.1rem,9vw,4.4rem)}.tournament-hero-photo img{max-height:420px;object-fit:cover;object-position:center 55%}}
+
   .home-book{padding-block:3rem;border-top:2px solid var(--ink);background:var(--white)}.home-book-inner{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1.5rem}.home-book h2{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,2.8rem);line-height:1.2;margin-block:.8rem}.home-book p{font-size:.9rem;line-height:1.8}.home-book .eyebrow{font-size:.65rem}
  .dec12-banner{display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap;padding-block:1.2rem}.dec12-banner p{font-size:.85rem;line-height:1.7}
   .community-supporters-title{font-family:var(--font-display);font-size:1.2rem;margin-top:2rem}

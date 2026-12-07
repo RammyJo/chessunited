@@ -1,0 +1,8 @@
+---
+import Icon from './Icon.astro';
+---
+<section class="section section--paper" id="learn" aria-labelledby="learn-title"><div class="wrap">
+  <div class="section-head"><div><p class="eyebrow">Beyond tournament day</p><h2 id="learn-title" class="display-md">Keep learning.</h2></div><p class="lede">Explore Chess United School and our coaching programme with Coach Henry Calacday.</p></div>
+  <div class="learning-grid"><a href="/school/"><span class="eyebrow">Chess United School</span><h3>A place to grow through chess.</h3><p>Programme announcements and school enquiries.</p><span class="text-link">Explore the school <Icon name="arrow" size={16}/></span></a><a href="/coaching/"><span class="eyebrow">Chess United Coaching Program</span><h3>Learn with Coach Henry.</h3><p>Meet the coach and ask about upcoming training options.</p><span class="text-link">Explore coaching <Icon name="arrow" size={16}/></span></a></div>
+</div></section>
+<style>.learning-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}.learning-grid>a{display:flex;flex-direction:column;gap:1.2rem;padding:2rem;background:var(--azure-tint);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);text-decoration:none}.learning-grid h3{font-family:var(--font-display);font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.3}.learning-grid p{font-size:.9rem;line-height:1.7}.learning-grid .text-link{margin-top:auto}@media(max-width:760px){.learning-grid{grid-template-columns:1fr}}</style>

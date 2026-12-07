@@ -1,0 +1,15 @@
+---
+import { scriptUrl } from '../lib/assets';
+const link = new URL('/register/', Astro.site ?? 'https://chessunitedglobal.com').href;
+const facebook = new URL('https://www.facebook.com/sharer/sharer.php');
+facebook.searchParams.set('u', link);
+---
+<aside class="registration-share" data-registration-share aria-label="Share Tournament 3.0 registration">
+  <div><strong>Bring a friend to Tournament 3.0.</strong><p>Share the public registration form. Each player can register and submit their payment screenshot online.</p></div>
+  <div class="share-actions"><button class="btn btn--sm btn--ghost" type="button" data-copy-registration data-registration-url={link}>Copy registration link</button><a class="text-link" href={facebook.href} target="_blank" rel="noopener noreferrer">Share on Facebook ↗</a></div>
+  <a class="public-registration-url" href={link}>{link}</a><p class="share-status" data-registration-share-status role="status"></p>
+</aside>
+<script is:inline src={scriptUrl('share-registration.js')} defer></script>
+<style>
+.registration-share{border:2px solid var(--ink);border-left:6px solid var(--azure-ink);padding:1.25rem;background:var(--white);margin-top:1.5rem;min-width:0}.registration-share strong{font-size:.95rem}.registration-share p{font-size:.8rem;line-height:1.7;margin-top:.5rem}.share-actions{display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-block:1rem}.public-registration-url{font-size:.8rem;overflow-wrap:anywhere;color:var(--azure-ink)}.registration-share .share-status:empty{display:none}
+</style>

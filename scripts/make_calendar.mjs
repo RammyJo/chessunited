@@ -50,19 +50,29 @@ const events = [
     updated: true,
     summary: 'Chess United Tournament 3.0',
     location: 'SM City La Union, San Fernando City, La Union',
-    description: 'Date and venue confirmed. Time, divisions, entry fees and prizes will be announced with the new official poster. Registration details coming soon.',
-    stamp: '20261125T000000Z', sequence: 2,
+    description: 'Register for Tournament 3.0 at https://chessunitedglobal.com/register/ . Standard entry fees: Open PHP350 and Kids PHP300; current offers appear on the registration form. Time and remaining tournament details to be announced.',
+    stamp: '20261207T000000Z', sequence: 3,
     url: `${SITE}/events/tournament-3-0/`,
   },
   {
     file: 'chess-united-manila-december-19.ics',
     uid: 'chess-united-manila-20261219@chessunited',
     start: '20261219', end: '20261220', dateOnly: true,
-    updated: true, stamp: '20261123T000000Z',
-    summary: 'Chess United Manila Tournament',
+    updated: true, stamp: '20261207T000000Z', sequence: 1,
+    summary: 'Manila partner tournament - December 19',
     location: 'Manila, Metro Manila - venue to be announced',
-    description: 'Tournament date announced by Chess United. Venue, time, divisions and entry details to follow. Follow the community group for updates.',
-    url: `${SITE}/events/#manila-december-19`,
+    description: 'Chess United Manila is partnering with this December 19 tournament. Official name, venue, time, organiser and registration details to follow.',
+    url: `${SITE}/events/manila-december-19/`,
+  },
+  {
+    file: 'chess-united-manila-december-20.ics',
+    uid: 'chess-united-manila-20261220@chessunited',
+    start: '20261220', end: '20261221', dateOnly: true,
+    updated: true, stamp: '20261207T000000Z', sequence: 1,
+    summary: 'Manila partner tournament - December 20',
+    location: 'Manila, Metro Manila - venue to be announced',
+    description: 'Chess United Manila is partnering with this December 20 tournament. Official name, venue, time, organiser and registration details to follow.',
+    url: `${SITE}/events/manila-december-20/`,
   },
 ];
 
@@ -94,6 +104,8 @@ function fold(line, limit = 75) {
   while (Buffer.byteLength(current, 'utf8') > limit) {
     let cut = Math.min(current.length, limit);
     while (Buffer.byteLength(current.slice(0, cut), 'utf8') > limit) cut -= 1;
+    // Keep original spaces on the continuation line rather than at line ends.
+    while (cut > 1 && current[cut - 1] === ' ') cut -= 1;
     chunks.push(current.slice(0, cut));
     current = ` ${current.slice(cut)}`;
     limit = 75;

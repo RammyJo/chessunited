@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Chess United//Events//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:chess-united-manila-20261220@chessunited
+DTSTAMP:20261207T000000Z
+LAST-MODIFIED:20261207T000000Z
+SEQUENCE:1
+DTSTART;VALUE=DATE:20261220
+DTEND;VALUE=DATE:20261221
+SUMMARY:Manila partner tournament - December 20
+LOCATION:Manila\, Metro Manila - venue to be announced
+DESCRIPTION:Chess United Manila is partnering with this December 20 tournam
+ ent. Official name\, venue\, time\, organiser and registration details to
+  follow.
+URL:https://chessunitedglobal.com/events/manila-december-20/
+STATUS:CONFIRMED
+TRANSP:OPAQUE
+END:VEVENT
+END:VCALENDAR

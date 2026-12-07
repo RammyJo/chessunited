@@ -5,21 +5,22 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:elyu-open-kiddies-2026@chessunited
-DTSTAMP:20261203T000000Z
-LAST-MODIFIED:20261203T000000Z
-SEQUENCE:2
+DTSTAMP:20261207T000000Z
+LAST-MODIFIED:20261207T000000Z
+SEQUENCE:3
 DTSTART;VALUE=DATE:20261206
 DTEND;VALUE=DATE:20261207
 SUMMARY:Elyu Open and Kiddies Chess Championships
 LOCATION:Manna Mall · Second floor\, San Fernando City\, La Union
-DESCRIPTION:Open and Kiddies divisions at Manna Mall\, presented by Central
-  La Union Chess Knights\, Inc. (CLUCKI) and organised by Joel Subido. Cont
- act the organiser for registration and the start time.\n\nFounded in 2008 
- as La Union Chess Association Inc. under the leadership of the late Engr. 
- Joseph Dumuk\, the club is now known as Central La Union Chess Knights\, I
- nc. (CLUCKI). It is duly registered under the laws of the Philippines and 
- affiliated with the National Chess Federation of the Philippines (NCFP).\n
- \nRegistration: 09672069583\n\nRegistration: 09955496132
+DESCRIPTION:The Elyu Open and Kiddies Chess Championships took place at Man
+ na Mall on December 6\, 2026\, presented by Central La Union Chess Knights
+ \, Inc. (CLUCKI) and organised by Joel Subido. The event remains in this p
+ ermanent archive.\n\nFounded in 2008 as La Union Chess Association Inc. un
+ der the leadership of the late Engr. Joseph Dumuk\, the club is now known
+  as Central La Union Chess Knights\, Inc. (CLUCKI). It is duly registered
+  under the laws of the Philippines and affiliated with the National Chess
+  Federation of the Philippines (NCFP).\n\nRegistration: 09672069583\n\nReg
+ istration: 09955496132
 URL:https://chessunitedglobal.com/events/elyu-open-kiddies-2026/
 STATUS:CONFIRMED
 TRANSP:OPAQUE

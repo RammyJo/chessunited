@@ -1,4 +1,7 @@
 ---
+import ShareRegistration from '../../components/ShareRegistration.astro';
+import EventCoverage from '../../components/EventCoverage.astro';
+import { eventMedia } from '../../data/event-media';
 import RegistrationSale from '../../components/RegistrationSale.astro';
 import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
@@ -43,7 +46,7 @@ const schema = {
         <dl class="fact-grid">
           <div class="fact"><dt>Dates</dt><dd>{event.dateLabel}</dd></div>
           <div class="fact"><dt>Venue</dt><dd>{event.venue}<span>{event.locality}{event.locality!==event.region?`, ${event.region}`:''}</span></dd></div>
-          <div class="fact"><dt>{event.organizerPerson||event.organizer?'Organiser':'Time control'}</dt><dd>{event.organizerPerson ?? event.organizer ?? event.format ?? 'See the original poster'}</dd></div>
+          <div class="fact"><dt>{event.partner?'Partner':event.organizerPerson||event.organizer?'Organiser':'Time control'}</dt><dd>{event.partner ?? event.organizerPerson ?? event.organizer ?? event.format ?? 'Details to be announced'}</dd></div>
         </dl>
         <p class="lede mt-3">{event.description}</p>
         {event.format && <p class="event-note">{event.format}</p>}
@@ -60,18 +63,20 @@ const schema = {
         <div class="event-actions" data-present-only hidden={past}>
           {event.registrationUrl && <a class="btn" href={event.registrationUrl} target="_blank" rel="noopener noreferrer">Organiser’s registration form <Icon name="external" size={15} /></a>}
           {event.contacts?.map(contact => <a class="btn btn--ghost" href={`tel:+63${contact.phone.slice(1)}`}>{contact.name} · {contact.phone}</a>)}
-          {event.organizer==='Chess United' && <a class="btn" href={site.groupUrl} target="_blank" rel="noopener noreferrer">Club updates <Icon name="external" size={15} /></a>}
+          {(event.organizer==='Chess United'||event.partner) && <a class="btn" href={site.groupUrl} target="_blank" rel="noopener noreferrer">Club updates <Icon name="external" size={15} /></a>}
           {!event.venuePending && <a class="btn btn--ghost" href={mapsUrl(`${event.venue}, ${event.locality}, ${event.region}`)} target="_blank" rel="noopener noreferrer">Open in Maps <Icon name="pin" size={15} /></a>}
           {event.ics && <a class="text-link" href={event.ics}>Add to calendar <Icon name="calendar" size={15} /></a>}
         </div>
+        {event.slug==='tournament-3-0' && <ShareRegistration />}
         <p class="event-note">This event page remains in the archive after its date.</p>
         {event.clubEvent && event.clubEvent.divisions.length>0 && <details class="original-details"><summary>Published divisions &amp; prizes</summary>
           {event.clubEvent.divisions.map(division => <div class="prize-block"><h3>{division.name}<span>{division.ages}</span></h3><p>Published entry fee: {formatPeso(division.fee)}</p><div class="prize-table">{division.prizes.map(prize => <p class="prize-row"><span>{prize.place}</span><span class="dots"></span><strong>{formatPeso(prize.amount)}</strong>{prize.note && <span class="note">{prize.note}</span>}</p>)}</div></div>)}
         </details>}
         {event.profilePoster && <details class="original-details"><summary>Coach Henry’s online classes</summary><p class="event-note">This is his online class schedule. The La Union visit’s session details will be announced by Chess United.</p><a href={event.profilePoster.src} target="_blank" rel="noopener noreferrer"><img {...event.profilePoster} sizes="(max-width:650px) 85vw, 436px" loading="lazy" decoding="async" /></a></details>}
       </div>
-      {featuredImage ? <figure class="poster-card"><a href={featuredImage.src} target="_blank" rel="noopener noreferrer" aria-label={event.profileImage ? "View Coach Henry’s champion artwork" : `View the full poster for ${event.name}`}><img {...featuredImage} sizes="(max-width:980px) 90vw, 480px" loading="lazy" decoding="async" /></a><figcaption>{event.profileImage ? "Coach Henry Calacday · 2026 Grand Tournament Champion artwork" : `Original event poster · ${event.dateLabel}`}</figcaption></figure> : event.slug==='tournament-3-0' ? <SMVenue tournament /> : <aside class="announcement"><p class="eyebrow">Chess United</p><h2>{event.shortName}</h2><p>{event.dateLabel}</p><p>{event.venuePending?'Session venue and time to be announced.':event.slug==='baguio-center-mall-64th-non-master-2026'?'Contact the organiser for the official poster and entry details.':'Official tournament poster coming soon.'}</p></aside>}
+      {featuredImage ? <figure class="poster-card"><a href={featuredImage.src} target="_blank" rel="noopener noreferrer" aria-label={event.profileImage ? "View Coach Henry’s champion artwork" : `View the full poster for ${event.name}`}><img {...featuredImage} sizes="(max-width:980px) 90vw, 480px" loading="lazy" decoding="async" /></a><figcaption>{event.profileImage ? "Coach Henry Calacday · 2026 Grand Tournament Champion artwork" : `Original event poster · ${event.dateLabel}`}</figcaption></figure> : event.slug==='tournament-3-0' ? <SMVenue tournament /> : <aside class="announcement"><p class="eyebrow">Chess United</p><h2>{event.shortName}</h2><p>{event.dateLabel}</p><p>{event.venuePending?'Venue and time to be announced.':event.slug==='baguio-center-mall-64th-non-master-2026'?'Contact the organiser for the official poster and entry details.':'Official tournament poster coming soon.'}</p></aside>}
     </div></section>
+    {eventMedia[event.slug] && <EventCoverage media={eventMedia[event.slug]} />}
     {event.clubEvent?.results && <TournamentResults event={event.clubEvent} />}
   </main>
   <Footer />

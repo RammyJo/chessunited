@@ -10,6 +10,8 @@ const isActive = (href: string) => {
 /* The cart belongs to the merchandise area only, so the button is not rendered
    anywhere else in the site. */
 const isShop = path === '/shop';
+const moreActive = site.moreNav.some(item => isActive(item.href));
+const mobileNav = [{ href:'/register/', label:'Register for 3.0' }, ...site.nav, ...site.moreNav];
 ---
 
 <header class="site-header" data-header>
@@ -26,11 +28,12 @@ const isShop = path === '/shop';
       {site.nav.map((item) => (
         <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
       ))}
+      <details class="nav-more"><summary class:list={{'is-active':moreActive}}>More <span aria-hidden="true">⌄</span></summary><div class="nav-more-links">{site.moreNav.map(item => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}</div></details>
     </nav>
 
-    <a class="btn btn--sm header-cta" href={site.groupUrl} target="_blank" rel="noopener">
-      Join the group
-      <Icon name="external" size={15} />
+    <a class="btn btn--sm header-cta" href="/register/">
+      Register for 3.0
+      <Icon name="arrow" size={15} />
     </a>
 
     {isShop && (
@@ -77,7 +80,7 @@ const isShop = path === '/shop';
   </div>
 
   <nav class="mobile-nav" aria-label="Mobile">
-    {site.nav.map((item, i) => (
+    {mobileNav.map((item, i) => (
       <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} data-menu-link>
         <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
         {item.label}
@@ -86,11 +89,17 @@ const isShop = path === '/shop';
   </nav>
 
   <div class="mobile-menu-foot">
-    <strong>Every Saturday · from 10 AM</strong>
+    <strong>Tournament 3.0 · December 12</strong>
     SM City La Union
-    <a class="btn" href={site.groupUrl} target="_blank" rel="noopener">
-      Join the Messenger group
+    <a class="btn" href="/register/">
+      Register for Tournament 3.0
       <Icon name="external" size={15} />
     </a>
   </div>
 </div>
+
+<style>
+.nav-more{position:relative}.nav-more summary{cursor:pointer;list-style:none;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding-block:6px;white-space:nowrap}.nav-more summary::-webkit-details-marker{display:none}.nav-more summary.is-active{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:8px}.nav-more-links{position:absolute;right:0;top:calc(100% + 12px);width:220px;padding:.5rem;background:var(--white);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);z-index:100}.nav-more-links a{display:block;padding:.75rem;font-size:.75rem;line-height:1.5}.nav-more-links a:hover{background:var(--azure-tint)}
+@media(min-width:981px) and (max-width:1200px){.mobile-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border:0}.mobile-nav a{flex-direction:column;gap:12px;min-height:92px;padding:16px;border:var(--line);background:var(--surface);font-size:1.2rem}.mobile-menu-top{margin-bottom:28px}}
+@media(min-width:1281px){.header-cta{display:inline-flex}}
+</style>

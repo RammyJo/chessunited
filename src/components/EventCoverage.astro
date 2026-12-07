@@ -1,0 +1,15 @@
+---
+import type { EventCoverage } from '../data/event-media';
+interface Props { media: EventCoverage }
+const { media }: Props = Astro.props;
+const hasMedia = media.photos.length + media.videos.length > 0;
+---
+<section class="section section--paper" id="event-coverage" aria-labelledby="coverage-title"><div class="wrap">
+ <p class="eyebrow">Manna Mall · December 6, 2026</p><h2 id="coverage-title">Photos &amp; videos.</h2>
+ {!hasMedia && <p class="coverage-note">Event photos and videos will be added here as the club shares them. This page keeps the Manna Mall event in the permanent archive.</p>}
+ <div class="coverage-grid">
+  {media.photos.map(photo => <figure><a href={photo.src} target="_blank" rel="noopener noreferrer"><img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async" /></a>{photo.caption && <figcaption>{photo.caption}</figcaption>}</figure>)}
+  {media.videos.map(video => <figure><video controls playsinline preload="none" poster={video.poster} width={video.width} height={video.height} aria-label={video.title}><source src={video.src} type="video/mp4" /></video><figcaption>{video.title}</figcaption></figure>)}
+ </div>
+</div></section>
+<style>h2{font-family:var(--font-display);font-size:clamp(1.8rem,4vw,3rem);line-height:1.25;margin:1rem 0}.coverage-note{max-width:48rem;line-height:1.8}.coverage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;margin-top:1.5rem}.coverage-grid:empty{display:none}figure{min-width:0}img,video{display:block;width:100%;height:auto;border:2px solid var(--ink)}figcaption{font-size:.8rem;line-height:1.7;color:var(--muted);margin-top:.75rem}@media(max-width:760px){.coverage-grid{grid-template-columns:1fr}}</style>

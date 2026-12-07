@@ -5,16 +5,17 @@ CALSCALE:GREGORIAN
 METHOD:PUBLISH
 BEGIN:VEVENT
 UID:chess-united-manila-20261219@chessunited
-DTSTAMP:20261123T000000Z
-LAST-MODIFIED:20261123T000000Z
+DTSTAMP:20261207T000000Z
+LAST-MODIFIED:20261207T000000Z
 SEQUENCE:1
 DTSTART;VALUE=DATE:20261219
 DTEND;VALUE=DATE:20261220
-SUMMARY:Chess United Manila Tournament
+SUMMARY:Manila partner tournament - December 19
 LOCATION:Manila\, Metro Manila - venue to be announced
-DESCRIPTION:Tournament date announced by Chess United. Venue\, time\, divis
- ions and entry details to follow. Follow the community group for updates.
-URL:https://chessunitedglobal.com/events/#manila-december-19
+DESCRIPTION:Chess United Manila is partnering with this December 19 tournam
+ ent. Official name\, venue\, time\, organiser and registration details to
+  follow.
+URL:https://chessunitedglobal.com/events/manila-december-19/
 STATUS:CONFIRMED
 TRANSP:OPAQUE
 END:VEVENT

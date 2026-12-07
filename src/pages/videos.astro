@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import SocialFollow from '../components/SocialFollow.astro';
 import { hostedVideos } from '../data/videos';
 const origin = Astro.site ?? new URL('https://chessunitedglobal.com');
 const schema = {
@@ -36,6 +37,7 @@ const schema = {
         </article>)}
       </div>
     </section>
+    <SocialFollow />
   </main>
   <Footer />
   <script>import '../scripts/library-videos';</script>

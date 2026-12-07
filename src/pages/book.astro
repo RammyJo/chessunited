@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import SocialFollow from '../components/SocialFollow.astro';
+import { book } from '../data/book';
+import { formatPeso } from '../data/site';
+const schema = {
+  '@context': 'https://schema.org', '@type': 'Book', name: book.title,
+  author: { '@type': 'Person', name: book.author }, datePublished: book.releaseDate,
+  url: new URL('/book/', Astro.site).href,
+};
+---
+<Base title="Chess Mastery — Book" description="Chess Mastery by Ricky Shetty. Global release on Saturday, December 12, 2026 at SM City La Union. ₱350 per copy. Contact Chess United for enquiries." jsonLd={schema}>
+  <Header />
+  <main id="main">
+    <header class="book-hero"><div class="wrap book-layout">
+      <div>
+        <p class="eyebrow">A book by the founder of Chess United</p>
+        <h1>Chess<br /><span>Mastery.</span></h1>
+        <p class="book-author">By {book.author}</p>
+        <p class="lede">Releasing globally on <time datetime={book.releaseDate}>{book.releaseLabel}</time> at {book.venue}.</p>
+        <p class="book-price">{formatPeso(book.price)} <span>per copy</span></p>
+        <a class="btn" href="/shop/#chess-mastery">Order through Merchandise <Icon name="arrow" size={16} /></a>
+      </div>
+      <aside class="book-release" aria-labelledby="release-title">
+        <img src="/images/logo.webp" width="560" height="560" alt="Chess United" decoding="async" />
+        <p class="eyebrow">Save the date</p><h2 id="release-title">The global release.</h2>
+        <dl><div><dt>When</dt><dd><time datetime={book.releaseDate}>{book.releaseLabel}</time></dd></div><div><dt>Where</dt><dd>{book.venue}<span>San Fernando City, La Union, Philippines</span></dd></div><div><dt>Price</dt><dd>{formatPeso(book.price)} per copy</dd></div></dl>
+      </aside>
+    </div></header>
+    <section class="section section--paper"><div class="wrap book-enquiries"><div><p class="eyebrow">Chess United · Global movement</p><h2>Join us for the release.</h2><p>For book enquiries and release updates, contact the Chess United team.</p></div><div class="form-actions"><a class="btn btn--ghost" href="/team/">Meet the team <Icon name="arrow" size={16} /></a><a class="text-link" href="/events/tournament-3-0/">December 12 tournament <Icon name="arrow" size={16} /></a></div></div></section>
+    <SocialFollow />
+  </main>
+  <Footer />
+</Base>
+<style>
+  .book-hero{padding:clamp(3rem,7vw,6rem) 0;background-color:var(--azure-tint);background-image:repeating-conic-gradient(rgba(75,188,237,.1) 0 25%,transparent 0 50%);background-size:140px 140px;border-bottom:2px solid var(--ink)}
+  .book-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(2rem,6vw,5rem);align-items:center}
+  h1{font-family:var(--font-display);font-size:clamp(3.5rem,7vw,6.8rem);line-height:1.03;letter-spacing:-.045em;margin:1rem 0}h1 span{color:var(--azure-ink)}
+  .book-author{font-weight:800;font-size:1.15rem;margin-bottom:1.5rem}.lede{max-width:38rem}
+  .book-price{font-family:var(--font-display);font-size:2.5rem;margin:1.5rem 0}.book-price span{font-family:var(--font-body);font-size:.9rem;font-weight:700}
+  .book-release{padding:clamp(1.5rem,4vw,2.5rem);background:var(--white);border:2px solid var(--ink);box-shadow:8px 8px 0 var(--ink);min-width:0}.book-release img{width:110px;height:110px;object-fit:contain;margin-bottom:1.5rem}.book-release h2{font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2rem);line-height:1.2;margin:.75rem 0 1.5rem}
+  dl div{border-top:1px solid var(--ink);padding:1rem 0}dt{font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}dd{font-weight:800;line-height:1.7;margin-top:.3rem}dd span{display:block;font-weight:500;font-size:.85rem}
+  .book-enquiries{display:flex;justify-content:space-between;gap:2rem;align-items:center;flex-wrap:wrap}.book-enquiries h2{font-family:var(--font-display);font-size:clamp(1.5rem,3vw,2.3rem);line-height:1.3;margin:.75rem 0}.book-enquiries p{line-height:1.8}.form-actions{align-items:center}
+  @media(max-width:800px){.book-layout{grid-template-columns:1fr}.book-release{max-width:520px;width:calc(100% - 8px)}}
+</style>

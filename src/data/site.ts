@@ -49,6 +49,7 @@ export type Event = {
   recurrence?: string;
   detailsPending?: boolean;
   venuePending?: boolean;
+  partner?: string;
   city?: string;
   region?: string;
 };
@@ -83,13 +84,19 @@ export const site = {
   ] as SocialAccount[],
   nav: [
     { href: '/events/', label: 'Events' },
-    { href: '/membership/', label: 'Membership' },
-    { href: '/gallery/', label: 'Gallery' },
+    { href: '/school/', label: 'School' },
+    { href: '/coaching/', label: 'Coaching' },
     { href: '/videos/', label: 'Videos' },
     { href: '/shop/', label: 'Merchandise' },
-    { href: '/partners/', label: 'Partner clubs' },
     { href: '/team/', label: 'Team' },
     { href: '/about/', label: 'About' },
+  ],
+  moreNav: [
+    { href: '/book/', label: 'Book launch' },
+    { href: '/services/', label: 'Website services' },
+    { href: '/membership/', label: 'Membership' },
+    { href: '/gallery/', label: 'Gallery' },
+    { href: '/partners/', label: 'Partner clubs' },
     { href: '/visit/', label: 'Visit' },
   ],
 };
@@ -215,9 +222,10 @@ export const events: Event[] = [
   },
   {
     slug: 'manila-december-19',
-    name: 'Chess United Manila Tournament',
-    shortName: 'Manila tournament',
+    name: 'Manila partner tournament · December 19',
+    shortName: 'Manila partner tournament · Dec 19',
     kicker: '19 December · Manila',
+    partner: 'Chess United Manila',
     date: '2026-12-19',
     dateLabel: 'Saturday, 19 December 2026',
     day: '19', month: 'DEC', year: '2026',
@@ -228,8 +236,27 @@ export const events: Event[] = [
     city: 'Manila', region: 'Metro Manila',
     status: 'upcoming', detailsPending: true, venuePending: true,
     divisions: [], highlight: 'Details coming soon',
-    note: 'The club has announced the Manila tournament for 19 December. Venue, time, divisions and entry details will follow.',
+    note: 'Chess United Manila is partnering with this tournament on December 19. The official tournament name, venue, time, organiser and registration details will be announced.',
     ics: '/calendar/chess-united-manila-december-19.ics',
+  },
+  {
+    slug: 'manila-december-20',
+    name: 'Manila partner tournament · December 20',
+    shortName: 'Manila partner tournament · Dec 20',
+    kicker: '20 December · Manila',
+    partner: 'Chess United Manila',
+    date: '2026-12-20',
+    dateLabel: 'Sunday, 20 December 2026',
+    day: '20', month: 'DEC', year: '2026',
+    start: '', end: '', timeLabel: 'Time to be announced',
+    venue: 'Manila · Venue to be announced',
+    venueShort: 'Manila · Venue to be announced',
+    address: 'Manila, Metro Manila', mapsQuery: '',
+    city: 'Manila', region: 'Metro Manila',
+    status: 'upcoming', detailsPending: true, venuePending: true,
+    divisions: [], highlight: 'Details coming soon',
+    note: 'Chess United Manila is partnering with this tournament on December 20. The official tournament name, venue, time, organiser and registration details will be announced.',
+    ics: '/calendar/chess-united-manila-december-20.ics',
   },
   {
     slug: 'tournament-1-0',
