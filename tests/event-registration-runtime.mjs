@@ -67,24 +67,35 @@ try{const db=await mf.getD1Database('DB');let sql='';for(const line of readFileS
  assert.equal((await(await get(api)).json()).promotion.status,'scheduled');
  const before=(await(await post(api,freshEntry(100))).json()).registration;assert.equal(before.amount,300);assert.equal(before.promotionCode,null);
  await db.prepare("UPDATE event_registration_promotions SET starts_at=datetime('now','-1 hour'),ends_at=datetime('now','+1 hour') WHERE code='dec7-2026'").run();
- let saleConfig=await(await get(api)).json();assert.equal(saleConfig.promotion.active,true);assert.equal(saleConfig.promotion.remaining,20);assert.deepEqual(saleConfig.fees,{Adult:250,Kids:200});
+ let saleConfig=await(await get(api)).json();assert.equal(saleConfig.promotion.active,true);assert.equal(saleConfig.promotion.remaining,20);assert.deepEqual(saleConfig.fees,{Adult:300,Kids:250});
  const start=await Promise.all([post(api,freshEntry(101,'Adult')),post(api,freshEntry(101,'Adult'))]);
- for(const response of start){assert.equal(response.status,200,await response.clone().text());assert.equal((await response.json()).registration.amount,250);}
+ for(const response of start){assert.equal(response.status,200,await response.clone().text());assert.equal((await response.json()).registration.amount,300);}
  assert.equal((await db.prepare("SELECT COUNT(*) AS n FROM event_registrations WHERE promotion_code='dec7-2026'").first()).n,1);
  const concurrent=await Promise.all(Array.from({length:24},(_,i)=>post(api,freshEntry(102+i,i%2?'Adult':'Kids'))));
  const entries=[];for(const response of concurrent){assert.equal(response.status,200,await response.clone().text());entries.push((await response.json()).registration);}
  assert.equal(entries.filter(e=>e.promotionCode==='dec7-2026').length,19);assert.equal(entries.filter(e=>!e.promotionCode).length,5);
- for(const e of entries)assert.equal(e.amount,e.promotionCode?(e.category==='Kids'?200:250):(e.category==='Kids'?300:350));
+ for(const e of entries)assert.equal(e.amount,e.promotionCode?(e.category==='Kids'?250:300):(e.category==='Kids'?300:350));
  saleConfig=await(await get(api)).json();assert.equal(saleConfig.promotion.status,'full');assert.equal(saleConfig.promotion.remaining,0);assert.deepEqual(saleConfig.fees,{Adult:350,Kids:300});
  // Expiry is exclusive, and never reprices a saved promotional entry.
  await db.prepare("UPDATE event_registration_promotions SET capacity=30,ends_at=datetime('now') WHERE code='dec7-2026'").run();
  saleConfig=await(await get(api)).json();assert.equal(saleConfig.promotion.status,'expired');
  const after=(await(await post(api,freshEntry(130,'Adult'))).json()).registration;assert.equal(after.amount,350);assert.equal(after.promotionCode,null);
  const saved=(await(await post(api,{action:'payment',token:freshEntry(101).token,paymentMethod:'gcash'})).json()).registration;
- assert.equal(saved.amount,250);assert.equal(saved.promotionCode,'dec7-2026');assert.equal(saved.paymentStatus,'pending');
- const locked=await db.prepare('SELECT * FROM event_registrations WHERE id=?').bind(saved.id).first();assert.equal(eventCells(locked)[9],'250');
+ assert.equal(saved.amount,300);assert.equal(saved.promotionCode,'dec7-2026');assert.equal(saved.paymentStatus,'pending');
+ const locked=await db.prepare('SELECT * FROM event_registrations WHERE id=?').bind(saved.id).first();assert.equal(eventCells(locked)[9],'300');
  assert.equal((await(await post(api,{action:'resume',token:p.token})).json()).registration.amount,300);
  assert.deepEqual(await db.prepare('SELECT id,amount,promotion_code,payment_status FROM event_registrations WHERE id=?').bind(legacyId).first(),legacySnapshot);
+ // The correction is forward-only and preserves all previously saved fees.
+ const migration=readFileSync('migrations/0022_correct_dec7_registration_sale.sql','utf8');
+ const oldPromo={adult_fee:250,kids_fee:200};
+ await db.prepare("UPDATE event_registration_promotions SET adult_fee=?,kids_fee=? WHERE code='dec7-2026'").bind(oldPromo.adult_fee,oldPromo.kids_fee).run();
+ await db.prepare("UPDATE event_registrations SET amount=250 WHERE id=?").bind(saved.id).run();
+ const recordsBefore=(await db.prepare('SELECT id,amount,promotion_code,payment_status FROM event_registrations ORDER BY id').all()).results;
+ await db.prepare(migration).run();
+ await db.prepare(migration).run();
+ assert.deepEqual(await db.prepare("SELECT adult_fee,kids_fee FROM event_registration_promotions WHERE code='dec7-2026'").first(),{adult_fee:300,kids_fee:250});
+ assert.deepEqual(await db.prepare("SELECT adult_fee,kids_fee FROM event_registration_promotions WHERE code='dec5-2026'").first(),{adult_fee:250,kids_fee:200});
+ assert.deepEqual((await db.prepare('SELECT id,amount,promotion_code,payment_status FROM event_registrations ORDER BY id').all()).results,recordsBefore);
  console.log('PASS sale: scheduled/active/full/expired, combined 20-place atomic cap under concurrent mixed-category submissions, retry uses one slot, forged amount ignored, saved fees retained after expiry, existing entries unchanged, exact Sheet amount.');
  console.log('PASS: new reference-free GCash reports remain pending, switching preserves original bank details, concurrent reports are idempotent, Sheet/CSV distinguish reported from paid; real Workers/D1 registration validation, concurrent retries, private receipts, fee gating, immutable payment snapshots, claim verification, private CSV, safe Sheets retry/conflicts, deduplicated officer email. No production records or real emails.');
 }finally{await mf.dispose();rmSync(temp,{recursive:true,force:true});}
