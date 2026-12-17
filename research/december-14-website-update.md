@@ -24,4 +24,4 @@ No backend or database changes were made. The expired December 7 sale was not re
 
 ## Publication
 
-The Cloudflare connector requires reauthentication. Publication through another existing authorized deployment channel must be verified independently before calling this release live.
+Source release: `39ba95f5f03cbe3563873fc3a8fc185351c1d913`, pushed to main. The Cloudflare connector requires reauthentication. The existing manual deployment workflow was dispatched against that commit (GitHub Actions run `49937538554`). Install, shipping regression tests and the full production build passed. Deployment stopped before publishing because both `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets are absent. No deployment was made by this task. Reconnect the existing Cloudflare connector to complete publication; alternatively, the repository owner can configure the existing workflow's deployment credentials securely.
