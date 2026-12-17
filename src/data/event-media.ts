@@ -4,4 +4,5 @@ export type EventVideo = { src: string; poster?: string; width: number; height: 
 export type EventCoverage = { photos: EventPhoto[]; videos: EventVideo[] };
 export const eventMedia: Record<string, EventCoverage> = {
   'elyu-open-kiddies-2026': { photos: [], videos: [] },
+  'tournament-3-0': { photos: [], videos: [] },
 };

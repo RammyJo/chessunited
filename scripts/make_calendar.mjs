@@ -9,6 +9,7 @@
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { SITE_URL } from './site-url.mjs';
+import { januaryEvents } from '../src/data/january-2027.mjs';
 import { regionalEvents } from '../src/data/regional-events.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
@@ -144,3 +145,20 @@ for (const event of events) {
   await writeFile(file, payload, 'utf8');
   console.log(`calendar: ${event.file} (${Buffer.byteLength(payload, 'utf8')} bytes)`);
 }
+
+// A January overview: the return date is confirmed; weekly sessions follow the
+// standing timetable and remain tentative until the club confirms each one.
+const januaryLines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chess United//January 2027//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
+for (const event of januaryEvents) {
+  const weekly = event.kind === 'weekly';
+  const day = event.date.replaceAll('-', '');
+  januaryLines.push('BEGIN:VEVENT',`UID:chess-united-january-${day}@chessunited`,'DTSTAMP:20261214T000000Z',
+    weekly ? `DTSTART:${day}T020000Z` : `DTSTART;VALUE=DATE:${day}`,
+    weekly ? `DTEND:${day}T060000Z` : `DTEND;VALUE=DATE:${nextDay(event.date)}`,
+    `SUMMARY:${esc(event.title)}`,`DESCRIPTION:${esc(event.note)}`,
+    `LOCATION:${esc(weekly?'SM City La Union, San Fernando City, La Union':'La Union')}`,
+    `URL:${SITE}${event.href}`,`STATUS:${weekly?'TENTATIVE':'CONFIRMED'}`,'END:VEVENT');
+}
+januaryLines.push('END:VCALENDAR');
+const januaryCRLF = String.fromCharCode(13,10);
+await writeFile(path.join(OUT,'chess-united-january-2027.ics'),januaryLines.flatMap(line=>fold(line)).join(januaryCRLF)+januaryCRLF,'utf8');

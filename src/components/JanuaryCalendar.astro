@@ -1,0 +1,12 @@
+---
+import { januaryWeeks } from '../data/january-2027.mjs';
+interface Props { compact?: boolean }
+const { compact = false } = Astro.props;
+---
+<div class:list={['month-calendar', { compact }]}>
+ <table><caption>January 2027</caption><thead><tr>{['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(day => <th scope="col">{day}</th>)}</tr></thead><tbody>
+ {januaryWeeks.map(week => <tr>{week.map(cell => <td class:list={{ 'has-entry':!!cell?.event, 'return-day':cell?.event?.kind==='return' }} aria-hidden={!cell ? 'true' : undefined}>{cell && (cell.event ? <a href={cell.event.href} aria-label={`January ${cell.day}: ${cell.event.title}`}><time datetime={cell.date}>{cell.day}</time><span class="calendar-cell-label">{cell.event.title}</span><span class="calendar-dot" aria-hidden="true">●</span></a> : <time datetime={cell.date}>{cell.day}</time>)}</td>)}</tr>)}
+ </tbody></table>
+ {!compact && <p class="calendar-legend"><span>● Return to La Union · January 2</span><span>● Regular Saturday schedule · confirm each session</span></p>}
+</div>
+<style>.month-calendar{min-width:0;background:var(--white);border:2px solid var(--ink);padding:clamp(.5rem,2vw,1.5rem);box-shadow:5px 5px 0 var(--ink)}table{width:100%;border-collapse:collapse;table-layout:fixed}caption{text-align:left;font-family:var(--font-display);font-size:clamp(1.3rem,3vw,2rem);padding:.5rem .35rem 1rem}th{font-size:clamp(.6rem,1.4vw,.8rem);text-align:left;padding:.65rem .25rem;border-bottom:2px solid var(--ink)}td{border:1px solid #b5c8d4;padding:.5rem;vertical-align:top;height:110px;font-size:.95rem}td>a{display:flex;flex-direction:column;gap:.4rem;text-decoration:none;height:100%}time{font-weight:800}.has-entry{background:var(--azure-tint)}.return-day{background:#fff4c9}.calendar-cell-label{font-size:.7rem;line-height:1.5;overflow-wrap:anywhere}.calendar-dot{display:none;color:var(--azure-ink);font-size:.5rem}.return-day .calendar-dot{color:var(--red-ink)}.calendar-legend{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem;padding-top:1rem;font-size:.72rem;line-height:1.7}.compact td{height:50px;padding:.4rem}.compact .calendar-cell-label{display:none}.compact .calendar-dot{display:block}@media(max-width:600px){td{height:62px;padding:.35rem;font-size:.8rem}.calendar-cell-label{display:none}.calendar-dot{display:block}th{font-size:.6rem}.calendar-legend{font-size:.68rem}}</style>

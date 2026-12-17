@@ -1,14 +1,14 @@
 ---
 import { smLogo } from '../data/partners';
-interface Props { tournament?: boolean; }
-const { tournament = false } = Astro.props;
+interface Props { tournament?: boolean; archived?: boolean; }
+const { tournament = false, archived = false } = Astro.props;
 ---
 <aside class="sm-venue" data-sm-venue aria-label={tournament ? 'December tournament at SM City La Union' : 'Weekly chess at SM City La Union'}>
   <img {...smLogo} sizes="(max-width:760px) 85vw, 480px" alt="SM City La Union" loading="lazy" decoding="async" />
   <p class="eyebrow">Chess United · Chess for everyone</p>
-  <h3>{tournament ? 'Your next tournament.' : 'Our new home for chess.'}</h3>
+  <h3>{tournament ? (archived ? 'Tournament 3.0.' : 'Your next tournament.') : 'Our new home for chess.'}</h3>
   <p class="date">{tournament ? 'Saturday, 12 December 2026' : 'Every Saturday'}</p>
-  <p>{tournament ? 'Time, divisions, entry fees and prizes will be announced with the new official poster.' : '10:00 AM–2:00 PM · Kids, teens and adults'}</p>
+  <p>{tournament ? (archived ? 'The December 12 event remains in this permanent archive. Results and ceremony recordings are added as they are shared.' : 'Time, divisions, entry fees and prizes will be announced with the new official poster.') : '10:00 AM–2:00 PM · Kids, teens and adults'}</p>
   <p class="location">SM City La Union · San Fernando City</p>
 </aside>
 <style>

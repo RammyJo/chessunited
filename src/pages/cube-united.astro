@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import YouTubeVideo from '../components/YouTubeVideo.astro';
+import { youtubeVideos } from '../data/youtube-videos';
+const challenge = youtubeVideos.find(video => video.slug === 'cube-united-beat-the-clock')!;
+---
+<Base title="Cube United — Beat the Clock" description="Watch Cube United’s Beat the Clock 60 Second Challenge. Play the supplied YouTube video here and explore more from the Chess United community.">
+ <Header/><main id="main"><header class="page-hero"><div class="wrap"><p class="eyebrow">A new challenge from our community</p><h1>Cube United.</h1><p class="lede">Beat the clock. Watch the 60 second challenge.</p></div></header><section class="section"><div class="wrap cube-video"><YouTubeVideo video={challenge}/><p class="cube-next">More Cube United videos will be added as the club shares them.</p><a class="btn btn--ghost" href="/videos/">Explore all videos →</a></div></section></main><Footer/>
+</Base>
+<style>.cube-video{max-width:1050px}.cube-next{font-size:.9rem;line-height:1.8;margin:2rem 0 1rem}</style>

@@ -1,0 +1,19 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import SocialFollow from '../components/SocialFollow.astro';
+import Icon from '../components/Icon.astro';
+import { site } from '../data/site';
+import { eventArchive, eventPath } from '../data/event-archive';
+const partners = eventArchive.filter(event => ['manila-december-19','manila-december-20'].includes(event.slug));
+---
+<Base title="Chess United Manila" description="Follow Chess United Manila from December 14, 2026 through January 2, 2027. Partner tournament dates, community updates and our return to La Union.">
+ <Header/><main id="main">
+  <header class="page-hero"><div class="wrap"><p class="eyebrow">December 14, 2026 – January 2, 2027</p><h1>Chess United<br/>Manila.</h1><p class="lede">Connect with the Manila chess community, follow our partner events and stay close to the team’s holiday updates.</p><div class="hero-actions"><a class="btn" href={site.groupUrl} target="_blank" rel="noopener noreferrer">Connect with Chess United <Icon name="external" size={16}/></a><a class="btn btn--ghost" href="/calendar/2027-01/">January calendar <Icon name="calendar" size={16}/></a></div></div></header>
+  <section class="section"><div class="wrap"><div class="section-head"><div><p class="eyebrow">On the Manila calendar</p><h2 class="display-md">Two partner dates.</h2></div><p class="lede">Chess United Manila is partnering with tournaments on December 19 and 20. Full tournament names, venues, times and registration details will be added when announced.</p></div><div class="manila-dates">{partners.map(event => <article><p class="eyebrow">Chess United Manila · Partner event</p><time datetime={event.date}>{event.dateLabel}</time><h3>{event.shortName}</h3><p>Manila · Venue and time to be announced.</p><a class="text-link" href={eventPath(event)}>Event updates <Icon name="arrow" size={16}/></a></article>)}</div></div></section>
+  <section class="section section--paper"><div class="wrap return-row"><div><p class="eyebrow">Homeward bound</p><h2>Back to La Union<br/>on January 2.</h2><p>Check our January calendar for the return date and regular Saturday chess schedule. Confirm individual sessions with the club before travelling.</p></div><a class="btn" href="/calendar/2027-01/">Plan your January <Icon name="arrow" size={16}/></a></div></section>
+  <SocialFollow/>
+ </main><Footer/>
+</Base>
+<style>.manila-dates{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem}.manila-dates article{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);padding:2rem;background:var(--white)}time{display:block;font-weight:800;color:var(--red-ink);font-size:.95rem;line-height:1.6;margin:1.25rem 0}h3{font-family:var(--font-display);font-size:clamp(1.2rem,3vw,1.7rem);line-height:1.4;margin:1rem 0}.manila-dates p,.return-row p{font-size:.9rem;line-height:1.8}.manila-dates .text-link{margin-top:1.5rem}.return-row{display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap}.return-row h2{font-family:var(--font-display);font-size:clamp(1.7rem,4vw,3rem);line-height:1.25;margin:1rem 0}.return-row p{max-width:45rem}@media(max-width:760px){.manila-dates{grid-template-columns:1fr}}</style>

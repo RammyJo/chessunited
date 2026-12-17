@@ -40,9 +40,9 @@ for (const file of htmlFiles) {
 
 // The Cloudflare host injects its cookieless Web Analytics beacon into HTML
 // responses; allow that one first-party host so the edge does not log a CSP
-// violation on every page view. Video streaming uses only same-origin files and MediaSource blob URLs.
+// violation on every page view. Shared YouTube videos use privacy-enhanced frames and the official player API.
 const INSIGHTS = 'https://static.cloudflareinsights.com';
-const scriptSrc = ["'self'", ...hashes, INSIGHTS].join(' ');
+const scriptSrc = ["'self'", ...hashes, INSIGHTS, 'https://www.youtube.com'].join(' ');
 
 const csp = [
   "default-src 'self'",
@@ -53,7 +53,7 @@ const csp = [
   "img-src 'self' data:",
   "font-src 'self'",
   "media-src 'self' blob:",
-  "frame-src https://maps.google.com https://www.google.com",
+  "frame-src https://maps.google.com https://www.google.com https://www.youtube-nocookie.com",
   "style-src 'self' 'unsafe-inline'",
   `script-src ${scriptSrc}`,
   "connect-src 'self' https://cloudflareinsights.com",

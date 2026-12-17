@@ -3,11 +3,13 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SocialFollow from '../components/SocialFollow.astro';
+import YouTubeVideo from '../components/YouTubeVideo.astro';
+import { youtubeVideos } from '../data/youtube-videos';
 import { hostedVideos } from '../data/videos';
 const origin = Astro.site ?? new URL('https://chessunitedglobal.com');
 const schema = {
   '@context':'https://schema.org', '@type':'CollectionPage', name:'Chess United videos', url:new URL('/videos/',origin).href,
-  mainEntity:{'@type':'ItemList',itemListElement:hostedVideos.map((video,index)=>({'@type':'ListItem',position:index+1,name:video.title,url:new URL(`/videos/#${video.slug}`,origin).href}))},
+  mainEntity:{'@type':'ItemList',itemListElement:[...hostedVideos,...youtubeVideos].map((video,index)=>({'@type':'ListItem',position:index+1,name:video.title,url:new URL(`/videos/#${video.slug}`,origin).href}))},
 };
 ---
 <Base title="Videos — Chess United" description="Watch Chess United videos: tournament highlights, the awards ceremony, Batang Pinoy qualifiers, the tricycle campaign and Bean Leaf." jsonLd={schema}>
@@ -15,8 +17,9 @@ const schema = {
   <main id="main">
     <header class="page-hero"><div class="wrap">
       <p class="eyebrow">Chess United in motion</p><h1>From the club.</h1>
-      <p class="lede">The games, the people and the moments in between. Watch all five videos here, with a player for each one.</p>
+      <p class="lede">The games, the people and the moments in between. Watch club highlights, shared ceremony recordings and the Cube United challenge here.</p>
     </div></header>
+    <section class="section" aria-label="Shared ceremony and community videos"><div class="wrap"><p class="eyebrow">New from the community</p><h2 class="latest-video-title">Ceremonies &amp; challenges.</h2><div class="video-grid">{youtubeVideos.map(video => <YouTubeVideo video={video}/>)}</div></div></section>
     <section class="section" aria-label="Chess United video collection">
       <div class="wrap video-grid" data-video-library>
         {hostedVideos.map(video => <article class="video-card" id={video.slug} aria-labelledby={`${video.slug}-title`}>
@@ -43,6 +46,7 @@ const schema = {
   <script>import '../scripts/library-videos';</script>
 </Base>
 <style>
+  .latest-video-title{margin-bottom:2rem;font-size:clamp(1.5rem,3vw,2.4rem)}
   .video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,3vw,2.5rem);align-items:start}
   .video-card{min-width:0;scroll-margin-top:100px;border:2px solid var(--ink);background:var(--card);box-shadow:var(--shadow-sm)}
   .video-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;background:var(--ink)}

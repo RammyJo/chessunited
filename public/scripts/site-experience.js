@@ -6,7 +6,7 @@
  let position=0,restored=false,navigating=false,leaving=false,awaitingGesture=false,starting=null,introTimer;
  try{position=Math.max(0,Number(sessionStorage.getItem(KEY))||0);}catch{}
  const save=()=>{try{sessionStorage.setItem(KEY,String(audio.currentTime||position));}catch{}};
- const duck=()=>{const videoPlaying=Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&!v.ended&&!v.muted&&v.volume>0);audio.volume=master*(videoPlaying?.12:1);};
+ const duck=()=>{const videoPlaying=Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&!v.ended&&!v.muted&&v.volume>0)||!!document.querySelector('[data-youtube-state="playing"],[data-youtube-state="buffering"]');audio.volume=master*(videoPlaying?.12:1);};
  function start(){
   if(!audio.paused||starting)return starting;
   // Audible autoplay is subject to browser policy. Retry on ordinary interaction,
@@ -23,6 +23,7 @@
  function restorePosition(){if(!restored&&audio.readyState>=1){restored=true;if(position>0&&Number.isFinite(audio.duration)&&position<audio.duration)audio.currentTime=position;}}
  // The new automatic experience intentionally ignores the previous player's mute/pause settings.
  audio.muted=false;duck();
+ document.addEventListener('cu:external-video',duck);
  audio.addEventListener('loadedmetadata',restorePosition);restorePosition();
  audio.addEventListener('timeupdate',()=>{position=audio.currentTime;save();});
  audio.addEventListener('pause',()=>{save();if(navigating)setTimeout(()=>void start(),0);});

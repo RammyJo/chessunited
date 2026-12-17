@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import YouTubeVideo from '../../components/YouTubeVideo.astro';
+import { eventArchive, eventPath } from '../../data/event-archive';
+import { eventMedia } from '../../data/event-media';
+import { youtubeVideos } from '../../data/youtube-videos';
+const collections = ['elyu-open-kiddies-2026','tournament-3-0'].map(slug => ({ event:eventArchive.find(event=>event.slug===slug)!, media:eventMedia[slug] }));
+---
+<Base title="December 2026 Gallery" description="December coverage from Chess United: Manna Mall on December 6 and Tournament 3.0 on December 12. Event archives, photos and shared video recordings.">
+ <Header/><main id="main"><header class="page-hero"><div class="wrap"><p class="eyebrow">December 2026</p><h1>December gallery.</h1><p class="lede">Revisit Manna Mall and Tournament 3.0. Photos and ceremony recordings stay connected to each event’s permanent archive.</p></div></header>
+ {collections.map(({event,media})=><section class="section" aria-labelledby={`album-${event.slug}`}><div class="wrap"><p class="eyebrow">{event.dateLabel} · {event.venue}</p><h2 id={`album-${event.slug}`}>{event.shortName}</h2>{!media.photos.length&&<p class="album-note">Event photos will be added here as they are shared by the club.</p>}<div class="album-photos">{media.photos.map(photo=><a href={photo.src} target="_blank" rel="noopener noreferrer"><img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"/></a>)}</div><div class="album-videos">{youtubeVideos.filter(video=>video.eventSlug===event.slug).map(video=><YouTubeVideo video={video}/>)}</div><p class="mt-3"><a class="btn btn--ghost" href={eventPath(event)}>Open the event archive →</a></p></div></section>)}
+ </main><Footer/>
+</Base>
+<style>h2{font-family:var(--font-display);font-size:clamp(1.6rem,4vw,3rem);line-height:1.25;margin:1rem 0}.album-note{font-size:.9rem;line-height:1.8}.album-photos,.album-videos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.5rem;margin-top:1.5rem}.album-photos:empty,.album-videos:empty{display:none}img{width:100%;height:auto;display:block}@media(max-width:760px){.album-photos,.album-videos{grid-template-columns:1fr}}</style>
