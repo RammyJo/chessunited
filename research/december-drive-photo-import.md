@@ -22,3 +22,7 @@ Neither folder contains a video, official tournament results, or a detailed Janu
 ## Validation
 
 Astro check passed for 67 files with no errors, warnings or hints. Build and static QA passed (3,569 links, 339 images). A targeted Chromium run checked 20 layouts across 320/390/768/1440 px, gallery counts of 14/5/4, loading the full images, next-photo keyboard navigation and closing the viewer. No JavaScript errors occurred. External providers and all writes were blocked during local browser checks. No registration/payment records or emails were generated.
+
+## Published release
+
+Release commit `abb7dd0` was published through the owner-authorized Wrangler CLI. Cloudflare's canonical production deployment is `74ec57c4-1baf-44f6-836d-afa21d70c2c5`, status `success`, on the existing `chessunitedglobal.com` domain. Live GET checks confirmed the December gallery (14 photos), Team (5 portraits), Book (4 photos), homepage/gallery/archive links and all 14 full-size WebP files. The payment-proof readiness endpoint remained healthy; the existing D1 binding and all four production environment variable/secret names were verified unchanged.
