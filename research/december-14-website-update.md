@@ -25,3 +25,11 @@ No backend or database changes were made. The expired December 7 sale was not re
 ## Publication
 
 Source release: `39ba95f5f03cbe3563873fc3a8fc185351c1d913`, pushed to main. The Cloudflare connector requires reauthentication. The existing manual deployment workflow was dispatched against that commit (GitHub Actions run `49937538554`). Install, shipping regression tests and the full production build passed. Deployment stopped before publishing because both `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets are absent. No deployment was made by this task. Reconnect the existing Cloudflare connector to complete publication; alternatively, the repository owner can configure the existing workflow's deployment credentials securely.
+
+## Successful production publication
+
+After the owner authorized the existing Wrangler CLI using its device flow, the release was rebuilt and deployed to the existing `chessunited` Pages project on production branch `main`. Cloudflare confirmed canonical deployment `4823fc28-0a7e-441e-b744-5221fd183f5a` (commit metadata `3b5f8b4`) with status `success` at `https://4823fc28.chessunited.pages.dev` and the existing `https://chessunitedglobal.com` domain.
+
+Production GET checks returned HTTP 200 for the homepage, Manila, January calendar, CUBE UNITED, Videos, December gallery, Manna event archive, both new scripts and the calendar download. The supplied video IDs are present in the intended pages. Payment options and tournament-registration GET endpoints returned HTTP 200; payment proof upload remains ready, and registration for the past December 12 event is closed. The D1 identifier, all four production environment variable/secret names, compatibility date and empty compatibility flags were verified unchanged. No registration, payment or email submissions were made during verification.
+
+The plugin connection remains missing Pages scope and the GitHub Actions secrets remain absent; neither blocks the successfully authorized CLI release. The missing content listed above is still outstanding.
