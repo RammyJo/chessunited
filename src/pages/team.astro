@@ -3,12 +3,15 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import TeamRoster from '../components/TeamRoster.astro';
+import Gallery from '../components/Gallery.astro';
+import { clubPortraitPhotos } from '../data/december-photos';
 ---
 <Base title="Team" description="Meet the Chess United team: founder Ricky Shetty, our marketing and media team, promotional partners, book production and tournament support.">
   <Header />
   <main id="main">
     <header class="page-hero"><div class="wrap"><p class="eyebrow">Behind the board</p><h1>The Chess United team.</h1><p class="lede">The people helping our global chess movement grow.</p></div></header>
     <section class="section"><div class="wrap"><TeamRoster /></div></section>
+    <section class="section section--paper" aria-labelledby="club-portraits-title"><div class="wrap"><p class="eyebrow">From the club</p><h2 id="club-portraits-title" class="display-md">Club portraits.</h2><p class="lede mt-2">The people and moments behind Chess United, shared by the club.</p><div class="mt-3"><Gallery photos={clubPortraitPhotos} variant="collection"/></div></div></section>
   </main>
   <Footer />
 </Base>

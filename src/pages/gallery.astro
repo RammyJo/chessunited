@@ -4,6 +4,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import Icon from '../components/Icon.astro';
 import Gallery from '../components/Gallery.astro';
+import DecemberPhotos from '../components/DecemberPhotos.astro';
 import { site } from '../data/site';
 import { galleryAll } from '../data/images';
 
@@ -22,7 +23,7 @@ const breadcrumbJsonLd = {
 
 <Base
   title="Gallery — Chess United"
-  description="Photographs from Chess United Tournament 1.0 at Rovers Coffee and club gatherings in San Fernando City, La Union."
+  description="Chess United photographs: December community chess, Chess Mastery, club portraits and Tournament 1.0 at Rovers Coffee."
   jsonLd={breadcrumbJsonLd}
 >
   <Header />
@@ -31,21 +32,17 @@ const breadcrumbJsonLd = {
     <header class="page-hero">
       <div class="wrap">
         <p class="eyebrow">From the club</p>
-        <h1>The week in pictures.</h1>
+        <h1>Chess United in pictures.</h1>
         <p class="lede">
-          Tournament 1.0 at Rovers Coffee, the medals, and the crew around the club.
+          Community chess, Chess Mastery and club portraits, with Tournament 1.0 and earlier club moments preserved below.
         </p>
-        <div class="page-hero-meta">
-          <span><Icon name="calendar" size={15} /> 17 October 2026</span>
-          <span><Icon name="pin" size={15} /> Rovers Coffee, Carlatan</span>
-          <span><Icon name="trophy" size={15} /> Tournament 1.0 + club life</span>
-        </div>
       </div>
     </header>
 
-    <section class="section section--paper"><div class="wrap"><p class="eyebrow">December 2026</p><h2 class="display-md">December event gallery.</h2><p class="lede mt-2">Manna Mall on December 6 and Tournament 3.0 on December 12, linked to their permanent archives.</p><a class="btn mt-3" href="/gallery/december-2026/">Open December gallery →</a></div></section>
+    <section class="section section--paper"><div class="wrap"><p class="eyebrow">December 2026</p><h2 class="display-md">Fresh from the community.</h2><p class="lede mt-2">December chess tables, book moments and club portraits, plus links to our permanent event archives.</p><DecemberPhotos/><a class="btn mt-3" href="/gallery/december-2026/">Open all December photos →</a></div></section>
     <section class="section" aria-label="Photo gallery">
       <div class="wrap">
+        <p class="eyebrow">17 October 2026 · Rovers Coffee, Carlatan</p><h2 class="display-md mb-3">Tournament 1.0 &amp; club life.</h2>
         <Gallery photos={galleryAll} variant="full" />
         <p class="muted mt-2" style="font-size:.78rem">
           Photos supplied by Chess United. Select any image to view it larger; use the arrow

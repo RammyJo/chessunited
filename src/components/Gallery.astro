@@ -4,11 +4,11 @@ import Icon from './Icon.astro';
 
 export interface Props {
   photos: Photo[];
-  variant?: 'home' | 'full';
+  variant?: 'home' | 'full' | 'collection';
 }
 
 const { photos, variant = 'full' } = Astro.props as Props;
-const eagerCount = variant === 'full' ? 1 : 0;
+const eagerCount = variant === 'home' ? 0 : 1;
 
 /* On the photo wall each frame is cut to the photograph inside it: portraits
    stand two rows tall, panoramics lie two columns wide, and the opening shot
@@ -80,3 +80,9 @@ const shape = (photo: Photo, index: number) => {
     </div>
   </div>
 </dialog>
+
+<style>
+  .gallery-grid--collection .gallery-item img{height:auto;aspect-ratio:auto;object-fit:contain}
+  @media(max-width:900px){.gallery-grid--collection{columns:2}}
+  @media(max-width:520px){.gallery-grid--collection{columns:1}}
+</style>

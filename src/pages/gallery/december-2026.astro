@@ -3,13 +3,16 @@ import Base from '../../layouts/Base.astro';
 import Header from '../../components/Header.astro';
 import Footer from '../../components/Footer.astro';
 import YouTubeVideo from '../../components/YouTubeVideo.astro';
+import Gallery from '../../components/Gallery.astro';
+import { decemberGalleryPhotos } from '../../data/december-photos';
 import { eventArchive, eventPath } from '../../data/event-archive';
 import { eventMedia } from '../../data/event-media';
 import { youtubeVideos } from '../../data/youtube-videos';
 const collections = ['elyu-open-kiddies-2026','tournament-3-0'].map(slug => ({ event:eventArchive.find(event=>event.slug===slug)!, media:eventMedia[slug] }));
 ---
-<Base title="December 2026 Gallery" description="December coverage from Chess United: Manna Mall on December 6 and Tournament 3.0 on December 12. Event archives, photos and shared video recordings.">
- <Header/><main id="main"><header class="page-hero"><div class="wrap"><p class="eyebrow">December 2026</p><h1>December gallery.</h1><p class="lede">Revisit Manna Mall and Tournament 3.0. Photos and ceremony recordings stay connected to each event’s permanent archive.</p></div></header>
+<Base title="December 2026 Gallery" description="December photos from Chess United: community chess, Chess Mastery, club portraits and links to permanent tournament archives and ceremony recordings.">
+ <Header/><main id="main"><header class="page-hero"><div class="wrap"><p class="eyebrow">December 2026</p><h1>December gallery.</h1><p class="lede">Community chess, Chess Mastery and the people around the board. Explore the latest club photos, then revisit our permanent tournament archives.</p></div></header>
+ <section class="section" id="community-photos" aria-labelledby="community-photos-title"><div class="wrap"><p class="eyebrow">Shared by Chess United</p><h2 id="community-photos-title">December in pictures.</h2><p class="album-note">{decemberGalleryPhotos.length} photos from our community and club portrait collection. Select a photo to see it larger, then browse with the arrows or swipe.</p><div class="mt-3"><Gallery photos={decemberGalleryPhotos} variant="collection"/></div></div></section>
  {collections.map(({event,media})=><section class="section" aria-labelledby={`album-${event.slug}`}><div class="wrap"><p class="eyebrow">{event.dateLabel} · {event.venue}</p><h2 id={`album-${event.slug}`}>{event.shortName}</h2>{!media.photos.length&&<p class="album-note">Event photos will be added here as they are shared by the club.</p>}<div class="album-photos">{media.photos.map(photo=><a href={photo.src} target="_blank" rel="noopener noreferrer"><img src={photo.src} width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"/></a>)}</div><div class="album-videos">{youtubeVideos.filter(video=>video.eventSlug===event.slug).map(video=><YouTubeVideo video={video}/>)}</div><p class="mt-3"><a class="btn btn--ghost" href={eventPath(event)}>Open the event archive →</a></p></div></section>)}
  </main><Footer/>
 </Base>

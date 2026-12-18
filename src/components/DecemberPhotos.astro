@@ -1,0 +1,9 @@
+---
+import { decemberHighlights } from '../data/december-photos';
+---
+<div class="december-preview" aria-label="December photo highlights">
+ {decemberHighlights.map(photo => <a href="/gallery/december-2026/#community-photos"><img src={photo.src} srcset={photo.srcset} sizes="(max-width:650px) 90vw, 30vw" width={photo.width} height={photo.height} alt={photo.alt} loading="lazy" decoding="async"/><span>{photo.caption}</span></a>)}
+</div>
+<style>
+.december-preview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.25rem;margin:1.75rem 0}.december-preview a{min-width:0;border:2px solid var(--ink);background:var(--white);box-shadow:4px 4px 0 var(--ink);text-decoration:none}.december-preview img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}.december-preview span{display:block;padding:.85rem;font-size:.8rem;font-weight:800;line-height:1.5}@media(max-width:650px){.december-preview{grid-template-columns:1fr}}
+</style>
