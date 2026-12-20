@@ -46,3 +46,7 @@ All 35 existing HTML routes remain built and available. No content pages, event 
 This is a bounded audit, not a claim that every possible defect is eliminated. Independent YouTube service playback, real transfers and real customer submissions were not exercised. Missing official 3.0 results and ceremony URLs, unconfirmed programme/tournament details, unnamed portrait mappings and the official YouTube channel URL cannot be invented. Existing supplied content is preserved while awaiting those details.
 
 Deploy to the existing `chessunited` Pages project, production branch `main`, using the already owner-authorized CLI. Pre-deploy settings were verified: compatibility date `2026-10-01`, empty flags, existing `DB` D1 binding, and the same four production environment variable/secret names. No backend binding or database migration is part of this change.
+
+## Production result
+
+Release `d2a7bdc` is live as canonical production deployment `e40fc299-f29f-4a98-9424-a2eec1b68b75` (status `success`) at `https://chessunitedglobal.com`. Read-only checks verified all 35 existing HTML routes, the exact six links in both navigation variants, no More dropdown, all five hosted/two embedded players in Media and the closed registration UI. Payment-options and tournament-registration GET endpoints returned HTTP 200, payment-proof storage remained ready, and an unknown URL returned the correct HTTP 404. The D1 identifier, all four production environment variable/secret names, compatibility date and flags were verified unchanged. No live forms or payments were submitted.
