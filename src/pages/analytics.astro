@@ -2,10 +2,13 @@
 import Base from '../layouts/Base.astro';
 import {scriptUrl} from '../lib/assets';
 import AnalyticsDetails from '../components/AnalyticsDetails.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
 ---
 <Base title="Website analytics — Chess United" description="Chess United website opens, traffic sources, active time, popular pages, exits and new versus returning visits." noindex canonical={false}>
+  <Header />
   <main id="main" class="analytics-report" data-analytics-report>
-    <header class="report-header"><a class="brand" href="/" aria-label="Chess United homepage"><img src="/images/logo.webp" width="560" height="560" alt="" /><span>Chess United<small>San Fernando · La Union</small></span></a><span class="report-tag">Unlisted report</span></header>
+    <header class="report-header"><a class="text-link" href="/about/">About Chess United →</a><span class="report-tag">Website report</span></header>
     <div class="report-heading"><p class="eyebrow">Website overview</p><h1>Website analytics.</h1><p class="period">Dates in Asia/Manila · Repeat opens count again.</p></div>
     <div class="report-status"><p role="status" aria-live="polite" data-report-status>Loading analytics…</p><button type="button" class="refresh-button" data-refresh>Refresh data</button></div>
     <form data-report-filters>
@@ -27,9 +30,10 @@ import AnalyticsDetails from '../components/AnalyticsDetails.astro';
       <table><caption class="sr-only">Website opens by date. Historical Cloudflare counts are estimates; new public page opens are recorded directly.</caption><thead><tr><th scope="col">Period</th><th scope="col">Opens</th><th scope="col">Change</th><th scope="col">Source</th></tr></thead><tbody data-report-rows></tbody><tfoot><tr><th scope="row">Total</th><td data-table-total>—</td><td colspan="2"></td></tr></tfoot></table>
       <div class="pagination"><button type="button" data-page-prev disabled>Previous</button><p data-page-label></p><button type="button" data-page-next disabled>Next</button></div>
     </section>
-    <footer class="report-footer"><h2>How to read this report</h2><p data-coverage>Historical counts come from Cloudflare Web Analytics. New page opens are counted automatically.</p><p>Historical counts are estimates, marked with ≈. New recorded opens count each public page load or browser Back/Forward return, including repeated opens by the same person. Report pages, private pages and automated checks are excluded.</p><p>Weeks begin on Monday. Date filters may show part of a week, month or year. Change compares consecutive complete periods; incomplete periods show a dash. Browser-based counting can miss opens when scripts or requests are blocked.</p><p>Counts refresh automatically while this report is open. New and returning visits use a random browser identifier stored locally for up to 90 days. No names, form answers or private URLs appear in analytics. Browsers and visits are not guaranteed to represent individual people. <a href="/about/#privacy">Privacy details</a>.</p><p class="access-note">Shared by link · No login required. Anyone with this link can view the report.</p></footer>
+    <footer class="report-footer"><h2>How to read this report</h2><p data-coverage>Historical counts come from Cloudflare Web Analytics. New page opens are counted automatically.</p><p>Historical counts are estimates, marked with ≈. New recorded opens count each public page load or browser Back/Forward return, including repeated opens by the same person. Report pages, private pages and automated checks are excluded.</p><p>Weeks begin on Monday. Date filters may show part of a week, month or year. Change compares consecutive complete periods; incomplete periods show a dash. Browser-based counting can miss opens when scripts or requests are blocked.</p><p>Counts refresh automatically while this report is open. New and returning visits use a random browser identifier stored locally for up to 90 days. No names, form answers or private URLs appear in analytics. Browsers and visits are not guaranteed to represent individual people. <a href="/about/#privacy">Privacy details</a>.</p><p class="access-note">Public report · No login required. Anyone with this link can view the report.</p></footer>
     <noscript><p class="data-note">Enable JavaScript to load the live report and change its date ranges.</p></noscript>
   </main>
+  <Footer />
   <script is:inline type="module" src={scriptUrl('analytics-report.js')}></script>
 </Base>
 <style is:global>

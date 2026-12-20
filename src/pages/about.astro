@@ -6,6 +6,8 @@ import Icon from '../components/Icon.astro';
 import ExclusiveSponsors from '../components/ExclusiveSponsors.astro';
 import CommunityPartners from '../components/CommunityPartners.astro';
 import TeamRoster from '../components/TeamRoster.astro';
+import Gallery from '../components/Gallery.astro';
+import { clubPortraitPhotos } from '../data/december-photos';
 import { site, partnerTiers, globalHubs, globalNetworks, globalMarkers } from '../data/site';
 import { photos } from '../data/images';
 import SponsorGallery from '../components/SponsorGallery.astro';
@@ -53,7 +55,7 @@ const breadcrumbJsonLd = {
             <p>
               Chess United runs a weekly Saturday table at SM City La Union and organises
               age-division tournaments with cash prizes. The first tournament, Tournament 1.0, was
-              held at Rovers Coffee in October 2026; Tournament 2.0 followed on 7 November. Both events are now complete.
+              held at Rovers Coffee in October 2026; Tournament 2.0 followed on 7 November. Explore 1.0, 2.0 and 3.0 in the permanent event archive.
             </p>
             <p>
               The idea is in the name. Kids and adults, learning and competition, in the same
@@ -223,9 +225,11 @@ const breadcrumbJsonLd = {
           <p class="lede">Meet the people behind Chess United’s global movement, from marketing and media to book production and tournaments.</p>
         </div>
         <TeamRoster headingLevel={3} />
-        <p class="mt-3"><a class="text-link" href="/team/">Meet our team <Icon name="arrow" size={16} /></a></p>
+        <h3 class="display-md mt-3 mb-3">Club portraits.</h3><Gallery photos={clubPortraitPhotos} variant="collection" />
       </div>
     </section>
+
+    <section class="section" id="get-involved" aria-labelledby="get-involved-title"><div class="wrap"><p class="eyebrow">Connect with Chess United</p><h2 id="get-involved-title" class="display-md">Be part of the movement.</h2><div class="club-options mt-3"><article><h3>Club membership</h3><p>Register your player details and connect with the club.</p><a class="text-link" href="/membership/">Member registration →</a></article><article><h3>Partner clubs</h3><p>Explore our wider chess network and share your club’s details.</p><a class="text-link" href="/partners/">Explore partner clubs →</a></article><article><h3>Website services</h3><p>Website design, app development and bookkeeping support from the team.</p><a class="text-link" href="/services/">Explore services →</a></article></div></div></section>
 
     <section class="section section--paper" id="partners" aria-labelledby="partners-title">
       <div class="wrap">

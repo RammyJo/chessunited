@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import SocialFollow from '../components/SocialFollow.astro';
-import YouTubeVideo from '../components/YouTubeVideo.astro';
+import VideoLibrary from '../components/VideoLibrary.astro';
 import { youtubeVideos } from '../data/youtube-videos';
 import { hostedVideos } from '../data/videos';
 const origin = Astro.site ?? new URL('https://chessunitedglobal.com');
@@ -19,41 +19,8 @@ const schema = {
       <p class="eyebrow">Chess United in motion</p><h1>From the club.</h1>
       <p class="lede">The games, the people and the moments in between. Watch club highlights, shared ceremony recordings and the Cube United challenge here.</p>
     </div></header>
-    <section class="section" aria-label="Shared ceremony and community videos"><div class="wrap"><p class="eyebrow">New from the community</p><h2 class="latest-video-title">Ceremonies &amp; challenges.</h2><div class="video-grid">{youtubeVideos.map(video => <YouTubeVideo video={video}/>)}</div></div></section>
-    <section class="section" aria-label="Chess United video collection">
-      <div class="wrap video-grid" data-video-library>
-        {hostedVideos.map(video => <article class="video-card" id={video.slug} aria-labelledby={`${video.slug}-title`}>
-          <div class="video-frame">
-            <video controls playsinline preload="none" poster={video.poster} width={video.width} height={video.height} aria-label={video.title} aria-describedby={`${video.slug}-status`} data-video-kind={video.kind} data-stream-src={video.src}>
-              <source src={video.src} type={video.kind === 'hls' ? 'application/vnd.apple.mpegurl' : 'video/mp4'} />
-              Your browser does not support this video player.
-            </video>
-            {video.kind === 'hls' && <button class="stream-launch" type="button" data-stream-play aria-label={`Play ${video.title}`} hidden><svg width="20" height="22" viewBox="0 0 20 22" aria-hidden="true"><path fill="currentColor" d="M2 1 19 11 2 21Z" /></svg><span>Play video</span></button>}
-          </div>
-          <div class="video-caption">
-            <p class="eyebrow">{video.category}</p>
-            <h2 id={`${video.slug}-title`}>{video.title}</h2>
-            <p class="video-duration">{video.durationLabel}</p>
-            <p class="video-status" id={`${video.slug}-status`} data-video-status role="status" aria-live="polite" hidden></p>
-            {video.kind === 'hls' && <noscript><p class="video-status">If the video does not play in your browser, enable JavaScript or open this page in Safari.</p></noscript>}
-          </div>
-        </article>)}
-      </div>
-    </section>
+    <VideoLibrary />
     <SocialFollow />
   </main>
   <Footer />
-  <script>import '../scripts/library-videos';</script>
 </Base>
-<style>
-  .latest-video-title{margin-bottom:2rem;font-size:clamp(1.5rem,3vw,2.4rem)}
-  .video-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1.5rem,3vw,2.5rem);align-items:start}
-  .video-card{min-width:0;scroll-margin-top:100px;border:2px solid var(--ink);background:var(--card);box-shadow:var(--shadow-sm)}
-  .video-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;background:var(--ink)}
-  video{position:absolute;inset:0;display:block;width:100%;height:100%;border:0;object-fit:contain}
-  .stream-launch{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;gap:.75rem;min-height:56px;padding:.9rem 1.2rem;border:2px solid #fff;box-shadow:3px 3px 0 var(--ink);color:#fff;background:var(--red-ink);font:inherit;font-size:.8rem;font-weight:800;cursor:pointer;white-space:nowrap}.stream-launch[hidden]{display:none}.stream-launch:focus-visible{outline:3px solid var(--gold);outline-offset:5px}.stream-launch:disabled{opacity:.75;cursor:wait}
-  .video-caption{padding:clamp(1rem,2vw,1.5rem)}
-  h2{font-family:var(--font-display);font-size:clamp(1.1rem,2vw,1.4rem);line-height:1.4;margin:.75rem 0 1.25rem}
-  .video-duration{font-size:.8rem;font-weight:800;color:var(--muted)}.video-status{font-size:.8rem;line-height:1.7;margin-top:.8rem}.video-status[hidden]{display:none}
-  @media(max-width:760px){.video-grid{grid-template-columns:1fr}}
-</style>

@@ -1,4 +1,5 @@
 import { book } from './book.ts';
+import { navigation } from './navigation.mjs';
 
 export type Prize = { place: string; amount: number; note?: string };
 
@@ -82,26 +83,7 @@ export const site = {
     { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/chessunited.global/' },
     { id: 'youtube', label: 'YouTube', href: '' },
   ] as SocialAccount[],
-  nav: [
-    { href: '/manila/', label: 'Manila' },
-    { href: '/calendar/2027-01/', label: 'January 2027' },
-    { href: '/school/', label: 'School' },
-    { href: '/coaching/', label: 'Coaching' },
-    { href: '/events/', label: 'Events' },
-    { href: '/videos/', label: 'Videos' },
-    { href: '/shop/', label: 'Merchandise' },
-  ],
-  moreNav: [
-    { href: '/cube-united/', label: 'Cube United' },
-    { href: '/team/', label: 'Team' },
-    { href: '/about/', label: 'About' },
-    { href: '/book/', label: 'Book' },
-    { href: '/services/', label: 'Website services' },
-    { href: '/membership/', label: 'Membership' },
-    { href: '/gallery/', label: 'Gallery' },
-    { href: '/partners/', label: 'Partner clubs' },
-    { href: '/visit/', label: 'Visit' },
-  ],
+  nav: navigation,
 };
 
 /* ---------------------------------------------------------------------------

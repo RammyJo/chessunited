@@ -6,6 +6,7 @@ import Icon from '../components/Icon.astro';
 import EventArchive from '../components/EventArchive.astro';
 import TournamentEntryForms from '../components/TournamentEntryForms.astro';
 import AddToCalendar from '../components/AddToCalendar.astro';
+import JanuaryCalendar from '../components/JanuaryCalendar.astro';
 import { site, saturdayEvent, saturdayJsonLd, mapsUrl } from '../data/site';
 import { eventArchive, eventPath } from '../data/event-archive';
 import { scriptUrl } from '../lib/assets';
@@ -24,6 +25,7 @@ const archiveSchema = {
       <p class="lede">Find your next tournament and revisit the games that came before. Chess United 1.0, 2.0, 3.0 and tournaments across our community, together in one permanent archive.</p>
       <nav class="event-actions" aria-label="Event sections"><a class="btn" href="#present-events">Present Events <Icon name="arrow" size={16} /></a><a class="btn btn--ghost" href="#past-events">Past Events</a><a class="text-link" href="#saturday-chess">Weekly chess <Icon name="calendar" size={15} /></a></nav>
     </div></header>
+    <section class="section section--paper" id="community-calendar" aria-labelledby="calendar-title"><div class="wrap event-planning"><div><p class="eyebrow">Plan ahead</p><h2 id="calendar-title" class="display-md">January 2027.</h2><p class="lede mt-2 mb-3">The return to La Union and our standing Saturday chess pattern. Confirm individual sessions with the club.</p><JanuaryCalendar compact/><a class="text-link mt-3" href="/calendar/2027-01/">Full calendar &amp; download →</a></div><div class="event-planning-notes"><article><p class="eyebrow">December 14 – January 2</p><h2>Chess United Manila.</h2><p>Follow the Manila community and partner tournament dates. The team returns to La Union on January 2.</p><a class="text-link" href="/manila/">Manila updates →</a></article><article><p class="eyebrow">Every Saturday</p><h2>A seat at the board.</h2><p>SM City La Union · 10 AM–2 PM. Find maps, venue details and help planning your visit.</p><a class="text-link" href="/visit/">Weekly play &amp; venues →</a></article></div></div></section>
     <EventArchive />
     <section class="section" id="saturday-chess" aria-labelledby="saturday-title"><div class="wrap weekly-summary">
       <div><p class="eyebrow">The standing invitation</p><h2 id="saturday-title">Saturday chess</h2><p class="lede">SM City La Union · Every Saturday, 10 AM–2 PM. Kids, teens, adults and beginners are welcome.</p>
@@ -40,4 +42,5 @@ const archiveSchema = {
 <style>
   .weekly-summary{display:grid;grid-template-columns:1.5fr 1fr;gap:2rem;align-items:start}.weekly-note{padding:1.5rem;border:2px solid var(--ink);background:var(--card)}h3{font-family:var(--font-display);font-size:1.2rem;line-height:1.4;margin-bottom:1rem}.weekly-note p{font-size:.9rem;line-height:1.7;margin-bottom:1.5rem}
   @media(max-width:760px){.weekly-summary{grid-template-columns:1fr}}
+  .event-planning{display:grid;grid-template-columns:1.1fr .9fr;gap:3rem;align-items:start}.event-planning-notes{display:grid;gap:1.5rem}.event-planning-notes article{padding:1.75rem;background:var(--white);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}.event-planning-notes h2{font-family:var(--font-display);font-size:clamp(1.4rem,3vw,2rem);line-height:1.3;margin:1rem 0}.event-planning-notes p{font-size:.9rem;line-height:1.8;margin-bottom:1rem}@media(max-width:900px){.event-planning{grid-template-columns:1fr}}
 </style>

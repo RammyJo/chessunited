@@ -7,6 +7,9 @@ import GcashPayment from '../components/GcashPayment.astro';
 import MerchandiseCollection from '../components/MerchandiseCollection.astro';
 import ShopSalesIntro from '../components/ShopSalesIntro.astro';
 import PaymentMethods from '../components/PaymentMethods.astro';
+import Gallery from '../components/Gallery.astro';
+import { decemberBookPhotos } from '../data/december-photos';
+import { book } from '../data/book';
 import { site, merch, couriers, formatPeso } from '../data/site';
 import { merchPhotos } from '../data/images';
 import type { UploadedImage } from '../data/uploads';
@@ -158,6 +161,7 @@ const orderTemplate = `
       </div>
     </section>
 
+    <section class="section section--paper" id="book-details" aria-labelledby="book-details-title"><div class="wrap"><p class="eyebrow">A book by {book.author}</p><h2 id="book-details-title" class="display-md">{book.title}.</h2><p class="lede mt-2">Global release · {book.releaseLabel} · {book.venue}. {formatPeso(book.price)} per copy.</p><p class="mt-2">Explore the book in our community photos, then add a copy to your merchandise order.</p><a class="btn btn--ghost mt-3 mb-3" href="#chess-mastery">Add the book to your order →</a><Gallery photos={decemberBookPhotos} variant="collection"/></div></section>
     <MerchandiseCollection />
 
     <PaymentMethods />

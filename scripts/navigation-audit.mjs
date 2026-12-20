@@ -1,0 +1,60 @@
+/** Built-site navigation, responsive and interaction audit. No external writes. */
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,readdir,stat,mkdir,writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import puppeteer from 'puppeteer-core';
+import {navigation,navigationGroup} from '../src/data/navigation.mjs';
+const root=path.resolve('dist');const out=process.env.QA_OUT||path.resolve('screenshots/navigation-audit');await mkdir(out,{recursive:true});
+async function walk(dir){const result=[];for(const e of await readdir(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(e.isDirectory())result.push(...await walk(f));else if(f.endsWith('.html'))result.push(f);}return result;}
+const routes=(await walk(root)).map(f=>{let r='/'+path.relative(root,f).replaceAll('\\','/');return r.endsWith('/index.html')?r.slice(0,-10):r;});
+const headers=await readFile(path.join(root,'_headers'),'utf8');const csp=headers.match(/Content-Security-Policy:\s*(.+)/)?.[1];
+const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.jpg':'image/jpeg','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.json':'application/json','.m4a':'audio/mp4','.mp4':'video/mp4','.m3u8':'application/vnd.apple.mpegurl','.m4s':'video/mp4','.webmanifest':'application/manifest+json'};
+const server=createServer(async(req,res)=>{try{let f=path.join(root,decodeURI(new URL(req.url,'http://local').pathname));if((await stat(f)).isDirectory())f=path.join(f,'index.html');res.writeHead(200,{'Content-Type':mime[path.extname(f)]||'application/octet-stream','Content-Security-Policy':csp});res.end(await readFile(f));}catch{res.writeHead(404);res.end('Not found');}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}`;
+const browser=await puppeteer.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/chromium',args:['--no-sandbox']});
+const issues=[];const results=[];let eventOpen=false;let savedEntry=null;
+try{
+ const page=await browser.newPage();let routeErrors=[];page.on('pageerror',e=>routeErrors.push(e.message));page.on('console',m=>{if(/Content Security Policy|Refused to|violates/i.test(m.text()))routeErrors.push(m.text());});
+ await page.emulateMediaFeatures([{name:'prefers-reduced-motion',value:'reduce'}]);await page.setRequestInterception(true);
+ page.on('request',r=>{const u=new URL(r.url());if(u.pathname.startsWith('/api/')){let body={ok:false,error:'Read-only local audit fixture.'};if(u.pathname==='/api/tournament-registration'){
+ if(r.method()==='GET')body={event:{name:'Chess United Tournament 3.0',date:'2026-12-12'},open:eventOpen,proofUploadReady:true,kidsMaxAge:12,fees:{Adult:350,Kids:300},regularFees:{Adult:350,Kids:300},promotion:null,methods:[{id:'gcash',label:'GCash'}]};
+ else if(JSON.parse(r.postData()||'{}').action==='resume')return r.respond({status:savedEntry?200:404,contentType:'application/json',body:JSON.stringify(savedEntry?{ok:true,registration:savedEntry}:{error:'No saved fixture.'})});
+ }
+ if(u.pathname==='/api/payment-options')body={ok:true,currency:'PHP',methods:[{id:'gcash',label:'GCash'}]};if(u.pathname==='/api/partner-clubs')body={ok:true,count:0,clubs:[]};return r.respond({status:200,contentType:'application/json',body:JSON.stringify(body)});}if(r.method()!=='GET'||u.protocol==='https:')return r.abort();return r.continue();});
+ for(const width of (process.env.QA_INTERACTIONS_ONLY?[]:[320,1440]))for(const route of routes){
+  routeErrors=[];await page.setViewport({width,height:900});const response=await page.goto(base+route,{waitUntil:'domcontentloaded'});await page.evaluate(async()=>{await document.fonts.ready;document.querySelectorAll('img[loading=lazy]').forEach(i=>i.loading='eager');await Promise.all([...document.images].map(i=>i.decode().catch(()=>{})));});
+  const d=await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(x=>x.id);const visible=e=>!!(e.getClientRects().length&&getComputedStyle(e).visibility!=='hidden');return{overflow:document.documentElement.scrollWidth-innerWidth,duplicates:[...new Set(ids.filter((id,i)=>ids.indexOf(id)!==i))],broken:[...document.images].filter(i=>i.complete&&!i.naturalWidth).map(i=>i.getAttribute('src')),h1:[...document.querySelectorAll('h1')].filter(visible).length,nav:[...document.querySelectorAll('.site-nav>a')].map(a=>({href:a.getAttribute('href'),current:a.getAttribute('aria-current')})),mobileLinks:document.querySelectorAll('.mobile-nav>a').length,dropdowns:document.querySelectorAll('.site-header details,.nav-more,.nav-more-links').length,missingLabels:[...document.querySelectorAll('input:not([type=hidden]),select,textarea')].filter(visible).filter(e=>!e.labels?.length&&!e.getAttribute('aria-label')&&!e.getAttribute('aria-labelledby')).map(e=>e.id||e.name||e.outerHTML.slice(0,80)),missingReferences:[...document.querySelectorAll('[aria-controls],[aria-labelledby],[aria-describedby]')].flatMap(e=>['aria-controls','aria-labelledby','aria-describedby'].flatMap(a=>(e.getAttribute(a)||'').split(/\s+/).filter(id=>id&&!document.getElementById(id))))};});
+  const key=route+' @'+width;if(response.status()!==200)issues.push(key+' HTTP '+response.status());if(d.overflow>1)issues.push(key+' overflow '+d.overflow);if(d.duplicates.length)issues.push(key+' duplicate IDs '+d.duplicates.join(','));if(d.broken.length)issues.push(key+' broken images '+d.broken.join(','));if(d.h1!==1)issues.push(key+' visible h1 count '+d.h1);if(d.dropdowns)issues.push(key+' dropdown navigation remains');if(d.nav.length!==6||d.mobileLinks!==6)issues.push(key+' wrong navigation count');const group=navigationGroup(route);const active=d.nav.filter(a=>a.current);if(group?active.length!==1||active[0]?.href!==group:active.length)issues.push(key+' incorrect active parent');if(d.missingLabels.length)issues.push(key+' unlabelled fields '+d.missingLabels.join(','));if(d.missingReferences.length)issues.push(key+' missing ARIA targets '+d.missingReferences.join(','));if(routeErrors.length)issues.push(key+' JS/CSP '+routeErrors.join(';'));results.push({route,width,...d});
+ }
+ // Header layout at the former tablet gap and the shop's extra cart button.
+ for(const width of [768,980,981,1024,1200,1280,1440])for(const route of ['/','/shop/']){await page.setViewport({width,height:900});await page.goto(base+route,{waitUntil:'domcontentloaded'});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' header overflow '+width);const desktop=await page.$eval('.site-nav',e=>getComputedStyle(e).display!=='none');assert.equal(desktop,width>980,'header breakpoint '+width);}
+ await page.setViewport({width:390,height:844});await page.goto(base+'/events/',{waitUntil:'domcontentloaded'});await page.click('[data-menu-toggle]');await page.waitForFunction(()=>document.querySelector('[data-menu]').classList.contains('is-open'));assert.equal(await page.$eval('main',e=>e.inert),true);await page.screenshot({path:path.join(out,'mobile-menu.png')});await page.keyboard.press('Escape');assert.equal(await page.$eval('main',e=>e.inert),false);assert.equal(await page.evaluate(()=>document.activeElement.matches('[data-menu-toggle]')),true);
+ await page.click('[data-menu-toggle]');await Promise.all([page.waitForFunction(()=>location.pathname==='/school/'),page.click('.mobile-nav a[href="/school/"]')]);assert.equal(await page.$eval('main',e=>e.inert),false);assert.ok(await page.$('#coaching'));
+ await page.goto(base+'/gallery/#videos',{waitUntil:'domcontentloaded'});assert.equal(await page.$$eval('[data-video-library] video',v=>v.length),5);assert.equal(await page.$$eval('[data-youtube-player]',v=>v.length),2);assert.ok(await page.$('#cube-united'));await page.screenshot({path:path.join(out,'media-mobile.png')});
+ // The consolidated Media page retains real local HLS playback.
+ await page.$eval('[data-video-kind=hls]',e=>e.scrollIntoView({block:'center'}));
+ if(await page.$eval('[data-video-kind=hls]',v=>!!v.canPlayType('application/vnd.apple.mpegurl'))){
+  await page.click('[data-video-kind=hls]');await page.$eval('[data-video-kind=hls]',v=>{void v.play().catch(e=>v.dataset.auditError=e.message);});
+ }else await page.click('[data-stream-play]');
+ await page.waitForFunction(()=>{const v=document.querySelector('[data-video-kind=hls]');return v.readyState>=2&&!v.paused;},{timeout:20000});
+ await page.$eval('[data-video-kind=hls]',v=>v.pause());
+ await page.evaluate(()=>{window.__auditAudio=document.querySelector('#cu-jingle');});
+ // Use a visible internal link to exercise the client router and persisted audio.
+ await page.setViewport({width:1440,height:900});await Promise.all([page.waitForFunction(()=>location.pathname==='/school/'),page.click('.site-nav a[href="/school/"]')]);
+ assert.equal(await page.evaluate(()=>window.__auditAudio===document.querySelector('#cu-jingle')),true,'audio survives Media to Learn navigation');
+ // Closed registrations expose saved receipts without asking for another payment.
+ eventOpen=false;savedEntry=null;await page.goto(base+'/register/',{waitUntil:'domcontentloaded'});await page.waitForFunction(()=>document.querySelector('[data-event-fee]').textContent.includes('closed'));
+ assert.equal(await page.$eval('[data-event-form]',e=>e.hidden),true);assert.equal(await page.$eval('[data-event-sharing]',e=>e.hidden),true);
+ savedEntry={id:1,fullName:'Audit Player',category:'Adult',amount:350,paymentStatus:'pending',submitted:false,proofUploaded:false,payment:null,promotionCode:null};
+ await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!document.querySelector('[data-event-result]').hidden);
+ assert.equal(await page.$eval('[data-event-payment-form]',e=>e.hidden),true);assert.equal(await page.$eval('[data-event-another]',e=>e.hidden),true);
+ eventOpen=true;await page.reload({waitUntil:'domcontentloaded'});await page.waitForFunction(()=>!document.querySelector('[data-event-payment-form]').hidden);
+ assert.equal(await page.$eval('[data-event-sharing]',e=>e.hidden),false);assert.equal(await page.$eval('[data-event-report]',e=>e.disabled),true,'screenshot still required');
+ eventOpen=false;await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));await page.waitForFunction(()=>document.querySelector('[data-event-payment-form]').hidden);assert.equal(await page.$eval('[data-event-sharing]',e=>e.hidden),true);savedEntry=null;
+ await page.goto(base+'/about/#team',{waitUntil:'domcontentloaded'});assert.equal(await page.$$eval('.roster-name',v=>v.length),15);assert.equal(await page.$$eval('[data-lightbox]',v=>v.length),5);await page.click('[data-lightbox]');await page.waitForFunction(()=>document.querySelector('[data-lightbox-dialog]').open);await page.keyboard.press('ArrowRight');await page.keyboard.press('Escape');
+ await page.goto(base+'/shop/',{waitUntil:'domcontentloaded'});await page.click('label[for="size-tshirt-L"]');await page.click('[data-add-to-cart="tshirt"]');await page.waitForFunction(()=>document.querySelector('[data-cart-drawer]').getAttribute('aria-hidden')==='false');await page.click('[data-cart-checkout]');assert.equal(await page.$eval('[data-checkout-form]',e=>e.hidden),false);assert.ok(await page.$('#book-details'));
+ await page.setViewport({width:1440,height:900});await page.goto(base+'/',{waitUntil:'domcontentloaded'});await page.screenshot({path:path.join(out,'desktop-home.png')});
+ await writeFile(path.join(out,'results.json'),JSON.stringify({routes:routes.length,layouts:results.length,issues,results},null,2));
+ if(issues.length){console.error(issues.join('\n'));process.exitCode=1;}else console.log(`PASS ${routes.length} preserved routes / ${results.length} layouts; 6 links, no dropdown, active groups, labels/ARIA/images/JS/CSP, tablet header, mobile navigation, media collection and HLS playback, persisted audio, closed/saved registration states, portraits and cart checkout. All APIs stubbed; no external writes.`);
+}finally{await browser.close();server.close();}

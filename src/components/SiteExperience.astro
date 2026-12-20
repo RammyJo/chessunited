@@ -5,7 +5,7 @@ const track='/audio/chess-united-jingle-894d6f895979.m4a';
  <audio id="cu-jingle" src={track} preload="auto" autoplay loop aria-hidden="true"></audio>
  <dialog class="cu-entrance" id="cu-entrance" aria-labelledby="cu-welcome-title" aria-describedby="cu-welcome-copy" hidden>
   <div class="cu-welcome-stage">
-   <div class="cu-welcome-top"><span>San Fernando · La Union</span><span class="cu-welcome-badge">Everyone’s invited</span></div>
+   <div class="cu-welcome-top"><span>A global chess movement</span><span class="cu-welcome-badge">Everyone’s invited</span></div>
    <div class="cu-chess-scene" aria-hidden="true">
     <div class="cu-scene-orbit"></div><span class="cu-spark cu-spark-one">✦</span><span class="cu-spark cu-spark-two">✦</span><span class="cu-spark cu-spark-three">✦</span>
     <div class="cu-welcome-board">{Array.from({length:64},(_,i)=><i class:list={['cu-board-square',{'is-dark':(Math.floor(i/8)+i%8)%2===0}]} style={`--i:${i%8+Math.floor(i/8)}`}></i>)}</div>

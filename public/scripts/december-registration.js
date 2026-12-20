@@ -5,17 +5,22 @@ window.CUPage.register('december-registration',life=>{
  const saveToken=()=>{try{sessionStorage.setItem(key,token);}catch{}};saveToken();
  const money=n=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(n);
  function renderPricing(){
+  form.hidden=!config.open||!!receipt;button.disabled=busy||!config.open;
+  $('[data-event-heading]').textContent=config.open?'Your next tournament starts here.':'Tournament registration is closed.';
+  $('[data-event-introduction]').textContent=config.open?'Register for Chess United Tournament 3.0. One form per player, including kids, teens and adults.':'Tournament 3.0 is in our permanent archive. Existing registrants can still open their private entry link to view their saved status.';
+  $('[data-event-sharing]').hidden=!config.open;$('[data-event-another]').hidden=!config.open;
   $('[data-event-upload-availability]').textContent=config.proofUploadReady?'Screenshots can be uploaded here after payment.':'Screenshot uploads are temporarily unavailable. Please wait until uploads are available before paying.';updateReportButton();
-  const p=config.promotion,active=!!p?.active&&Date.now()<Date.parse(p.endsAt),fees=active?p.fees:config.regularFees||config.fees;
+  const p=config.promotion,active=!!config.open&&!!p?.active&&Date.now()<Date.parse(p.endsAt),fees=active?p.fees:config.regularFees||config.fees;
   $('[data-event-sale]').hidden=!active;$('[data-event-sale]').textContent=active?new Intl.DateTimeFormat('en-PH',{timeZone:'Asia/Manila',month:'long',day:'numeric'}).format(new Date(Date.parse(p.endsAt)-1))+' sale: Open ₱'+fees.Adult+' · Kids ₱'+fees.Kids+'. '+p.remaining+' of '+p.limit+' sale places available. Ends at 11:59 PM Philippine time. The final fee is confirmed when your registration is saved.':'';
   $('[data-event-fee]').textContent=!config.open?'Online registration for this event has closed.':(active?'Sale entry fees: ':'Standard entry fees: ')+'Open (Adult): '+(fees.Adult===null?'fee to be confirmed':money(fees.Adult))+' · Kids: '+(fees.Kids===null?'fee to be confirmed':money(fees.Kids));
   for(const option of form.elements.category.options)if(option.value)option.textContent=(option.value==='Adult'?'Open (Adult)':'Kids')+' — '+(fees[option.value]===null?'fee to be confirmed':money(fees[option.value]));
+  if(receipt)show(receipt);
  }
  let refreshing=false;
  async function refreshPricing(){if(!config||refreshing||busy||document.hidden)return;refreshing=true;try{const r=await life.fetch('/api/tournament-registration');if(r.ok){config=await r.json();renderPricing();}}catch{}finally{refreshing=false;}}
  life.interval(refreshPricing,30000);life.interval(()=>{if(config?.promotion?.active&&Date.now()>=Date.parse(config.promotion.endsAt))renderPricing();},1000);life.on(document,'visibilitychange',()=>{if(config)renderPricing();void refreshPricing();});
  async function post(body){const r=await life.fetch('/api/tournament-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,token})});const data=await r.json();if(!r.ok)throw Error(data.error||'Could not save. Please retry.');return data.registration;}
- function updateReportButton(){const ready=!!receipt?.proofUploaded;$('[data-event-report]').disabled=busy||!ready;$('[data-event-proof-upload]').disabled=busy||!config?.proofUploadReady;$('[data-event-proof-upload]').textContent=uploading?'Uploading picture…':'Upload picture';}
+ function updateReportButton(){const ready=!!receipt?.proofUploaded;$('[data-event-report]').disabled=busy||!config?.open||!ready;$('[data-event-proof-upload]').disabled=busy||!config?.open||!config?.proofUploadReady;$('[data-event-proof-upload]').textContent=uploading?'Uploading picture…':'Upload picture';button.disabled=busy||!config?.open;}
  function clearInstructions(){
   for(const selector of ['[data-event-payment-instructions]','[data-event-reference]','[data-event-gcash-note]','[data-event-report]','[data-event-gcash]','[data-event-paypal]','[data-event-sender]','[data-event-proof-check]'])$(selector).hidden=true;
   updateReportButton();payment.elements.paymentReference.required=false;payment.elements.senderDetails.required=false;payment.elements.paymentReference.value='';payment.elements.senderDetails.value='';$('[data-event-instructions]').hidden=false;
@@ -31,6 +36,7 @@ window.CUPage.register('december-registration',life=>{
   const fee=r.amount;$('[data-event-price-note]').textContent=r.promotionCode?'Sale rate saved for this player.':'Your saved entry fee is shown below.';$('[data-event-payment-status]').textContent=r.paymentStatus==='paid'?'Payment verified by the club.':r.submitted?'Payment reported. Awaiting club confirmation.':fee===null||fee===undefined?'You are registered. The entry fee is awaiting confirmation; please check back before paying.':fee===0?'You are registered. No entry fee is due.':'Entry fee: '+money(fee)+'. Complete your payment below.';
   $('[data-event-private-link]').href='/register/#entry='+token;payment.hidden=r.paymentStatus==='paid'||r.submitted||fee===null||fee===undefined||fee===0;
    $('[data-event-switch-gcash]').hidden=payment.hidden||!r.payment||r.payment.method==='gcash';
+  if(!config?.open){payment.hidden=true;if(r.paymentStatus!=='paid'&&!r.submitted)$('[data-event-payment-status]').textContent='Registration saved. Online payment reporting for this event has closed. Contact the club with your private entry link.';}
   payment.elements.paymentMethod.disabled=!!r.payment;payment.elements.paymentMethod.value=r.payment?.method||'gcash';if(!payment.hidden)previewMethod();
  }
  async function run(fn){if(busy)return;busy=true;root.querySelectorAll('button').forEach(b=>b.disabled=true);status.textContent='Saving…';try{await fn();status.textContent='';}catch(e){if(e.name!=='AbortError')status.textContent=e.message||'Could not save. Please retry.';}finally{busy=false;root.querySelectorAll('button').forEach(b=>b.disabled=false);updateReportButton();}}

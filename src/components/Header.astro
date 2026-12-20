@@ -1,22 +1,14 @@
 ---
 import { site } from '../data/site';
 import Icon from './Icon.astro';
-import { activeHomeFocus } from '../../public/scripts/home-focus-dates.js';
-import { manilaToday } from '../lib/event-dates.mjs';
-import { scriptUrl } from '../lib/assets';
+import { navigationGroup } from '../data/navigation.mjs';
 
 const path = Astro.url.pathname.replace(/\/+$/, '') || '/';
-const isActive = (href: string) => {
-  const clean = href.replace(/\/+$/, '') || '/';
-  return clean === '/' ? path === '/' : path === clean || path.startsWith(clean + '/');
-};
+const activeGroup = navigationGroup(path);
+const current = (href: string) => activeGroup === href ? (path === (href.replace(/\/+$/, '') || '/') ? 'page' : 'location') : undefined;
 /* The cart belongs to the merchandise area only, so the button is not rendered
    anywhere else in the site. */
 const isShop = path === '/shop';
-const moreActive = site.moreNav.some(item => isActive(item.href));
-const primaryFocus = activeHomeFocus(manilaToday())[0];
-const mainCta = primaryFocus === 'manila' ? { href:'/manila/', label:'Manila updates' } : primaryFocus === 'january' ? { href:'/calendar/2027-01/', label:'January calendar' } : { href:'/school/', label:'Explore the school' };
-const mobileNav = [...site.nav, ...site.moreNav];
 ---
 
 <header class="site-header" data-header>
@@ -25,21 +17,15 @@ const mobileNav = [...site.nav, ...site.moreNav];
       <img class="brand-logo" src="/images/logo.webp" width="560" height="560" alt="" />
       <span class="brand-text">
         <span class="brand-name">Chess United</span>
-        <span class="brand-place">San Fernando · La Union</span>
+        <span class="brand-place">Global chess movement</span>
       </span>
     </a>
 
     <nav class="site-nav" aria-label="Main">
       {site.nav.map((item) => (
-        <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>
+        <a href={item.href} aria-current={current(item.href)}>{item.label}</a>
       ))}
-      <details class="nav-more"><summary class:list={{'is-active':moreActive}}>More <span aria-hidden="true">⌄</span></summary><div class="nav-more-links">{site.moreNav.map(item => <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined}>{item.label}</a>)}</div></details>
     </nav>
-
-    <a class="btn btn--sm header-cta" data-focus-cta href={mainCta.href}>
-      <span data-focus-cta-label>{mainCta.label}</span>
-      <Icon name="arrow" size={15} />
-    </a>
 
     {isShop && (
       <button
@@ -76,7 +62,7 @@ const mobileNav = [...site.nav, ...site.moreNav];
       <img class="brand-logo" src="/images/logo.webp" width="560" height="560" alt="" />
       <span class="brand-text">
         <span class="brand-name">Chess United</span>
-        <span class="brand-place">San Fernando · La Union</span>
+        <span class="brand-place">Global chess movement</span>
       </span>
     </a>
     <button class="menu-close" type="button" aria-label="Close menu" data-menu-close>
@@ -85,8 +71,8 @@ const mobileNav = [...site.nav, ...site.moreNav];
   </div>
 
   <nav class="mobile-nav" aria-label="Mobile">
-    {mobileNav.map((item, i) => (
-      <a href={item.href} aria-current={isActive(item.href) ? 'page' : undefined} data-menu-link>
+    {site.nav.map((item, i) => (
+      <a href={item.href} aria-current={current(item.href)} data-menu-link>
         <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
         {item.label}
       </a>
@@ -96,16 +82,13 @@ const mobileNav = [...site.nav, ...site.moreNav];
   <div class="mobile-menu-foot">
     <strong>Chess United · Global movement</strong>
     Manila · La Union · Beyond
-    <a class="btn" data-focus-cta href={mainCta.href}>
-      <span data-focus-cta-label>{mainCta.label}</span>
-      <Icon name="external" size={15} />
-    </a>
+    <p>Play. Learn. Connect.</p>
   </div>
 </div>
 
-<script is:inline type="module" src={scriptUrl('home-focus.js')}></script>
 <style>
-.nav-more{position:relative}.nav-more summary{cursor:pointer;list-style:none;font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;padding-block:6px;white-space:nowrap}.nav-more summary::-webkit-details-marker{display:none}.nav-more summary.is-active{text-decoration:underline;text-decoration-color:var(--red);text-underline-offset:8px}.nav-more-links{position:absolute;right:0;top:calc(100% + 12px);width:220px;max-height:calc(100vh - 110px);overflow-y:auto;padding:.5rem;background:var(--white);border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);z-index:100}.nav-more-links a{display:block;padding:.75rem;font-size:.75rem;line-height:1.5}.nav-more-links a:hover{background:var(--azure-tint)}
-@media(min-width:981px) and (max-width:1200px){.mobile-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;border:0}.mobile-nav a{flex-direction:column;gap:12px;min-height:92px;padding:16px;border:var(--line);background:var(--surface);font-size:1.2rem}.mobile-menu-top{margin-bottom:28px}}
-@media(min-width:1281px){.header-cta{display:inline-flex}}
+.site-nav a[aria-current='location']::after{transform:scaleX(1)}
+.mobile-nav a[aria-current='location']{background:var(--ink);color:var(--white);box-shadow:3px 3px 0 var(--red)}
+.mobile-nav a[aria-current='location'] span{color:var(--azure)}
+.mobile-menu-foot p{margin-top:.5rem}
 </style>

@@ -1,7 +1,12 @@
-import {Miniflare,convertV4MiniflareOptions} from 'miniflare';import {readFileSync,mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {execFileSync} from 'node:child_process';import assert from 'node:assert/strict';
+import {Miniflare,convertV4MiniflareOptions} from 'miniflare';import {readFileSync,writeFileSync,mkdtempSync,rmSync} from 'node:fs';import {tmpdir} from 'node:os';import {join} from 'node:path';import {execFileSync} from 'node:child_process';import assert from 'node:assert/strict';
+import {onRequestPost as handleEventRequest} from '../functions/api/tournament-registration.js';
 import {runEventSheetWork} from '../functions/api/_event-sheets.js';import {EVENT_HEADERS,eventCells} from '../functions/api/_event-registration.js';import {queueEventEmails,drainEventEmails} from '../functions/api/_event-email.js';
 const temp=mkdtempSync(join(tmpdir(),'chess-event-'));
 execFileSync(process.execPath,['node_modules/wrangler/bin/wrangler.js','pages','functions','build','functions','--outdir',temp,'--compatibility-date','2026-10-01','--compatibility-flags','no_nodejs_compat','no_nodejs_compat_v2'],{stdio:'pipe'});
+// Pin only this temporary test Worker before the event. Production still uses
+// its real clock; SQLite sale tests keep their own relative `datetime('now')`.
+const entry=join(temp,'index.js');
+writeFileSync(entry,`const __eventFixtureDate=Date;globalThis.Date=class extends __eventFixtureDate{constructor(...args){super(...(args.length?args:['2026-12-10T04:00:00Z']));}static now(){return __eventFixtureDate.parse('2026-12-10T04:00:00Z');}};\n`+readFileSync(entry,'utf8'));
 const mf=new Miniflare(convertV4MiniflareOptions({modules:true,modulesRoot:temp,scriptPath:join(temp,'index.js'),compatibilityDate:'2026-10-01',compatibilityFlags:['no_nodejs_compat','no_nodejs_compat_v2'],d1Databases:['DB'],bindings:{ADMIN_TOKEN:'event-local-fixture'},serviceBindings:{ASSETS:()=>new Response('fixture')}}));
 try{const db=await mf.getD1Database('DB');let sql='';for(const line of readFileSync('schema.sql','utf8').split('\n')){if(line.trim().startsWith('--'))continue;sql+=line+'\n';const t=sql.trim();if((t.startsWith('CREATE TRIGGER')&&/END;\s*$/.test(t))||(!t.startsWith('CREATE TRIGGER')&&/;\s*$/.test(t))){await db.prepare(sql).run();sql='';}}
  const post=(path,body,cookie='')=>mf.dispatchFetch('https://example.com'+path,{method:'POST',headers:{'Content-Type':'application/json',Origin:'https://example.com',...(cookie?{Cookie:cookie}:{})},body:JSON.stringify(body)}),get=(p,c='')=>mf.dispatchFetch('https://example.com'+p,{headers:c?{Cookie:c}:{}}),api='/api/tournament-registration';
@@ -96,6 +101,16 @@ try{const db=await mf.getD1Database('DB');let sql='';for(const line of readFileS
  assert.deepEqual(await db.prepare("SELECT adult_fee,kids_fee FROM event_registration_promotions WHERE code='dec7-2026'").first(),{adult_fee:300,kids_fee:250});
  assert.deepEqual(await db.prepare("SELECT adult_fee,kids_fee FROM event_registration_promotions WHERE code='dec5-2026'").first(),{adult_fee:250,kids_fee:200});
  assert.deepEqual((await db.prepare('SELECT id,amount,promotion_code,payment_status FROM event_registrations ORDER BY id').all()).results,recordsBefore);
- console.log('PASS sale: scheduled/active/full/expired, combined 20-place atomic cap under concurrent mixed-category submissions, retry uses one slot, forged amount ignored, saved fees retained after expiry, existing entries unchanged, exact Sheet amount.');
+ // Closed events reject new entries but keep existing private receipts usable.
+ const actualDate=globalThis.Date;
+ try{
+  globalThis.Date=class extends actualDate{constructor(...args){super(...(args.length?args:['2026-12-13T04:00:00Z']));}static now(){return actualDate.parse('2026-12-13T04:00:00Z');}};
+  let found=null;
+  const closedEnv={DB:{prepare(sql){assert.match(sql,/^SELECT \* FROM event_registrations/);return{bind(){return{async first(){return found;}};}};}}};
+  const request=body=>new Request('https://example.com/api/tournament-registration',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  assert.equal((await handleEventRequest({env:closedEnv,request:request(freshEntry(999))})).status,409);
+  found=r;const existing=await handleEventRequest({env:closedEnv,request:request({action:'resume',token:p.token})});assert.equal(existing.status,200);assert.equal((await existing.json()).registration.id,r.id);
+ }finally{globalThis.Date=actualDate;}
+ console.log('PASS sale: scheduled/active/full/expired, combined 20-place atomic cap under concurrent mixed-category submissions, retry uses one slot, forged amount ignored, saved fees retained after expiry, existing entries unchanged, exact Sheet amount; closed events reject new entries and retain private receipts.');
  console.log('PASS: new reference-free GCash reports remain pending, switching preserves original bank details, concurrent reports are idempotent, Sheet/CSV distinguish reported from paid; real Workers/D1 registration validation, concurrent retries, private receipts, fee gating, immutable payment snapshots, claim verification, private CSV, safe Sheets retry/conflicts, deduplicated officer email. No production records or real emails.');
 }finally{await mf.dispose();rmSync(temp,{recursive:true,force:true});}

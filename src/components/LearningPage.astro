@@ -8,7 +8,7 @@ import { site } from '../data/site';
 import artwork from '../data/november-26-images.json';
 interface Props { school?: boolean }
 const { school = false } = Astro.props;
-const title = school ? 'Chess United School' : 'Chess United Coaching Program';
+const title = school ? 'School & Coaching' : 'Chess United Coaching Program';
 const coach = artwork['coach-henry-champion'];
 ---
 <Base title={title} description={`${title}: connect with Chess United and Coach Henry Calacday for programme announcements, learning options and confirmed schedule information.`}>
@@ -16,11 +16,12 @@ const coach = artwork['coach-henry-champion'];
   <header class="page-hero"><div class="wrap"><p class="eyebrow">Learn with Chess United</p><h1>{title}.</h1><p class="lede">{school ? 'Launch: December 14, 2026 at VIS A VIS CAFE, near the plaza.' : 'Keep improving with guidance from Coach Henry Calacday.'}</p></div></header>
   <section class="section"><div class="wrap learning-detail"><div>
    <p class="eyebrow">Programme enquiries</p><h2>{school ? 'Chess United School at VIS A VIS CAFE.' : 'Find out about upcoming coaching.'}</h2>
-   <p>{school ? 'Chess United School launches on December 14, 2026 at VIS A VIS CAFE, a Christian-owned café near the plaza. Connect with the club about learning opportunities with Coach Henry Calacday.' : 'Chess United’s coaching programme connects players with Coach Henry Calacday, a Filipino chess player and coach.'}</p>
+   <p>{school ? 'Chess United School · School launch: December 14, 2026 at VIS A VIS CAFE, a Christian-owned café near the plaza. Connect with the club about learning opportunities with Coach Henry Calacday.' : 'Chess United’s coaching programme connects players with Coach Henry Calacday, a Filipino chess player and coach.'}</p>
    <p>Contact the club to ask about learning options for yourself or your child. The confirmed schedule, lesson format, enrolment process and fees will be published with Coach Henry’s programme details.</p>
    <div class="programme-facts">{school && <div><strong>School launch</strong><span>December 14, 2026 · VIS A VIS CAFE · Near the plaza</span></div>}<div><strong>Coach</strong><span>Henry Calacday</span></div><div><strong>Schedule &amp; fees</strong><span>Awaiting the programme announcement</span></div><div><strong>Next step</strong><span>Ask Chess United about the programme</span></div></div>
-   <div class="hero-actions"><a class="btn" href={site.groupUrl} target="_blank" rel="noopener noreferrer">{school ? 'Ask about the school' : 'Ask about coaching'} <Icon name="external" size={16}/></a><a class="text-link" href={school ? '/coaching/' : '/school/'}>{school ? 'Coaching Program' : 'Chess United School'} <Icon name="arrow" size={16}/></a></div>
+   <div class="hero-actions"><a class="btn" href={site.groupUrl} target="_blank" rel="noopener noreferrer">{school ? 'Ask about the school' : 'Ask about coaching'} <Icon name="external" size={16}/></a><a class="text-link" href={school ? '#coaching' : '/school/'}>{school ? 'Explore coaching below' : 'School & coaching'} <Icon name="arrow" size={16}/></a></div>
   </div><figure><img {...coach} sizes="(max-width:900px) 90vw, 560px" decoding="async"/><figcaption>Coach Henry Calacday · Supplied 2026 champion artwork</figcaption></figure></div></section>
+  {school && <section class="section section--paper" id="coaching" aria-labelledby="coaching-title"><div class="wrap"><p class="eyebrow">Chess United Coaching Program</p><h2 id="coaching-title" class="display-md">Keep improving with Coach Henry.</h2><p class="lede mt-2">Chess United’s coaching programme connects players with Henry Calacday, a Filipino chess player and coach. Ask about learning options for yourself or your child.</p><p class="lede mt-2">Lesson formats, confirmed schedules, enrolment details and fees will be published when announced by the programme.</p><div class="hero-actions"><a class="btn" href={site.groupUrl} target="_blank" rel="noopener noreferrer">Ask about coaching <Icon name="external" size={16}/></a><a class="text-link" href="/events/">Explore games &amp; events →</a></div></div></section>}
   <SocialFollow/>
  </main><Footer/>
 </Base>

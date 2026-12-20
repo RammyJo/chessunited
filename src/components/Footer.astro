@@ -12,14 +12,14 @@ const year = new Date().getFullYear();
         <img class="brand-logo" src="/images/logo.webp" width="560" height="560" alt="" />
         <span class="brand-text">
           <span class="brand-name">Chess United</span>
-          <span class="brand-place">San Fernando · La Union</span>
+          <span class="brand-place">Global chess movement</span>
         </span>
       </a>
       <div class="footer-sm"><span>Our mall partner</span><img src="/images/partners/sm-city-la-union-white-600.webp" width="600" height="106" alt="SM City La Union" loading="lazy" decoding="async" /></div>
       <p class="footer-tagline">Chess for <span>everyone.</span></p>
       <p class="footer-note">
-        A community chess club in San Fernando City, La Union. Weekly games, age-division
-        tournaments, and a seat for every age.
+        A global movement for chess advocacy, with community games, learning and
+        tournaments. A seat for every age.
       </p>
 
       {site.social.some((account) => account.href) && (
@@ -41,38 +41,22 @@ const year = new Date().getFullYear();
     <div class="footer-col">
       <h2>Explore</h2>
       <ul>
-        <li><a href="/events/">Events</a></li>
-        <li><a href="/manila/">Chess United Manila</a></li>
-        <li><a href="/calendar/2027-01/">January 2027 calendar</a></li>
-        <li><a href="/cube-united/">Cube United</a></li>
-        <li><a href="/visit/#weekly">Weekly play</a></li>
-        <li><a href="/membership/">Membership</a></li>
-        <li><a href="/gallery/">Gallery</a></li>
-        <li><a href="/videos/">Videos</a></li>
-        <li><a href="/shop/">Merchandise</a></li>
-        <li><a href="/book/">Chess Mastery book</a></li>
-        <li><a href="/shop/#payments">Payment options</a></li>
-        <li><a href="/shop/#order-help">Ordering &amp; payment help</a></li>
-        <li><a href="/partners/">Partner clubs</a></li>
+        {site.nav.map(item => <li><a href={item.href}>{item.label}</a></li>)}
       </ul>
     </div>
 
     <div class="footer-col">
       <h2>The club</h2>
       <ul>
-        <li><a href="/about/">About</a></li>
+        <li><a href="/membership/">Member registration</a></li>
+        <li><a href="/about/#team">Our team</a></li>
+        <li><a href="/shop/#order-help">Order &amp; payment help</a></li>
         <li><a href="/about/#privacy">Privacy &amp; your details</a></li>
-        <li><a href="/team/">The team</a></li>
-        <li><a href="/school/">Chess United School</a></li>
-        <li><a href="/coaching/">Coaching Program</a></li>
-        <li><a href="/services/">Website services</a></li>
-        <li><a href="/visit/">Visit us</a></li>
         <li>
           <a href={site.groupUrl} target="_blank" rel="noopener">
             Messenger group <Icon name="external" size={12} />
           </a>
         </li>
-        <li><a href="/calendar/chess-united-saturday-chess.ics" download>Saturday chess calendar</a></li>
       </ul>
     </div>
 
