@@ -59,7 +59,7 @@ const orderTemplate = `
   <p class="success-code">{{order.orderNo}}</p>
   <p>{{order.fulfilmentMessage}}</p>
   <p>
-    Your payment has been submitted for verification. A club officer checks receipt in GCash and confirms the handover details. Do not pay again.
+    Your payment has been submitted for verification. A club officer checks receipt in the selected receiving account and confirms the handover details. Do not pay again.
   </p>
 `;
 ---
@@ -317,7 +317,7 @@ const orderTemplate = `
               <button class="btn btn--sm btn--ghost" type="button" data-shipping-refresh>Refresh delivery total</button>
             </div>
 
-            <p class="hint mt-2">Continue to payment, check the receiving account and exact total, then upload your successful payment screenshot before submitting for club verification.</p>
+            <p class="hint mt-2">Continue to payment, check the receiving account and exact total, then enter your transaction reference before submitting for club verification.</p>
             <p class="hint mt-2"><a href="/about/#privacy">How the club uses your details</a></p>
             <p class="form-status" data-form-status hidden></p>
 
@@ -342,19 +342,19 @@ const orderTemplate = `
             <p data-payment-delivery></p>
             <p class="mt-2"><a class="text-link" data-order-private-status>Save your private order link</a> before making payment. You can use it to resume checkout or check delivery later.</p>
             <p class="note-box mt-2" data-order-payment-warning role="status" hidden></p>
-            <aside class="order-proof-reminder mt-3" aria-labelledby="order-proof-reminder-title"><h3 id="order-proof-reminder-title">Before you pay: keep your payment screenshot</h3><p>After your payment succeeds, take a screenshot of the successful payment receipt. <strong>Upload it below before confirming your payment.</strong></p><p>The club will review your screenshot and check the money received before marking your payment confirmed.</p><p data-order-upload-availability role="status"></p></aside>
+            <aside class="order-proof-reminder mt-3" aria-labelledby="order-proof-reminder-title"><h3 id="order-proof-reminder-title">Before you pay: keep your transaction reference</h3><p>After your payment succeeds, save the transaction reference from your successful payment receipt. You may also keep a screenshot. <strong>Enter your transaction reference below. A screenshot is optional.</strong></p><p>The club will review your screenshot and check the money received before marking your payment confirmed.</p><p data-order-upload-availability role="status"></p></aside>
             <p class="payment-total mt-2">Total to pay: <strong data-payment-total></strong></p>
             <GcashPayment dynamic screenshot />
             <div class="pay-box mt-3" data-bank-payment hidden><h3>Pay by <span data-bank-name></span></h3><dl class="payment-bank"><div><dt>Account name</dt><dd data-bank-account-name></dd></div><div><dt>Account number</dt><dd data-bank-account-number></dd></div></dl><ol><li>Use the bank’s supported transfer or deposit channel to send the exact PHP total.</li><li>Check the receiving account name and number. Confirm any transfer fee with the bank before sending.</li><li>Keep your receipt and enter its reference below.</li></ol></div>
             <div class="pay-box mt-3" data-paypal-payment hidden><h3>Pay with PayPal</h3><p>Recipient: <strong data-paypal-business></strong></p><p>PayPal email: <strong data-paypal-email></strong></p><ol><li>Open PayPal and choose Send. Enter the recipient email shown here.</li><li>Choose payment for goods or services and enter the exact PHP order total shown above.</li><li>Check the recipient, currency and amount, then send. Return here with the PayPal transaction ID.</li></ol><p class="hint">If PayPal cannot send PHP from your account, contact Ricky to agree the currency and conversion before paying. PayPal determines available funding methods and fees.</p><a class="btn btn--sm mt-2" data-paypal-link target="_blank" rel="noopener noreferrer">Open PayPal <Icon name="external" size={16}/></a></div>
             <div class="pay-box mt-3" data-remittance-payment hidden><h3>Pay through <span data-remittance-provider></span></h3><dl class="payment-bank"><div><dt>Recipient</dt><dd data-remittance-name></dd></div><div><dt>Phone</dt><dd data-remittance-phone></dd></div><div><dt>Email</dt><dd data-remittance-email></dd></div><div><dt>Receiving address</dt><dd data-remittance-address style="white-space:pre-line"></dd></div></dl><p>Contact Ricky before sending to confirm the receiver’s exact name for identification, the provider’s payout arrangement and the PHP amount to be received. Provider fees and conversion are quoted by the remittance center. Your order stays awaiting payment until the club verifies receipt.</p><p class="hint">Keep your tracking number private. Return here to submit it below with the sender’s full name and sending country.</p></div>
-            <p class="note-box mt-2">Your order is saved as awaiting payment. Upload your successful payment screenshot, then confirm below. The club verifies receipt in the receiving account before marking the order paid.</p>
+            <p class="note-box mt-2">Your order is saved as awaiting payment. Enter your transaction reference, then submit below. Screenshots are optional. The club verifies receipt in the receiving account before marking the order paid.</p>
             <div class="field mt-2" data-order-reference-field hidden><label for="payment-ref"><span data-payment-reference-label>Payment reference</span></label><input id="payment-ref" maxlength="80" data-order-payment-ref autocomplete="off" /></div>
             <div class="field mt-2" data-remittance-sender-field hidden><label for="payment-sender">Sender’s full name and sending country *</label><input id="payment-sender" data-order-payment-sender maxlength="180" placeholder="e.g. Maria Reyes — Canada" autocomplete="off" /></div>
-            <div class="mt-3" data-order-proof-picker><p class="payment-proof-title">Upload your payment screenshot</p><input id="order-payment-screenshot" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Select your payment screenshot" aria-describedby="order-payment-screenshot-help" data-order-screenshot hidden/><p class="hint" id="order-payment-screenshot-help">JPG, PNG or WebP · Maximum 5 MB. Make sure the recipient, amount, date and transaction reference are readable.</p><button class="btn btn--sm btn--ghost mt-2" type="button" data-order-proof-upload aria-describedby="order-payment-screenshot-help">Upload picture</button></div>
-            <p class="hint mt-3" data-order-proof-uploaded hidden>Screenshot saved. You can now confirm your payment below. The club still needs to verify receipt.</p>
+            <div class="mt-3" data-order-proof-picker><p class="payment-proof-title">Upload your payment screenshot (optional)</p><input id="order-payment-screenshot" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Select your payment screenshot" aria-describedby="order-payment-screenshot-help" data-order-screenshot hidden/><p class="hint" id="order-payment-screenshot-help">JPG, PNG or WebP · Maximum 5 MB. Make sure the recipient, amount, date and transaction reference are readable.</p><button class="btn btn--sm btn--ghost mt-2" type="button" data-order-proof-upload aria-describedby="order-payment-screenshot-help">Upload picture</button></div>
+            <p class="hint mt-3" data-order-proof-uploaded hidden>Screenshot saved. Enter your transaction reference before submitting. The club still needs to verify receipt.</p>
             <p data-order-payment-status class="form-status" role="status" hidden></p>
-            <div class="form-actions"><button class="btn" type="button" data-order-paid disabled>Confirm payment &amp; submit screenshot</button><button class="btn btn--ghost" type="button" data-order-start-over>I haven’t paid — start a new checkout</button></div>
+            <div class="form-actions"><button class="btn" type="button" data-order-paid disabled>Submit payment for verification</button><button class="btn btn--ghost" type="button" data-order-start-over>I haven’t paid — start a new checkout</button></div>
           </div>
 
           <div class="form-success" data-success hidden>
@@ -390,7 +390,7 @@ const orderTemplate = `
             <h3>Fill the form when you are ready.</h3>
             <p>
               Select Checkout from your cart. Choose a courier and enter your address, or select pickup.
-              Review the full total at the bottom of the form, choose an available payment method, then upload your successful payment screenshot and confirm.
+              Review the full total at the bottom of the form, choose an available payment method, then enter your transaction reference and submit for verification.
             </p>
           </article>
           <article class="value-card">
@@ -408,7 +408,7 @@ const orderTemplate = `
     <section class="section" id="order-help" aria-labelledby="order-help-title"><div class="wrap shop-help"><div><p class="eyebrow">Before you order</p><h2 id="order-help-title">A little help<br />with your order.</h2><p>Need a custom design, help with an order or a delivery outside the Philippines? Ask the club before sending payment.</p><a class="btn btn--ghost" href={site.groupUrl} target="_blank" rel="noopener noreferrer">Contact Chess United <Icon name="external" size={16}/></a></div><div class="shop-faq">
       <details><summary>Which payment methods can I use?</summary><p>Choose from the methods shown at checkout. Rang-Ay is our preferred local option. GCash, PayPal and the enabled remittance providers also appear at checkout. Contact Ricky before using any other payment arrangement. All website prices and order totals are in Philippine pesos.</p></details>
       <details><summary>Can I order or pay from overseas?</summary><p>Online delivery is currently within the Philippines, or you can arrange club pickup. If PayPal appears at checkout, an overseas buyer can use it for an order delivered to a Philippine address. A Philippine contact mobile number is needed for handover. Contact the club to discuss international delivery or another payment arrangement before paying.</p></details>
-      <details><summary>When is my order confirmed?</summary><p>The website saves an order reference and private status link before you pay. Upload your successful payment screenshot before confirming. The club reviews the screenshot and verifies actual receipt before marking the payment confirmed. Bookmark your private link to check payment, handover and tracking updates.</p></details>
+      <details><summary>When is my order confirmed?</summary><p>The website saves an order reference and private status link before you pay. Enter your transaction reference before submitting. A screenshot is optional. The club reviews the screenshot and verifies actual receipt before marking the payment confirmed. Bookmark your private link to check payment, handover and tracking updates.</p></details>
       <details><summary>What if I need to cancel, return an item or ask for a refund?</summary><p>Contact the club with your order reference and explain the issue. For a damaged or incorrect item, keep the item, packaging and any useful photos so the club can help. The club will confirm the next steps and any return instructions for your order. Do not send another payment or return a parcel without discussing it first.</p></details>
       <details><summary>How are my personal details used?</summary><p>Your contact and delivery details are used to process the order and arrange handover. Read <a href="/about/#privacy">how Chess United uses your details</a>. Never submit card numbers, banking passwords, PINs or one-time passwords to this website.</p></details>
     </div></div></section>

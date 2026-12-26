@@ -7,7 +7,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({modules:true,modulesRoot:temp,
 try{
  const db=await mf.getD1Database('DB');let sql='';
  const legacy=readFileSync('schema.sql','utf8').replace('  payment_reference TEXT,\n  payment_details_json TEXT,\n  payment_sender_details TEXT,\n','').replace(/CREATE TABLE IF NOT EXISTS payment_settings[^;]+;/,'');
- for(const line of legacy.split('\n')){if(line.trim().startsWith('--'))continue;sql+=line+'\n';const t=sql.trim();if(!t)continue;if((t.startsWith('CREATE TRIGGER')&&/END;\s*$/.test(t))||(!t.startsWith('CREATE TRIGGER')&&/;\s*$/.test(t))){await db.prepare(sql).run();sql='';}}
+ for(const line of legacy.split('\n')){if(line.trim().startsWith('--'))continue;sql+=line+'\n';const t=sql.trim();if(!t)continue;if((t.startsWith('CREATE TRIGGER')&&line.trim()==='END;')||(!t.startsWith('CREATE TRIGGER')&&/;\s*$/.test(t))){await db.prepare(sql).run();sql='';}}
  await db.prepare("INSERT INTO orders(order_no,full_name,email,phone,ship_address,ship_city,ship_province,courier,items_json,subtotal,payment_status,total) VALUES('ORD-LEGACY','Legacy Fixture','legacy@example.invalid','09171234567','','','','pickup','[]',300,'paid',300)").run();
  for(const statement of readFileSync('migrations/0013_payment_options.sql','utf8').replace(/^--.*$/gm,'').split(';').filter(s=>s.trim()))await db.prepare(statement).run();
  assert.deepEqual(await db.prepare("SELECT total,payment_status,payment_reference FROM orders WHERE order_no='ORD-LEGACY'").first(),{total:300,payment_status:'paid',payment_reference:null});

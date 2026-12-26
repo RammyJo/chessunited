@@ -15,7 +15,7 @@ writeFileSync(fixturePath,fixtureSource.replace('2026-11-07T18:00:00+08:00','299
 const mf=new Miniflare(convertV4MiniflareOptions({modules:true,modulesRoot:temp,scriptPath:join(temp,'index.js'),compatibilityDate:'2026-10-01',compatibilityFlags:['no_nodejs_compat','no_nodejs_compat_v2'],d1Databases:['DB'],bindings:{ADMIN_TOKEN:'security-fixture-token-only'},serviceBindings:{ASSETS:()=>new Response('fixture')}}));
 let passed=0;const pass=message=>{console.log('PASS: '+message);passed++;};
 try{
- const db=await mf.getD1Database('DB');let sql='';for(const line of readFileSync('schema.sql','utf8').split('\n')){if(line.trim().startsWith('--'))continue;sql+=line+'\n';const t=sql.trim();if(!t)continue;if((t.startsWith('CREATE TRIGGER')&&/END;\s*$/.test(t))||(!t.startsWith('CREATE TRIGGER')&&/;\s*$/.test(t))){await db.prepare(sql).run();sql='';}}
+ const db=await mf.getD1Database('DB');let sql='';for(const line of readFileSync('schema.sql','utf8').split('\n')){if(line.trim().startsWith('--'))continue;sql+=line+'\n';const t=sql.trim();if(!t)continue;if((t.startsWith('CREATE TRIGGER')&&line.trim()==='END;')||(!t.startsWith('CREATE TRIGGER')&&/;\s*$/.test(t))){await db.prepare(sql).run();sql='';}}
  const base='https://example.com';const send=(path,body,headers={})=>mf.dispatchFetch(base+path,{method:'POST',headers:{'Content-Type':'application/json',...headers},body:JSON.stringify(body)});
  const get=(path,headers={})=>mf.dispatchFetch(base+path,{headers});
  const guarded=r=>{assert.equal(r.headers.get('Cache-Control'),'no-store');assert.equal(r.headers.get('X-Content-Type-Options'),'nosniff');assert.equal(r.headers.get('X-Frame-Options'),'DENY');assert.ok(r.headers.get('Content-Security-Policy').includes("default-src 'none'"));};

@@ -25,18 +25,18 @@ export async function onRequestPost(context){
  }
  if(b.action==='payment'){
   if(!row)return fail('Register the player first.',404);if(row.payment_status==='paid'||row.payment_claimed_at||row.payment_reference)return json({ok:true,registration:eventReceipt(row)});
-  if(b.submit===true&&!row.payment_proof_uploaded_at)return fail('Upload your successful payment screenshot before confirming your payment.',422);
+
   const config=await paymentConfig(env),settings=await eventSettings(env);
   if(row.amount===null&&settings[row.category==='Kids'?'kids_fee':'adult_fee']===null)return fail('The entry fee is awaiting confirmation. Your registration is saved; please check back before paying.',409);
   if(!row.payment_method&&!availablePayments(config).some(m=>m.id===b.paymentMethod))return fail('Choose an available payment method.',422);
   if(!row.payment_method){await env.DB.prepare('UPDATE event_registrations SET amount=?,payment_method=?,payment_details_json=?,revision=revision+1,pending=1 WHERE id=? AND payment_method IS NULL').bind(row.amount??settings[row.category==='Kids'?'kids_fee':'adult_fee'],b.paymentMethod,JSON.stringify(paymentSnapshot(b.paymentMethod,config)),row.id).run();row=await env.DB.prepare('SELECT * FROM event_registrations WHERE id=?').bind(row.id).first();}
   if(row.payment_method!==b.paymentMethod)return fail('Use the receiving instructions already saved for this registration.',409);
   if(b.submit===true){const reference=String(b.paymentReference||'').trim(),sender=String(b.senderDetails||'').trim();
-   if((row.payment_method!=='gcash'&&!reference)||reference.length>120||/[\r\n\x00-\x1f]/.test(reference))return fail('Enter the payment reference from your receipt.',422);
+   if(!reference||reference.length>120||/[\r\n\x00-\x1f]/.test(reference))return fail('Enter the payment reference from your receipt.',422);
    if(row.payment_method==='gcash'&&reference&&!/^\d{13}$/.test(reference))return fail('GCash references have 13 digits.',422);
    if(row.payment_method==='western-union'&&!/^\d{10}$/.test(reference))return fail('Western Union MTCNs have 10 digits.',422);
    if(REMITTANCE_METHODS.includes(row.payment_method)&&(sender.length<3||sender.length>300))return fail('Enter the sender’s name and sending country.',422);
-   await env.DB.prepare("UPDATE event_registrations SET payment_reference=?,payment_sender_details=?,payment_claimed_at=datetime('now'),revision=revision+1,pending=1 WHERE id=? AND payment_reference='' AND payment_claimed_at IS NULL AND payment_status='pending'").bind(reference,sender.slice(0,300),row.id).run();
+   try{await env.DB.prepare("UPDATE event_registrations SET payment_review_note='',payment_reference=?,payment_sender_details=?,payment_claimed_at=datetime('now'),revision=revision+1,pending=1 WHERE id=? AND payment_reference='' AND payment_claimed_at IS NULL AND payment_status='pending'").bind(reference,sender.slice(0,300),row.id).run();}catch(e){if(String(e).includes('duplicate_payment_reference'))return fail('This transaction reference has already been reported. Contact the club before paying again.',409);throw e;}
   }
  }else{
   const {payload:p,fields}=eventValidation(b);if(Object.keys(fields).length)return fail('Please check the registration details.',422,fields);

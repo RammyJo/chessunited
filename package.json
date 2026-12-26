@@ -32,7 +32,9 @@
     "test:event-registration": "node tests/event-registration-runtime.mjs",
     "qa:event-registration": "node scripts/event-registration-qa.mjs",
     "qa:navigation": "node scripts/navigation-audit.mjs",
-    "test:payment-proof": "node tests/payment-proof-runtime.mjs && node tests/order-payment-proof-runtime.mjs"
+    "test:payment-proof": "node tests/payment-proof-runtime.mjs && node tests/order-payment-proof-runtime.mjs",
+    "test:manual-payments": "node tests/manual-payments-runtime.mjs",
+    "qa:manual-payments": "node scripts/manual-payments-qa.mjs"
   },
   "dependencies": {
     "astro": "^7.4.2",

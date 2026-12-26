@@ -49,6 +49,12 @@ export async function onRequestPost(context) {
   if (!table || !rule) return fail('Unknown record type.', 422);
   if (!Number.isSafeInteger(id) || id < 1) return fail('Unknown record id.', 422);
 
+  if(kind==='order' && body.action==='request-correction'){
+    const note=clean(body.note,500);if(note.length<5)return fail('Explain what the customer should correct.',422);
+    const result=await env.DB.prepare("UPDATE orders SET payment_review_note=?,payment_reference='',gcash_ref='',payment_claimed_at=NULL WHERE id=? AND payment_status='pending'").bind(note,id).run();
+    if(!result.meta?.changes)return fail('Only pending payments can be returned for correction.',409);
+    scheduleSheetsSync(context);return json({ok:true});
+  }
   const sets = [];
   const values = [];
 
@@ -104,6 +110,7 @@ export async function onRequestPost(context) {
     scheduleSheetsSync(context);
     return json({ ok: true, kind, id });
   } catch (error) {
+    if(String(error).includes('duplicate_payment_reference'))return fail('This reference is already assigned to another payment.',409);
     console.error('admin_update_failed');
     return fail('Could not save the change.', 500);
   }

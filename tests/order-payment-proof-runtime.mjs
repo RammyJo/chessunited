@@ -20,7 +20,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({modules:true,modulesRoot:temp,
 }}));
 try{
  const db=await mf.getD1Database('DB');
- async function sql(source){let statement='';for(const line of source.split('\n')){if(line.trim().startsWith('--'))continue;statement+=line+'\n';const t=statement.trim();if((t.startsWith('CREATE TRIGGER')&&/END;\s*$/.test(t))||(!t.startsWith('CREATE TRIGGER')&&/;\s*$/.test(t))){await db.prepare(statement).run();statement='';}}}
+ async function sql(source){let statement='';for(const line of source.split('\n')){if(line.trim().startsWith('--'))continue;statement+=line+'\n';const t=statement.trim();if((t.startsWith('CREATE TRIGGER')&&line.trim()==='END;')||(!t.startsWith('CREATE TRIGGER')&&/;\s*$/.test(t))){await db.prepare(statement).run();statement='';}}}
  const migration=readFileSync('migrations/0023_order_payment_proof.sql','utf8');await sql(readFileSync('schema.sql','utf8').replace(migration,''));
  await db.prepare("INSERT INTO orders(order_no,full_name,email,phone,ship_address,ship_city,ship_province,courier,items_json,subtotal,total,payment_status,payment_claimed_at) VALUES('ORD-LEGACY-FIXTURE','Legacy Fixture','legacy@example.invalid','09171234567','','','','pickup','[]',300,300,'paid',datetime('now'))").run();
  const legacy=await db.prepare('SELECT * FROM orders WHERE id=1').first();await sql(migration);await sql(migration);assert.deepEqual(await db.prepare('SELECT * FROM orders WHERE id=1').first(),legacy);
@@ -28,7 +28,7 @@ try{
  const create=async(char)=>{const token=char.repeat(64);const q=(await(await post('/api/shipping/quote',{courier:'pickup',items:[{id:'cap',qty:1}]})).json()).quote;const r=await post('/api/orders',{checkoutToken:token,quoteId:q.id,paymentMethod:'gcash',fullName:'Order Proof Fixture',email:'proof@example.invalid',phone:'09171234567',courier:'pickup',items:[{id:'cap',qty:1}],total:1,paymentStatus:'paid'});assert.equal(r.status,200,await r.clone().text());return {token,order:(await r.json()).order};};
  const entry=await create('a');assert.equal(entry.order.total,150);assert.equal(entry.order.proofUploaded,false);assert.equal(entry.order.proofUploadReady,false);
  const submit=(extra={})=>post('/api/orders/payment',{action:'submit',checkoutToken:entry.token,screenshotSent:true,proofUploaded:true,paymentStatus:'paid',...extra});
- assert.equal((await submit()).status,422,'client booleans do not replace a real upload');
+ assert.equal((await submit()).status,422,'client booleans do not replace a transaction reference');
  const upload=async(bytes=image,token=entry.token,origin='https://example.com')=>{const f=new FormData();f.set('checkoutToken',token);f.set('screenshot',new Blob([bytes],{type:'image/png'}),'receipt.png');const q=new Request('https://example.com/api/orders/screenshot',{method:'POST',headers:{Origin:origin},body:f});return mf.dispatchFetch(q.url,{method:'POST',headers:q.headers,body:await q.arrayBuffer()});};
  assert.equal((await upload(image,'b'.repeat(64))).status,404);assert.equal((await upload(image,entry.token,'https://evil.example')).status,403);assert.equal((await upload()).status,503);
  await db.prepare("UPDATE event_proof_storage SET ready=1,folder_id='restricted-fixture-folder',bridge_url='https://script.google.com/macros/s/order-fixture/exec'").run();
@@ -40,9 +40,9 @@ try{
  const row=await db.prepare('SELECT * FROM orders WHERE order_no=?').bind(entry.order.orderNo).first();const proof=await db.prepare('SELECT * FROM order_payment_proofs WHERE order_id=?').bind(row.id).first();assert(proof.payment_proof_uploaded_at);assert.equal(proof.payment_proof_lease_until,0);assert.equal(row.payment_status,'pending');assert.equal(row.payment_claimed_at,null);
  const resumed=await post('/api/orders/payment',{action:'resume',checkoutToken:entry.token});const receipt=(await resumed.json()).order;assert.equal(receipt.proofUploaded,true);assert.equal(receipt.proofUploadReady,true);assert(!JSON.stringify(receipt).includes(proof.payment_proof_file_id));
  assert.equal((await upload()).status,200);assert.equal(jobs.size,1);assert(calls<=3);
- let paid=await submit();assert.equal(paid.status,200);assert.equal((await paid.json()).order.paymentStatus,'pending');
- const submitted=await db.prepare('SELECT * FROM orders WHERE id=?').bind(row.id).first();assert(submitted.payment_claimed_at);assert.equal(submitted.payment_reference,'');
- assert.equal((await submit({paymentReference:'9999999999999'})).status,200);assert.equal((await db.prepare('SELECT payment_reference FROM orders WHERE id=?').bind(row.id).first()).payment_reference,'');
+ let paid=await submit({paymentReference:'1234567890123'});assert.equal(paid.status,200);assert.equal((await paid.json()).order.paymentStatus,'pending');
+ const submitted=await db.prepare('SELECT * FROM orders WHERE id=?').bind(row.id).first();assert(submitted.payment_claimed_at);assert.equal(submitted.payment_reference,'1234567890123');
+ assert.equal((await submit({paymentReference:'9999999999999'})).status,200);assert.equal((await db.prepare('SELECT payment_reference FROM orders WHERE id=?').bind(row.id).first()).payment_reference,'1234567890123');
  assert.equal((await db.prepare("SELECT pending FROM sheets_sync WHERE kind='order' AND record_id=?").bind(row.id).first()).pending,1);
  // The Orders mirror safely extends Z to AA and never overwrites an occupied column.
  const account={type:'service_account',client_email:'proof@fixture.iam.gserviceaccount.com',private_key:generateKeyPairSync('rsa',{modulusLength:2048}).privateKey.export({type:'pkcs8',format:'pem'})};
@@ -63,5 +63,5 @@ try{
  const login=await post('/api/admin/session',{token:'order-proof-officer-fixture'});const cookie=login.headers.get('set-cookie').split(';')[0];const queue=await mf.dispatchFetch('https://example.com/api/admin/queue',{headers:{Cookie:cookie}});const privateOrder=(await queue.json()).orders.find(r=>r.id===row.id);assert.equal(privateOrder.paymentProofUrl,'https://drive.google.com/file/d/'+proof.payment_proof_file_id+'/view');
  const mark=await post('/api/admin/update',{kind:'order',id:row.id,paymentStatus:'paid'},cookie);assert.equal(mark.status,200);assert.equal((await db.prepare('SELECT payment_status FROM orders WHERE id=?').bind(row.id).first()).payment_status,'paid');
  const legacyToken='f'.repeat(64);await db.prepare('UPDATE orders SET payment_token_hash=? WHERE id=1').bind(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(legacyToken)).then(b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join(''))).run();assert.equal((await post('/api/orders/payment',{action:'submit',checkoutToken:legacyToken})).status,200);assert.equal((await db.prepare('SELECT total,payment_status FROM orders WHERE id=1').first()).total,300);
- console.log('PASS order screenshots: additive/idempotent migration; required actual private upload; image/origin/token/size checks; recovery and concurrent retries produce one file; no public file IDs; no automatic paid state; immutable reports; private admin/Sheets link in AA; occupied-column protection; existing paid records preserved. Local fixtures only.');
+ console.log('PASS order screenshots: additive/idempotent migration; validated optional private upload; image/origin/token/size checks; recovery and concurrent retries produce one file; no public file IDs; no automatic paid state; immutable reports; private admin/Sheets link in AA; occupied-column protection; existing paid records preserved. Local fixtures only.');
 }finally{await mf.dispose();rmSync(temp,{recursive:true,force:true});}

@@ -98,7 +98,7 @@ import AdminPayments from '../../components/AdminPayments.astro';
 
           <div class="note-box mt-3" aria-labelledby="sheets-title">
             <h3 id="sheets-title">Google Sheets</h3>
-            <p>After verifying receipt in the chosen receiving account, officers can edit the <strong>paid</strong> dropdown in Sheets: Paid or Not paid. Changes sync automatically every five minutes; use Sync now for an immediate update. Use filter views instead of moving or sorting rows.</p>
+            <p>Verify merchandise and December tournament payments in this dashboard after checking the receiving account. Google Sheets automatically reflects these decisions. Legacy membership and tournament entry Paid dropdowns remain available. Use filter views instead of moving or sorting rows.</p>
             <p data-sheets-status role="status">Checking spreadsheet sync…</p>
             <div class="form-actions">
               <button class="btn btn--sm btn--ghost" type="button" data-sheets-check>Check connection</button>
@@ -166,7 +166,7 @@ import AdminPayments from '../../components/AdminPayments.astro';
             </section>
 
             <section aria-labelledby="q-orders">
-              <h3 id="q-orders">Merchandise orders</h3>
+              <h3 id="q-orders">Merchandise orders</h3><p class="hint">Verify money in the receiving account before confirming. Sheets reflects dashboard decisions.</p><label>Search payments <input type="search" data-payment-search placeholder="Order, customer or transaction reference"/></label><label>Payment status <select data-payment-filter><option value="">All</option><option value="awaiting">Awaiting payment</option><option value="review">Pending verification</option><option value="attention">Needs attention</option><option value="paid">Confirmed</option><option value="refunded">Refunded</option></select></label>
               <div class="table-wrap">
                 <table>
                   <thead>

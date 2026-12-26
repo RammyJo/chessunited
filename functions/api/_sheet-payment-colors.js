@@ -1,4 +1,4 @@
-const VERSION=2;
+const VERSION=3;
 const columns={
  'Dec 12 Registrations':[13],
  'Orders':[16,19],
@@ -10,7 +10,9 @@ function rules(sheetId,index){
  const cell=`LOWER(TRIM(TO_TEXT(${letter(index)}2)))`;
  return [
   {values:['paid','verified','confirmed','payment confirmed'],background:{red:.8,green:.94,blue:.84},foreground:{red:.06,green:.31,blue:.14}},
-  {values:['awaiting verification','not paid','pending','not confirmed','not yet confirmed','unconfirmed','payment reported — awaiting verification'],background:{red:1,green:.83,blue:.83},foreground:{red:.55,green:.04,blue:.04}},
+  {values:['awaiting payment','refunded'],background:{red:.9,green:.9,blue:.9},foreground:{red:.2,green:.2,blue:.2}},
+  {values:['pending verification','payment reported — awaiting verification'],background:{red:1,green:.95,blue:.7},foreground:{red:.4,green:.28,blue:.01}},
+  {values:['awaiting verification','not paid','pending','not confirmed','not yet confirmed','unconfirmed','needs attention'],background:{red:1,green:.83,blue:.83},foreground:{red:.55,green:.04,blue:.04}},
  ].map(t=>({ranges:[{sheetId,startRowIndex:1,startColumnIndex:index,endColumnIndex:index+1}],booleanRule:{condition:{type:'CUSTOM_FORMULA',values:[{userEnteredValue:`=AND(N("cu-payment-status-v1")=0,OR(${t.values.map(v=>`${cell}="${v}"`).join(',')}))`}]},format:{backgroundColor:t.background,textFormat:{foregroundColor:t.foreground,bold:true}}}}));
 }
 const owned=r=>r.booleanRule?.condition?.values?.[0]?.userEnteredValue?.includes('cu-payment-status-v1');

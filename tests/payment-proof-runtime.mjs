@@ -14,7 +14,7 @@ const mf=new Miniflare(convertV4MiniflareOptions({modules:true,modulesRoot:temp,
  if(u.pathname==='/drive/v3/files/local-proof-file-id')return file?respond(file):respond({error:{errors:[{reason:'notFound'}]}},404);
  return respond({error:{errors:[{reason:'local_mock_unavailable'}]}},404);
 },serviceBindings:{ASSETS:()=>new Response('fixture')}}));
-try{const db=await mf.getD1Database('DB');let sql='';for(const line of readFileSync('schema.sql','utf8').split('\n')){if(line.trim().startsWith('--'))continue;sql+=line+'\n';const t=sql.trim();if((t.startsWith('CREATE TRIGGER')&&/END;\s*$/.test(t))||(!t.startsWith('CREATE TRIGGER')&&/;\s*$/.test(t))){await db.prepare(sql).run();sql='';}}
+try{const db=await mf.getD1Database('DB');let sql='';for(const line of readFileSync('schema.sql','utf8').split('\n')){if(line.trim().startsWith('--'))continue;sql+=line+'\n';const t=sql.trim();if((t.startsWith('CREATE TRIGGER')&&line.trim()==='END;')||(!t.startsWith('CREATE TRIGGER')&&/;\s*$/.test(t))){await db.prepare(sql).run();sql='';}}
  await db.prepare("UPDATE event_proof_storage SET ready=1,folder_id='local-shared-folder',check_requested=0").run();await db.prepare('UPDATE event_registration_promotions SET enabled=0').run();
  const token='f'.repeat(64),api='/api/tournament-registration',upload='/api/registration-screenshot';
  const post=(body,t=token)=>mf.dispatchFetch('https://example.com'+api,{method:'POST',headers:{Origin:'https://example.com','Content-Type':'application/json'},body:JSON.stringify({...body,token:t})});

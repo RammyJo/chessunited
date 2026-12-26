@@ -46,7 +46,7 @@ window.CUPage.register('admin',(life)=>{
 
   const chip = (value) => {
     const good = ['active', 'verified', 'paid', 'approved', 'packed', 'shipped', 'delivered'];
-    const bad = ['rejected', 'cancelled', 'refunded'];
+    const bad = ['rejected', 'cancelled', 'needs attention'];
     const tone = value === 'pending' || value === 'new'
       ? 'chip--pending'
       : good.includes(value)
@@ -96,6 +96,8 @@ window.CUPage.register('admin',(life)=>{
   /* Rendering                                                              */
   /* ---------------------------------------------------------------------- */
 
+  function filterPayments(){const query=(document.querySelector('[data-payment-search]')?.value||'').toLowerCase(),state=document.querySelector('[data-payment-filter]')?.value||'';for(const row of document.querySelectorAll('[data-queue-body="orders"] tr[data-payment-state]'))row.hidden=!!((state&&state!==row.dataset.paymentState)||(query&&!row.textContent.toLowerCase().includes(query)));}
+  document.querySelector('[data-payment-search]')?.addEventListener('input',filterPayments);document.querySelector('[data-payment-filter]')?.addEventListener('change',filterPayments);
   const renderMembers = (body, rows) => {
     if (!rows.length) return body.appendChild(emptyRow(body.closest('table'), 'No memberships yet.'));
     rows.forEach((row) => {
@@ -127,6 +129,7 @@ window.CUPage.register('admin',(life)=>{
       );
       body.appendChild(tr);
     });
+    filterPayments();
   };
 
   const renderRegistrations = (body, rows) => {
@@ -147,7 +150,8 @@ window.CUPage.register('admin',(life)=>{
       tr.appendChild(td(text(row.division), line('div', null, row.club)));
       tr.appendChild(td(el('span', 'cell-nowrap', text(row.gcash_ref))));
       tr.appendChild(td(el('span', 'cell-nowrap', peso(row.amount))));
-      tr.appendChild(td(chip(row.payment_status)));
+      tr.appendChild(td(chip(row.payment_status==='pending'?(row.payment_review_note?'needs attention':row.payment_claimed_at?'pending':'awaiting payment'):row.payment_status),line('div',null,row.payment_review_note?'Needs attention: '+row.payment_review_note:row.payment_claimed_at?'Pending verification':'')));
+      if(row.paymentHistory?.length){const history=el('details'),title=el('summary',null,'Payment history');history.append(title);for(const h of row.paymentHistory)history.append(el('p',null,`${h.created_at.slice(0,10)} · ${h.previous_status} → ${h.new_status} · ${h.previous_reference||'—'} → ${h.new_reference||'—'} ${h.note||''}`));tr.lastElementChild.append(history);}
       tr.appendChild(
         td(actions(
           action('Mark paid', { kind: 'registration', id: row.id, status: 'verified' }),
@@ -157,12 +161,14 @@ window.CUPage.register('admin',(life)=>{
       );
       body.appendChild(tr);
     });
+    filterPayments();
   };
 
   const renderOrders = (body, rows) => {
     if (!rows.length) return body.appendChild(emptyRow(body.closest('table'), 'No orders yet.'));
     rows.forEach((row) => {
       const tr = el('tr');
+      tr.dataset.paymentState=row.payment_status==='pending'?(row.payment_review_note?'attention':row.payment_claimed_at?'review':'awaiting'):row.payment_status;
       tr.appendChild(td(el('span', 'cell-nowrap', text(row.order_no)), line('div', null, text(row.created_at).slice(0, 10))));
       tr.appendChild(
         td(
@@ -200,12 +206,15 @@ window.CUPage.register('admin',(life)=>{
       tracking.hidden = row.courier === 'pickup';
       tracking.setAttribute('aria-label', `Tracking number for order ${row.order_no}`);
 
-      tr.appendChild(td(chip(row.payment_status)));
+      tr.appendChild(td(chip(row.payment_status==='pending'?(row.payment_review_note?'needs attention':row.payment_claimed_at?'pending':'awaiting payment'):row.payment_status),line('div',null,row.payment_review_note?'Needs attention: '+row.payment_review_note:row.payment_claimed_at?'Pending verification':'')));
+      if(row.paymentHistory?.length){const history=el('details'),title=el('summary',null,'Payment history');history.append(title);for(const h of row.paymentHistory)history.append(el('p',null,`${h.created_at.slice(0,10)} · ${h.previous_status} → ${h.new_status} · ${h.previous_reference||'—'} → ${h.new_reference||'—'} ${h.note||''}`));tr.lastElementChild.append(history);}
       tr.appendChild(td(chip(row.fulfilment_status), tracking));
       tr.appendChild(
         td(actions(
           action('Mark paid', { kind: 'order', id: row.id, payment: 'paid' }),
           action('Mark not paid', { kind: 'order', id: row.id, payment: 'pending' }),
+          row.payment_status==='pending' && action('Request correction', {kind:'order',id:row.id,review:'true'}),
+          row.payment_status==='paid' && action('Record completed refund', {kind:'order',id:row.id,payment:'refunded'}),
           action(row.courier === 'pickup' ? 'Ready for pickup' : 'Packed', { kind: 'order', id: row.id, fulfilment: 'packed' }),
           row.courier !== 'pickup' && action('Shipped', { kind: 'order', id: row.id, fulfilment: 'shipped', tracking: 'true' }),
           action(row.courier === 'pickup' ? 'Collected' : 'Delivered', { kind: 'order', id: row.id, fulfilment: 'delivered' }),
@@ -214,6 +223,7 @@ window.CUPage.register('admin',(life)=>{
       );
       body.appendChild(tr);
     });
+    filterPayments();
   };
 
   const renderClubs = (body, rows) => {
@@ -240,6 +250,7 @@ window.CUPage.register('admin',(life)=>{
       );
       body.appendChild(tr);
     });
+    filterPayments();
   };
 
   const renderEvents = (body, rows) => {
@@ -259,6 +270,7 @@ window.CUPage.register('admin',(life)=>{
       );
       body.appendChild(tr);
     });
+    filterPayments();
   };
 
   const renderClubRegistrations = (body,rows) => {
@@ -430,6 +442,8 @@ window.CUPage.register('admin',(life)=>{
     const status = button.getAttribute('data-status');
     const payment = button.getAttribute('data-payment');
     const fulfilment = button.getAttribute('data-fulfilment');
+    if(button.getAttribute('data-review')==='true'){const note=prompt('Explain what the customer must correct. They will see this on their private link.');if(!note||note.trim().length<5)return;body.action='request-correction';body.note=note.trim();}
+    if(payment==='refunded'&&!confirm('Has the refund already reached the customer? This records the refund and does not send money.'))return;
     if (status) body.status = status;
     if (payment) body.paymentStatus = payment;
     if (fulfilment) body.fulfilmentStatus = fulfilment;

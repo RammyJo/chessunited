@@ -125,10 +125,10 @@ export async function createSheetsClient(env, fetcher = fetch, deadline = Date.n
       const existing = (await request(rangePath(range))).values?.[0] || [];
       if (existing.some(value => value !== '') && String(existing[0]) !== String(record.id)) throw new SyncError('sheet_row_conflict');
       const sheetMark = existing[spec.fields.indexOf('paid')];
-      if (!(kind === 'member' && !record.printed_id) && ['Paid', 'Not paid'].includes(sheetMark) && sheetMark !== paidLabel(kind, record) && (paidSnapshot === null || paidSnapshot === paidLabel(kind, record))) throw new SyncError('sheet_payment_changed');
+      if (kind!=='order' && !(kind === 'member' && !record.printed_id) && ['Paid', 'Not paid'].includes(sheetMark) && sheetMark !== paidLabel(kind, record) && (paidSnapshot === null || paidSnapshot === paidLabel(kind, record))) throw new SyncError('sheet_payment_changed');
       // RAW preserves phone/reference strings and does not execute user-entered formulas.
       const proof=kind==='order'?(env.DB?await env.DB.prepare('SELECT payment_proof_file_id,payment_proof_uploaded_at FROM order_payment_proofs WHERE order_id=?').bind(record.id).first():record):null;
-      await request(rangePath(range) + '?valueInputOption=RAW', 'PUT', { values: [spec.fields.map(field => field === 'paid' ? paidLabel(kind, record) : field==='payment_screenshot'?proofLink(proof):record[field] ?? '')] });
+      await request(rangePath(range) + '?valueInputOption=RAW', 'PUT', { values: [spec.fields.map(field => field === 'payment_status' && kind==='order' ? (record.payment_status==='paid'?'Payment confirmed':record.payment_status==='refunded'?'Refunded':record.payment_review_note?'Needs attention':record.payment_claimed_at?'Pending verification':'Awaiting payment') : field === 'paid' ? paidLabel(kind, record) : field==='payment_screenshot'?proofLink(proof):record[field] ?? '')] });
     },
   };
 }
@@ -164,6 +164,11 @@ async function pullPaymentMarks(env, client, jobs) {
     const spec = SHEET_COLUMNS[job.kind];
     await env.DB.prepare('UPDATE sheets_sync SET payment_checked_at = ? WHERE kind = ? AND record_id = ?').bind(Date.now(), job.kind, job.record_id).run();
     if (!job.cells.length || String(job.cells[0]) !== String(job.record_id)) continue;
+    if(job.kind==='order'){
+      const current=await env.DB.prepare('SELECT payment_status FROM orders WHERE id=?').bind(job.record_id).first();
+      if(current && job.cells[spec.fields.indexOf('paid')]!==paidLabel('order',current))await env.DB.prepare('UPDATE sheets_sync SET pending=1,version=version+1 WHERE kind=? AND record_id=?').bind(job.kind,job.record_id).run();
+      continue; // Restore the reporting mirror from dashboard decisions.
+    }
     const record = await env.DB.prepare(`SELECT * FROM ${spec.table} WHERE id = ?`).bind(job.record_id).first();
     if (!record) continue;
     const mark = job.cells[spec.fields.indexOf('paid')];

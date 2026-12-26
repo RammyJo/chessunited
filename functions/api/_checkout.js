@@ -13,7 +13,7 @@ export function orderResult(row) {
   courier:COURIERS[row.courier]?.label||row.courier,lines:JSON.parse(row.items_json),
   fulfilmentMessage:pickup?'Pick up — no shipping fee. The club will arrange the place and time.':`Delivery to ${row.ship_city}, ${row.ship_province} by ${COURIERS[row.courier]?.label||row.courier}.`,
   shippingMessage:shipping.pricingMessage||'',
-  paymentStatus:row.payment_status,submitted:!!row.payment_claimed_at,
+  reviewNote:row.payment_review_note||'',paymentStatus:row.payment_status,submitted:!!row.payment_claimed_at,
   fulfilmentStatus:row.fulfilment_status,
   trackingNo:pickup?'':row.tracking_no||'',
   trackingUrl:!pickup&&row.tracking_no?(row.courier==='jt'?'https://www.jtexpress.ph/track-and-trace?waybillNo='+encodeURIComponent(row.tracking_no):row.courier==='lbc'?'https://www.lbcexpress.com/track/':null):null,

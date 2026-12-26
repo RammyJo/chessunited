@@ -35,7 +35,7 @@ export async function onRequestGet(context) {
       env.DB.prepare(
         `SELECT id, order_no, full_name, email, phone, ship_address, ship_city, ship_province,
                 ship_postcode, ship_country, courier, items_json, subtotal, shipping_note,
-                gcash_ref, payment_method, payment_reference, payment_sender_details, payment_status, fulfilment_status, tracking_no, shipping_fee, total, payment_claimed_at, created_at,
+                payment_review_note, gcash_ref, payment_method, payment_reference, payment_sender_details, payment_status, fulfilment_status, tracking_no, shipping_fee, total, payment_claimed_at, created_at,
                 (SELECT payment_proof_file_id FROM order_payment_proofs WHERE order_id=orders.id AND payment_proof_uploaded_at IS NOT NULL) AS payment_proof_file_id,
                 (SELECT payment_proof_uploaded_at FROM order_payment_proofs WHERE order_id=orders.id) AS payment_proof_uploaded_at
            FROM orders
@@ -63,6 +63,7 @@ export async function onRequestGet(context) {
       pendingPayment: row.payment_status === 'pending',
     }));
 
+    const paymentHistory=(await env.DB.prepare('SELECT * FROM payment_review_history ORDER BY id DESC LIMIT 300').all()).results||[];
     const ordersOut = (orders.results ?? []).map((row) => {
       let lines = [];
       try {
@@ -70,7 +71,7 @@ export async function onRequestGet(context) {
       } catch {
         lines = [];
       }
-      return { ...row, paymentProofUrl:proofLink(row), items: lines, items_json: undefined };
+      return { ...row, paymentHistory:paymentHistory.filter(h=>h.kind==='order'&&h.record_id===row.id),paymentProofUrl:proofLink(row), items: lines, items_json: undefined };
     });
 
     scheduleSheetsSync(context);
