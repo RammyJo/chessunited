@@ -14,13 +14,13 @@
 
 ## Storage and rollout
 
-`migrations/0023_order_payment_proof.sql` creates an independent `order_payment_proofs` child table and a Sheets queue trigger. It is additive and idempotent; it does not change existing order rows, amounts or payment statuses. Apply it to the existing `chess-united` production D1 database before publishing the new Pages build.
+`migrations/0023_order_payment_proof.sql` creates an independent `order_payment_proofs` child table and a Sheets queue trigger. It is additive and idempotent; it does not change existing order rows, amounts or payment statuses. It was applied to the existing `chess-united` production D1 database before publishing the new Pages build.
 
 Registration and merchandise now share the checked Drive upload transport. Existing registration upload behavior, owner bridge signatures, folder restrictions and screenshot validation are retained.
 
 Sheets gains a correct A1 column-name helper for AA and beyond. Header upgrade accepts the old 26-column Orders schema, appends the screenshot field and refuses to overwrite occupied unknown cells. Existing status/paid columns do not move. The current scheduled queue picks up the link automatically; the scheduler Worker itself needs no change.
 
-The currently authorized CLI account has Pages access, but a read-only D1 query returned Cloudflare error 7403 (not authorized for the service). Publication must wait for D1 database authorization and the additive migration. Do not deploy these API changes before the table exists.
+The owner completed CLI authorization for the existing Pages and D1 resources. Migration 0023 was applied successfully, and the receipt table plus queue trigger were verified before deployment. Existing order counts, amount totals, claimed counts and paid counts match the pre-migration snapshot.
 
 ## Validation performed
 
@@ -31,6 +31,10 @@ The currently authorized CLI account has Pages access, but a read-only D1 query 
 - Actual Chromium + local Workers/D1 checkout passes all six configured methods: Rang-Ay, PayPal, Western Union, Palawan, Cebuana and GCash. Tests use the Upload picture file chooser, enforce disabled confirmation until saved, recover after reload without a second upload, retain reference/sender rules, confirm pending status, and require a real officer action before counting received sales. Mobile/desktop, persistent audio and production CSP are covered.
 - Drive, receiving accounts, payments, Google Sheets and emails are local test fixtures. No production customer entry, order, receipt image, payment or email was generated during validation.
 
-## Remaining deployment step
+## Production publication and verification
 
-Authorize the CLI for existing D1 and Pages resources, apply the migration, verify that existing order counts/status totals are unchanged, deploy `chessunited` on production branch `main`, then verify the live Pages release, existing bindings and payment endpoints. The already authorized private Drive bridge is unchanged.
+- Published code `b0ecd3d` to project `chessunited`, production branch `main`; canonical deployment `7c52d517-b852-4bbd-b0f2-3044e5e9330f` completed successfully on 26 December 2026. Public page: https://chessunitedglobal.com/shop/.
+- Verified the live shop reminder, hidden image input, Upload picture button, initially disabled confirm action and deployed upload client. Payment options and existing tournament-registration GET endpoints return HTTP 200; existing proof storage reports ready. The historical December 12 event remains closed.
+- Production retains its DB binding, four environment variable names, compatibility date `2026-10-01` and empty compatibility flags. Existing private Drive connection is reused.
+- Requested the standard private Sheets connection check through the operator-controlled D1 record and existing background endpoint. It completed at `2026-12-26 16:55:59` with `verified_at` populated, `requested=0` and `last_error=NULL`. This check validates owned headers and safely prepares the appended Orders screenshot column. No Orders sync jobs remain pending.
+- Rechecked order aggregate snapshots after publication: counts, amounts and payment states are unchanged. No production test order, payment, receipt row, Drive image or email was created. Real authenticated uploads were exercised against the actual local Workers/D1 stack and fixture Drive transport; production Drive readiness and Sheets header/write access were checked without uploading a fabricated customer receipt.
