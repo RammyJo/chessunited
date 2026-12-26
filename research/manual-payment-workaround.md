@@ -27,3 +27,9 @@ Migration 0024 adds review notes, a history table and triggers without updating 
 ## Remaining provider work
 
 Automatic gateway checkout and card acceptance require an approved merchant account, credentials and provider verification. Those are not available in this session. The GCash replacement QR image also has not been supplied as accessible image bytes, so GCash continues to use the confirmed number and Express Send. MariBank/QRPh compatibility is not advertised or assumed.
+
+## Production release
+
+Published code 21dd266 to the existing chessunited production branch. Canonical deployment dd25161e-f10d-4a70-8c54-e825a69bf797 completed successfully. Live shop, admin page, payment-options and tournament-settings reads returned HTTP 200. The public directory exposes seven configured methods including Producers Bank. The December 12 event remains closed.
+
+The operator-requested Sheets connection check completed at 2026-12-26 23:50:12 UTC with no error. Payment formatting version 3 was verified at the same time and the Orders queue has zero pending entries. No real customer payment or provider call was made to validate the release.
