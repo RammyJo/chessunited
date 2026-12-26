@@ -5,6 +5,7 @@ import {clubSetup,LEGACY_TOURNAMENT_TAB} from './_club-registration.js';
 import {runClubSheetWork,verifyClubHeaders} from './_club-sheets.js';
 import {pendingSheetsCleanup,runSheetsCleanup} from './_sheets-cleanup.js';
 import { paidLabel, paymentStatusForMark } from './_payment-status.js';
+import {proofLink} from './_payment-proof.js';
 /** Server-only Google Sheets mirror. D1 is authoritative; never append blindly. */
 const DEFAULT_SHEET = '1HyWudE1b-yizLdvrjAwUfx7roC-jLYQZig-VfpoCLbI';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -12,10 +13,11 @@ const SCOPE = 'https://www.googleapis.com/auth/spreadsheets';
 const enc = new TextEncoder();
 export const SHEET_COLUMNS = {
   member: { title: 'Memberships', table: 'members', fields: ['id', 'member_no', 'created_at', 'first_name', 'last_name', 'email', 'phone', 'city', 'province', 'birth_year', 'division', 'printed_id', 'gcash_ref', 'status', 'paid'] },
-  order: { title: 'Orders', table: 'orders', fields: ['id', 'order_no', 'created_at', 'full_name', 'email', 'phone', 'ship_address', 'ship_city', 'ship_province', 'ship_postcode', 'ship_country', 'courier', 'items_json', 'subtotal', 'shipping_note', 'payment_method', 'payment_status', 'fulfilment_status', 'tracking_no', 'paid', 'shipping_fee', 'total', 'gcash_ref', 'payment_claimed_at', 'payment_reference', 'payment_sender_details'] },
+  order: { title: 'Orders', table: 'orders', fields: ['id', 'order_no', 'created_at', 'full_name', 'email', 'phone', 'ship_address', 'ship_city', 'ship_province', 'ship_postcode', 'ship_country', 'courier', 'items_json', 'subtotal', 'shipping_note', 'payment_method', 'payment_status', 'fulfilment_status', 'tracking_no', 'paid', 'shipping_fee', 'total', 'gcash_ref', 'payment_claimed_at', 'payment_reference', 'payment_sender_details', 'payment_screenshot'] },
   registration: { title: 'Registrations', table: 'registrations', fields: ['id', 'created_at', 'event_slug', 'full_name', 'email', 'phone', 'division', 'club', 'member_no', 'gcash_ref', 'amount', 'payment_status', 'notes', 'paid'] },
 };
 class SyncError extends Error {}
+export function sheetColumn(number){let name='';while(number>0){number--;name=String.fromCharCode(65+number%26)+name;number=Math.floor(number/26);}return name;}
 const b64url = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g, '').replace(/\+/g, '-').replace(/\//g, '_');
 const encodeJson = value => b64url(enc.encode(JSON.stringify(value)));
 
@@ -80,9 +82,10 @@ export async function createSheetsClient(env, fetcher = fetch, deadline = Date.n
       if (!tab) throw new SyncError('sheet_tab_missing');
       if (tab.gridProperties.columnCount < spec.fields.length) await request(':batchUpdate', 'POST', { requests: [{ appendDimension: { sheetId: tab.sheetId, dimension: 'COLUMNS', length: spec.fields.length - tab.gridProperties.columnCount } }] });
       const header = (await request(rangePath(`'${spec.title}'!1:1`))).values?.[0] || [];
-      const legacyLengths = kind === 'order' ? [19,20,24,25] : [spec.fields.length - 1];
+      const legacyLengths = kind === 'order' ? [19,20,24,25,26] : [spec.fields.length - 1];
       const legacyHeader = legacyLengths.includes(header.length) && JSON.stringify(header) === JSON.stringify(spec.fields.slice(0, header.length));
       if (header.some(value => value !== '') && !legacyHeader && JSON.stringify(header) !== JSON.stringify(spec.fields)) throw new SyncError('sheet_headers_do_not_match');
+      if(legacyHeader){const extra=(await request(rangePath(`'${spec.title}'!${sheetColumn(header.length+1)}1:${sheetColumn(spec.fields.length)}${tab.gridProperties.rowCount}`))).values||[];if(extra.some(row=>row.some(value=>String(value)!=='')))throw new SyncError('sheet_new_column_conflict');}
       if (verifyWrite || legacyHeader || !header.some(value => value !== '')) await request(rangePath(`'${spec.title}'!A1`) + '?valueInputOption=RAW', 'PUT', { values: [spec.fields] });
       if (verifyWrite || legacyHeader || !header.some(value => value !== '')) await request(':batchUpdate', 'POST', { requests: [{ setDataValidation: { range: { sheetId: tab.sheetId, startRowIndex: 1, startColumnIndex: spec.fields.indexOf('paid'), endColumnIndex: spec.fields.indexOf('paid') + 1 }, rule: { condition: { type: 'ONE_OF_LIST', values: (kind === 'member' ? ['Paid', 'Not paid', 'Not required'] : ['Paid', 'Not paid']).map(userEnteredValue => ({ userEnteredValue })) }, strict: true, showCustomUi: true } } }] });
       prepared.add(kind);
@@ -103,7 +106,7 @@ export async function createSheetsClient(env, fetcher = fetch, deadline = Date.n
       if (!jobs.length) return [];
       const ranges = jobs.map(job => {
         const spec = specs[job.kind];
-        return `'${spec.title}'!A${job.record_id + 1}:${String.fromCharCode(64 + spec.fields.length)}${job.record_id + 1}`;
+        return `'${spec.title}'!A${job.record_id + 1}:${sheetColumn(spec.fields.length)}${job.record_id + 1}`;
       });
       const result = await request('/values:batchGet?' + new URLSearchParams(ranges.map(range => ['ranges', range])));
       return jobs.map((job, index) => ({ ...job, cells: result.valueRanges?.[index]?.values?.[0] || [] }));
@@ -118,13 +121,14 @@ export async function createSheetsClient(env, fetcher = fetch, deadline = Date.n
       if (!tab) throw new SyncError('sheet_tab_missing');
       if (tab.gridProperties.rowCount < row) await request(':batchUpdate', 'POST', { requests: [{ appendDimension: { sheetId: tab.sheetId, dimension: 'ROWS', length: row - tab.gridProperties.rowCount + 100 } }] });
       if (tab.gridProperties.columnCount < spec.fields.length) await request(':batchUpdate', 'POST', { requests: [{ appendDimension: { sheetId: tab.sheetId, dimension: 'COLUMNS', length: spec.fields.length - tab.gridProperties.columnCount } }] });
-      const range = `'${spec.title}'!A${row}:${String.fromCharCode(64 + spec.fields.length)}${row}`;
+      const range = `'${spec.title}'!A${row}:${sheetColumn(spec.fields.length)}${row}`;
       const existing = (await request(rangePath(range))).values?.[0] || [];
       if (existing.some(value => value !== '') && String(existing[0]) !== String(record.id)) throw new SyncError('sheet_row_conflict');
       const sheetMark = existing[spec.fields.indexOf('paid')];
       if (!(kind === 'member' && !record.printed_id) && ['Paid', 'Not paid'].includes(sheetMark) && sheetMark !== paidLabel(kind, record) && (paidSnapshot === null || paidSnapshot === paidLabel(kind, record))) throw new SyncError('sheet_payment_changed');
       // RAW preserves phone/reference strings and does not execute user-entered formulas.
-      await request(rangePath(range) + '?valueInputOption=RAW', 'PUT', { values: [spec.fields.map(field => field === 'paid' ? paidLabel(kind, record) : record[field] ?? '')] });
+      const proof=kind==='order'?(env.DB?await env.DB.prepare('SELECT payment_proof_file_id,payment_proof_uploaded_at FROM order_payment_proofs WHERE order_id=?').bind(record.id).first():record):null;
+      await request(rangePath(range) + '?valueInputOption=RAW', 'PUT', { values: [spec.fields.map(field => field === 'paid' ? paidLabel(kind, record) : field==='payment_screenshot'?proofLink(proof):record[field] ?? '')] });
     },
   };
 }

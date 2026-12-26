@@ -12,7 +12,7 @@ import {
   noDb,
 } from './_utils.js';
 import { CATALOG, COURIERS, priceItems } from './_catalog.js';
-import { tokenHash, orderResult } from './_checkout.js';
+import { tokenHash, orderReceipt } from './_checkout.js';
 
 /**
  * POST /api/orders — place a merchandise order.
@@ -33,7 +33,7 @@ export async function onRequestPost(context) {
   const hash = await tokenHash(body.checkoutToken);
   if (!hash) return fail('Reopen checkout to start a secure payment session.', 422);
   const prior = await env.DB.prepare('SELECT * FROM orders WHERE payment_token_hash = ?').bind(hash).first();
-  if (prior) return json({ ok: true, order: orderResult(prior) });
+  if (prior) return json({ ok: true, order: await orderReceipt(env,prior) });
 
   const fullName = clean(body.fullName, 120);
   const email = clean(body.email, 160).toLowerCase();
@@ -109,12 +109,12 @@ export async function onRequestPost(context) {
   } catch (error) {
     // A retry may have won the unique payment-session insert. Return its draft.
     const existing = await env.DB.prepare('SELECT * FROM orders WHERE payment_token_hash = ?').bind(hash).first();
-    if (existing) return json({ ok: true, order: orderResult(existing) });
+    if (existing) return json({ ok: true, order: await orderReceipt(env,existing) });
     console.error('order insert failed');
     return fail('Could not save the order. Please try again.', 500);
   }
 
   scheduleSheetsSync(context);
   const saved = await env.DB.prepare('SELECT * FROM orders WHERE payment_token_hash = ?').bind(hash).first();
-  return json({ ok: true, order: orderResult(saved) });
+  return json({ ok: true, order: await orderReceipt(env,saved) });
 }

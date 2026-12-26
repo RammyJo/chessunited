@@ -1,4 +1,5 @@
 import { scheduleSheetsSync } from '../_sheets.js';
+import {proofLink} from '../_payment-proof.js';
 import { json, fail, isAdmin, requireAdmin, hasDb, noDb } from '../_utils.js';
 
 /**
@@ -34,7 +35,9 @@ export async function onRequestGet(context) {
       env.DB.prepare(
         `SELECT id, order_no, full_name, email, phone, ship_address, ship_city, ship_province,
                 ship_postcode, ship_country, courier, items_json, subtotal, shipping_note,
-                gcash_ref, payment_method, payment_reference, payment_sender_details, payment_status, fulfilment_status, tracking_no, shipping_fee, total, payment_claimed_at, created_at
+                gcash_ref, payment_method, payment_reference, payment_sender_details, payment_status, fulfilment_status, tracking_no, shipping_fee, total, payment_claimed_at, created_at,
+                (SELECT payment_proof_file_id FROM order_payment_proofs WHERE order_id=orders.id AND payment_proof_uploaded_at IS NOT NULL) AS payment_proof_file_id,
+                (SELECT payment_proof_uploaded_at FROM order_payment_proofs WHERE order_id=orders.id) AS payment_proof_uploaded_at
            FROM orders
           ORDER BY id DESC
           LIMIT 200`,
@@ -67,7 +70,7 @@ export async function onRequestGet(context) {
       } catch {
         lines = [];
       }
-      return { ...row, items: lines, items_json: undefined };
+      return { ...row, paymentProofUrl:proofLink(row), items: lines, items_json: undefined };
     });
 
     scheduleSheetsSync(context);

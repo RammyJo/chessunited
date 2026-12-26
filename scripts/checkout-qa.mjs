@@ -2,11 +2,14 @@
 import assert from 'node:assert/strict';
 import puppeteer from 'puppeteer-core';
 import { upcomingEvents } from '../src/data/site.ts';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+mkdirSync('screenshots/checkout',{recursive:true});const receiptPath=resolve('screenshots/checkout/receipt.png');writeFileSync(receiptPath,Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Y9Zl1sAAAAASUVORK5CYII=','base64'));
 const browserArgs=['--no-sandbox'];if(process.env.QA_URL?.startsWith('https:')&&process.env.HTTPS_PROXY)browserArgs.push('--proxy-server='+process.env.HTTPS_PROXY);
 const browser=await puppeteer.launch({executablePath:'/usr/bin/chromium',args:browserArgs});
 try{
  const page=await browser.newPage();await page.setViewport({width:390,height:844,isMobile:true,hasTouch:true});
- const errors=[];page.on('pageerror',e=>errors.push(e.message));let draft=null,submitted=false,token='',orderPosts=0;
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));let draft=null,submitted=false,token='',orderPosts=0,uploaded=false;
  await page.setRequestInterception(true);page.on('request',request=>{
   const path=new URL(request.url()).pathname;
   const reply=(body,status=200)=>request.respond({status,contentType:'application/json',body:JSON.stringify(body)});
@@ -16,10 +19,11 @@ try{
   }
   if(path==='/api/orders'){
    const body=JSON.parse(request.postData());assert.equal(body.quoteId,'local-quote');assert.match(body.checkoutToken,/^[a-f0-9]{64}$/);token=body.checkoutToken;orderPosts++;
-   draft={orderNo:'ORD-LOCAL-TEST',subtotal:300,shippingFee:body.courier==='pickup'?0:195,total:body.courier==='pickup'?300:495,lines:[{name:'T-shirt',quantity:1,size:'M',lineTotal:300}],fulfilmentMessage:'Local test pickup.',submitted:false,paymentStatus:'pending'};return reply({ok:true,order:draft});
+   draft={orderNo:'ORD-LOCAL-TEST',subtotal:300,shippingFee:body.courier==='pickup'?0:195,total:body.courier==='pickup'?300:495,lines:[{name:'T-shirt',quantity:1,size:'M',lineTotal:300}],fulfilmentMessage:'Local test pickup.',submitted:false,paymentStatus:'pending',proofUploadReady:true,proofUploaded:false};return reply({ok:true,order:draft});
   }
+  if(path==='/api/orders/screenshot'){uploaded=true;draft.proofUploaded=true;return reply({ok:true,order:draft});}
   if(path==='/api/orders/payment'){
-   const body=JSON.parse(request.postData());assert.equal(body.checkoutToken,token);if(body.action==='submit')submitted=true;return reply({ok:true,order:{...draft,submitted,canPay:draft.paymentStatus==='pending'&&!submitted&&draft.fulfilmentStatus!=='cancelled'}});
+   const body=JSON.parse(request.postData());assert.equal(body.checkoutToken,token);if(body.action==='submit'){assert(uploaded);submitted=true;}return reply({ok:true,order:{...draft,submitted,canPay:draft.paymentStatus==='pending'&&!submitted&&draft.fulfilmentStatus!=='cancelled'}});
   }
   request.continue();
  });
@@ -38,7 +42,7 @@ try{
  await page.evaluate(()=>sessionStorage.removeItem('cu_payment_session_v1'));
  await page.goto(base+savedLink,{waitUntil:'networkidle0'});await page.waitForSelector('[data-order-status]:not([hidden])');assert.match(await page.$eval('[data-status-payment]',e=>e.textContent),/Awaiting payment/);
  await page.click('[data-status-pay]');await page.waitForSelector('[data-order-payment]:not([hidden])');assert.equal(orderPosts,1);
- await page.type('[data-order-payment-ref]','0001234567890');await page.click('[data-order-paid]');await page.waitForSelector('[data-success]:not([hidden])');assert.equal(submitted,true);
+ assert.equal(await page.$eval('[data-order-paid]',e=>e.disabled),true);await(await page.$('[data-order-screenshot]')).uploadFile(receiptPath);await page.waitForFunction(()=>!document.querySelector('[data-order-proof-uploaded]').hidden);await page.click('[data-order-paid]');await page.waitForSelector('[data-success]:not([hidden])');assert.equal(submitted,true);
  assert.match(await page.$eval('[data-success]',e=>e.textContent),/payment verification/);
  assert.equal(await page.evaluate(()=>sessionStorage.getItem('cu_payment_session_v1')),null);
  // The private status link survives submission and does not ask for payment again.

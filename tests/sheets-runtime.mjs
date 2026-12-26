@@ -28,6 +28,7 @@ try {
  const draft=await db.prepare('SELECT order_no,payment_status,fulfilment_status,total FROM orders WHERE id=1').first();assert.equal(draft.fulfilment_status,'awaiting_payment');assert.equal(draft.total,300);
  const repeat=await send('/api/orders',order);assert.equal((await repeat.json()).order.orderNo,draft.order_no);assert.equal((await db.prepare('SELECT COUNT(*) AS n FROM orders').first()).n,1);
  const badToken=await send('/api/orders/payment',{checkoutToken:'f'.repeat(64),action:'resume'});assert.equal(badToken.status,404);
+ assert.equal((await send('/api/orders/payment',{checkoutToken:order.checkoutToken,action:'submit',proofUploaded:true})).status,422);await db.prepare("INSERT INTO order_payment_proofs(order_id,payment_proof_file_id,payment_proof_uploaded_at) VALUES(1,'runtime-order-proof',datetime('now'))").run();
  const claim=await send('/api/orders/payment',{checkoutToken:order.checkoutToken,action:'submit',gcashRef:'0001234567890',paymentStatus:'paid'});assert.equal(claim.status,200);assert.equal((await claim.json()).order.submitted,true);
  const claimed=await db.prepare('SELECT gcash_ref,payment_status,fulfilment_status,payment_claimed_at FROM orders WHERE id=1').first();assert.equal(claimed.gcash_ref,'0001234567890');assert.equal(claimed.payment_status,'pending');assert.equal(claimed.fulfilment_status,'new');assert.ok(claimed.payment_claimed_at);
  const changedBasket=await send('/api/orders',{...order,checkoutToken:'e'.repeat(64),items:[{id:'tshirt',qty:2,size:'L'}]});assert.equal(changedBasket.status,409);

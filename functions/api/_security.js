@@ -1,7 +1,8 @@
 import { json, fail } from './_utils.js';
 const enc = new TextEncoder();
 export const MAX_BODY_BYTES = 32768;
-const bodyLimit=request=>new URL(request.url).pathname==='/api/registration-screenshot'?5*1024*1024+65536:MAX_BODY_BYTES;
+const isScreenshot=path=>['/api/registration-screenshot','/api/orders/screenshot'].includes(path);
+const bodyLimit=request=>isScreenshot(new URL(request.url).pathname)?5*1024*1024+65536:MAX_BODY_BYTES;
 export async function digest(value) {
  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(value))),x=>x.toString(16).padStart(2,'0')).join('');
 }
@@ -21,7 +22,7 @@ export function requestGuard(request) {
  if(unsafe){
   const origin=request.headers.get('Origin');
   if((origin && origin!==new URL(request.url).origin) || request.headers.get('Sec-Fetch-Site')==='cross-site')return fail('This request must come from the club website.',403);
-  if(['POST','PUT','PATCH'].includes(request.method)&&request.body){const type=request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase(),upload=new URL(request.url).pathname==='/api/registration-screenshot';if(type!==(upload?'multipart/form-data':'application/json'))return fail(upload?'Upload a screenshot using the registration form.':'Send the form as JSON.',415);}
+  if(['POST','PUT','PATCH'].includes(request.method)&&request.body){const type=request.headers.get('Content-Type')?.split(';')[0].trim().toLowerCase(),upload=isScreenshot(new URL(request.url).pathname);if(type!==(upload?'multipart/form-data':'application/json'))return fail(upload?'Upload a screenshot using the payment form.':'Send the form as JSON.',415);}
  }
  if(Number(request.headers.get('Content-Length')||0)>bodyLimit(request))return fail('This form is too large. Shorten the details and retry.',413);
  return null;
@@ -40,7 +41,7 @@ export function requestBudget(request) {
  if(path.startsWith('/api/members/') && request.method==='GET')return {scope:'card',limit:60,period:60000};
  if(request.method==='GET'||request.method==='HEAD')return {scope:'read',limit:300,period:60000};
  if(path==='/api/analytics' && request.method==='POST')return {scope:'views',limit:600,period:60000};
- if(path==='/api/registration-screenshot')return {scope:'receipt-upload',limit:30,period:600000};
+ if(isScreenshot(path))return {scope:'receipt-upload',limit:30,period:600000};
  if(path==='/api/shipping/quote')return {scope:'quote',limit:120,period:600000};
  return {scope:'submit',limit:120,period:600000};
 }

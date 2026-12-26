@@ -20,3 +20,8 @@ export function orderResult(row) {
   canPay:(row.payment_method==='gcash'||!row.payment_method||BANK_LABELS[row.payment_method]&&!!payment.accountNumber||row.payment_method==='paypal'&&!!payment.payUrl||REMITTANCE_METHODS.includes(row.payment_method)&&!!payment.recipientName)&&row.payment_status==='pending' && row.fulfilment_status!=='cancelled' && !row.payment_claimed_at,
  };
 }
+export async function orderReceipt(env,row){
+ const proof=await env.DB.prepare('SELECT payment_proof_uploaded_at FROM order_payment_proofs WHERE order_id=?').bind(row.id).first();
+ const storage=await env.DB.prepare('SELECT ready FROM event_proof_storage WHERE id=1').first();
+ return {...orderResult(row),proofUploaded:!!proof?.payment_proof_uploaded_at,proofUploadReady:!!storage?.ready};
+}

@@ -190,6 +190,8 @@ window.CUPage.register('admin',(life)=>{
 
       tr.appendChild(td(el('strong', 'cell-nowrap', peso(row.total)), line('div', null, 'Items ' + peso(row.subtotal)), line('div', null, 'Shipping ' + peso(row.shipping_fee)), line('div',null,({gcash:'GCash',rangay:'Rang-Ay Bank',producers:'Producers Bank',paypal:'PayPal','western-union':'Western Union',palawan:'Palawan Express',cebuana:'Cebuana'}[row.payment_method]||row.payment_method||'GCash')),line('div',null,(row.payment_reference||row.gcash_ref)?'Reference: '+(row.payment_reference||row.gcash_ref):''), line('div',null,row.payment_sender_details?'Sender: '+row.payment_sender_details:''),line('div', null, row.payment_claimed_at ? 'Buyer submitted payment for verification' : '')));
 
+      if(row.paymentProofUrl){const proof=el('a','text-link','View payment screenshot');proof.href=row.paymentProofUrl;proof.target='_blank';proof.rel='noopener noreferrer';tr.lastElementChild.appendChild(proof);}
+
       const tracking = el('input');
       tracking.type = 'text';
       tracking.setAttribute('data-tracking', '');
@@ -287,8 +289,9 @@ window.CUPage.register('admin',(life)=>{
   };
 
   const render = (payload) => {
+    document.querySelectorAll('[data-queue-body]').forEach(body=>body.replaceChildren());
     receiptRows = new Map([
-      ...(payload.orders||[]).map(row=>['order:'+row.id,{number:row.order_no,name:row.full_name,amount:row.total,reference:row.payment_reference||row.gcash_ref,provider:row.payment_method,sender:row.payment_sender_details}]),
+      ...(payload.orders||[]).map(row=>['order:'+row.id,{number:row.order_no,name:row.full_name,amount:row.total,reference:row.payment_reference||row.gcash_ref,provider:row.payment_method,sender:row.payment_sender_details,proofUrl:row.paymentProofUrl}]),
       ...(payload.registrations||[]).map(row=>['registration:'+row.id,{number:row.event_slug,name:row.full_name,amount:row.amount,reference:row.gcash_ref}]),
       ...(payload.members||[]).map(row=>['member:'+row.id,{number:row.member_no,name:[row.first_name,row.last_name].join(' '),amount:row.printed_id?200:0,reference:row.gcash_ref}]),
     ]);
@@ -443,6 +446,7 @@ window.CUPage.register('admin',(life)=>{
       for(const [label,value]of [['Record',receipt.number],['Customer',receipt.name],['Expected amount',peso(receipt.amount)],['Payment method',({gcash:'GCash',rangay:'Rang-Ay Bank',producers:'Producers Bank',paypal:'PayPal','western-union':'Western Union',palawan:'Palawan Express',cebuana:'Cebuana'}[receipt.provider]||'GCash')],['Payment reference',receipt.reference||'Not provided — match the payment with the customer'],['Remittance sender',receipt.sender||'Not applicable']]){
         details.append(el('dt',null,label),el('dd',null,value));
       }
+      if(/^https:\/\/drive\.google\.com\/file\/d\/[A-Za-z0-9_-]+\/view$/.test(receipt.proofUrl||'')){const link=el('a','text-link','Review payment screenshot');link.href=receipt.proofUrl;link.target='_blank';link.rel='noopener noreferrer';const value=el('dd');value.append(link);details.append(el('dt',null,'Payment screenshot'),value);}
       button.disabled=true;receiptDialog.returnValue='';
       const confirmed=await new Promise(resolve=>{receiptDialog.addEventListener('close',()=>resolve(receiptDialog.returnValue==='received'),{once:true});receiptDialog.showModal();});
       button.disabled=false;if(!confirmed)return;
