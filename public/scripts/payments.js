@@ -19,14 +19,14 @@ window.CUPage.register('payments',(life)=>{
  const panel=$('[data-order-payment]'),success=$('[data-success]',form.closest('[data-form-shell]'));
  const payStatus=$('[data-order-payment-status]',panel),payButton=$('[data-order-paid]',panel),ref=$('[data-order-payment-ref]',panel);
  const proofInput=$('[data-order-screenshot]',panel),proofButton=$('[data-order-proof-upload]',panel),restartButton=$('[data-order-start-over]',panel);
- const methods=$('[data-payment-method]',form);
+ const methods=$('[data-payment-method]',form),sendingBank=$('[data-order-sending-bank]',panel),sendingBankOther=$('[data-order-sending-bank-other]',panel);
  if(methods)life.fetch('/api/payment-options').then(async r=>{if(!r.ok)throw Error();const data=await r.json();if(!data.ok||!Array.isArray(data.methods))throw Error();methods.replaceChildren(...data.methods.filter(x=>['rangay','producers','gcash','paypal','western-union','palawan','cebuana'].includes(x.id)).map(x=>{const option=document.createElement('option');option.value=x.id;option.textContent=x.label;return option;}));if(!methods.options.length)throw Error();}).catch(()=>{methods.replaceChildren(new Option('GCash','gcash'));});
  const paymentLabel=order=>order.payment?.label||'GCash';
  const renderPayment=order=>{
   const method=order.payment?.method||'gcash',blocked=(order.canPay===false&&!order.submitted&&order.paymentStatus!=='paid');
   $('[data-payment-total]',panel).textContent=peso(order.total);
   $('[data-gcash-panel]',panel).hidden=blocked||method!=='gcash';
-  $('[data-bank-payment]',panel).hidden=blocked||!['rangay','producers'].includes(method);
+  const bankTransfer=['rangay','producers'].includes(method);$('[data-bank-payment]',panel).hidden=blocked||!bankTransfer;$('[data-bank-sender-field]',panel).hidden=!bankTransfer;
   const remittance=['western-union','palawan','cebuana'].includes(method);$('[data-remittance-payment]',panel).hidden=blocked||!remittance;
   $('[data-paypal-payment]',panel).hidden=blocked||method!=='paypal';
   $('[data-bank-account-name]',panel).textContent=order.payment?.accountName||'';$('[data-bank-account-number]',panel).textContent=order.payment?.accountNumber||'';
@@ -38,7 +38,7 @@ window.CUPage.register('payments',(life)=>{
   const link=$('[data-paypal-link]',panel);link.removeAttribute('href');
   try{const u=new URL(order.payment?.payUrl);if(u.protocol==='https:'&&(u.hostname==='paypal.me'&&/^\/[A-Za-z0-9]{3,60}\/[0-9]+\.[0-9]{2}PHP$/.test(u.pathname)||u.hostname==='www.paypal.com'&&u.pathname==='/'&&!u.search&&!u.hash))link.href=u.href;}catch{}
   if(method==='paypal'&&!link.hasAttribute('href'))$('[data-paypal-payment]',panel).hidden=true;
-  const gcash=method==='gcash';ref.required=true;ref.maxLength=gcash?13:80;ref.inputMode=gcash?'numeric':'text';if(gcash){ref.pattern='[0-9]{13}';ref.removeAttribute('minlength');}else{ref.removeAttribute('pattern');ref.minLength=6;}
+  const gcash=method==='gcash';if(sendingBank){sendingBank.value='';sendingBankOther.value='';sendingBankOther.hidden=true;}ref.required=true;ref.maxLength=gcash?13:80;ref.inputMode=gcash?'numeric':'text';if(gcash){ref.pattern='[0-9]{13}';ref.removeAttribute('minlength');}else{ref.removeAttribute('pattern');ref.minLength=6;}
   $('[data-order-reference-field]',panel).hidden=false;
   $('[data-payment-reference-label]',panel).textContent=gcash?'GCash transaction reference *':['rangay','producers'].includes(method)?'Bank transfer reference *':method==='western-union'?'Western Union MTCN (10 digits) *':remittance?'Remittance tracking / reference number *':'PayPal transaction ID *';
  };
@@ -144,10 +144,11 @@ window.CUPage.register('payments',(life)=>{
   try{const data=new FormData();data.set('checkoutToken',token);data.set('screenshot',file);const r=await life.fetch('/api/orders/screenshot',{method:'POST',body:data});const body=await r.json();if(!r.ok||!body.ok||!body.order?.proofUploaded)throw Error(body.error||'Your screenshot could not be saved.');showPayment(body.order);setPayStatus('Screenshot saved. Confirm your payment below; the club will verify receipt.');}catch(e){if(e.name!=='AbortError')setPayStatus((e.message||'Upload failed.')+' Keep the original and retry the same screenshot. Do not pay again.');}finally{uploadingProof=false;updateProofControls();}
  });
  payButton.addEventListener('click',async()=>{
-  if(!prepared||!token||uploadingProof||submittingPayment)return;const sender=$('[data-order-payment-sender]',panel);if(!sender.checkValidity()){sender.reportValidity();return;}if(!ref.checkValidity()){ref.reportValidity();return;}
+  if(!prepared||!token||uploadingProof||submittingPayment)return;const sender=$('[data-order-payment-sender]',panel),bank=['rangay','producers'].includes(prepared.payment?.method||'gcash'),bankName=sendingBank?.value==='other'?sendingBankOther.value.trim():sendingBank?.value||'';if(bank&&(!bankName||sendingBank.value==='other'&&!bankName)){setPayStatus('Choose or enter the bank or e-wallet you are sending from.');return;}if(!sender.checkValidity()){sender.reportValidity();return;}if(!ref.checkValidity()){ref.reportValidity();return;}
   submittingPayment=true;updateProofControls();setPayStatus('Submitting for verification…');
-  try{const r=await life.fetch('/api/orders/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',checkoutToken:token,paymentReference:ref.value.trim(),senderDetails:sender.value.trim()})});const body=await r.json();if(!r.ok||!body.ok)throw Error(body.error||'Could not submit.');complete(body.order);}catch(e){setPayStatus((e.message||'Connection failed.')+' Your payment session is saved. Retry submitting; do not pay again.');}finally{submittingPayment=false;updateProofControls();}
+  try{const r=await life.fetch('/api/orders/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'submit',checkoutToken:token,paymentReference:ref.value.trim(),senderDetails:[bankName,sender.value.trim()].filter(Boolean).join(' · ')})});const body=await r.json();if(!r.ok||!body.ok)throw Error(body.error||'Could not submit.');complete(body.order);}catch(e){setPayStatus((e.message||'Connection failed.')+' Your payment session is saved. Retry submitting; do not pay again.');}finally{submittingPayment=false;updateProofControls();}
  });
+ sendingBank?.addEventListener('change',()=>{sendingBankOther.hidden=sendingBank.value!=='other';if(sendingBank.value!=='other')sendingBankOther.value='';});
  restartButton.addEventListener('click',()=>{if(uploadingProof||submittingPayment)return;prepared=null;token='';persist();panel.hidden=true;ref.value='';proofInput.value='';document.dispatchEvent(new CustomEvent('cu:order-restart'));lastSignature='';schedule();});
  if(token){
   life.fetch('/api/orders/payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'resume',checkoutToken:token})}).then(async r=>{const b=await r.json();if(r.status===404){token='';persist();return;}if(!r.ok)throw Error();(b.order.submitted||b.order.paymentStatus==='paid')?complete(b.order):showPayment(b.order);}).catch(()=>message('A previous payment session is saved on this tab. Continue checkout to resume it. If you already paid, do not pay again.'));
