@@ -2,7 +2,7 @@
 import YouTubeVideo from './YouTubeVideo.astro';
 import { youtubeVideos } from '../data/youtube-videos';
 import { hostedVideos } from '../data/videos';
-const ceremonies = youtubeVideos.filter(video => video.eventSlug);
+const ceremonies = youtubeVideos.filter(video => video.eventSlug || video.slug === 'nucfp-chess-center-manila-vlog');
 const challenge = youtubeVideos.find(video => video.slug === 'cube-united-beat-the-clock')!;
 ---
 <section class="section section--paper" id="videos" aria-labelledby="videos-title"><div class="wrap"><p class="eyebrow">Watch from the community</p><h2 id="videos-title" class="latest-video-title">Ceremonies &amp; club videos.</h2><div class="video-grid">{ceremonies.map(video => <YouTubeVideo video={video}/>)}</div></div></section>
