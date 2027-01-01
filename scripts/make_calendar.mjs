@@ -147,16 +147,16 @@ for (const event of events) {
 }
 
 // A January overview: the return date is confirmed; weekly sessions follow the
-// standing timetable and remain tentative until the club confirms each one.
+// announced dates; times and venues remain tentative until confirmed.
 const januaryLines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Chess United//January 2027//EN','CALSCALE:GREGORIAN','METHOD:PUBLISH'];
 for (const event of januaryEvents) {
   const weekly = event.kind === 'weekly';
   const day = event.date.replaceAll('-', '');
   januaryLines.push('BEGIN:VEVENT',`UID:chess-united-january-${day}@chessunited`,'DTSTAMP:20261214T000000Z',
-    weekly ? `DTSTART:${day}T020000Z` : `DTSTART;VALUE=DATE:${day}`,
-    weekly ? `DTEND:${day}T060000Z` : `DTEND;VALUE=DATE:${nextDay(event.date)}`,
+    `DTSTART;VALUE=DATE:${day}`,
+    `DTEND;VALUE=DATE:${nextDay(event.date)}`,
     `SUMMARY:${esc(event.title)}`,`DESCRIPTION:${esc(event.note)}`,
-    `LOCATION:${esc(weekly?'SM City La Union, San Fernando City, La Union':'La Union')}`,
+    `LOCATION:${esc('La Union')}`,
     `URL:${SITE}${event.href}`,`STATUS:${weekly?'TENTATIVE':'CONFIRMED'}`,'END:VEVENT');
 }
 januaryLines.push('END:VCALENDAR');

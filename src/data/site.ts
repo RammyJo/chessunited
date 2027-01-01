@@ -81,7 +81,7 @@ export const site = {
   social: [
     { id: 'facebook', label: 'Facebook', href: 'https://www.facebook.com/chessunited.global' },
     { id: 'instagram', label: 'Instagram', href: 'https://www.instagram.com/chessunited.global/' },
-    { id: 'youtube', label: 'YouTube', href: '' },
+    { id: 'youtube', label: 'YouTube', href: 'https://www.youtube.com/@rickyshetty' },
   ] as SocialAccount[],
   nav: navigation,
 };

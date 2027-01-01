@@ -17,48 +17,48 @@ END:VEVENT
 BEGIN:VEVENT
 UID:chess-united-january-20270109@chessunited
 DTSTAMP:20261214T000000Z
-DTSTART:20270109T020000Z
-DTEND:20270109T060000Z
-SUMMARY:Regular Saturday chess
-DESCRIPTION:Standing weekly schedule: SM City La Union\, 10 AM–2 PM. Conf
- irm the individual session with the club.
-LOCATION:SM City La Union\, San Fernando City\, La Union
+DTSTART;VALUE=DATE:20270109
+DTEND;VALUE=DATE:20270110
+SUMMARY:La Union chess event
+DESCRIPTION:January event date announced by Chess United. Confirm venue\, t
+ ime and registration details with the club.
+LOCATION:La Union
 URL:https://chessunitedglobal.com/visit/#weekly
 STATUS:TENTATIVE
 END:VEVENT
 BEGIN:VEVENT
 UID:chess-united-january-20270116@chessunited
 DTSTAMP:20261214T000000Z
-DTSTART:20270116T020000Z
-DTEND:20270116T060000Z
-SUMMARY:Regular Saturday chess
-DESCRIPTION:Standing weekly schedule: SM City La Union\, 10 AM–2 PM. Conf
- irm the individual session with the club.
-LOCATION:SM City La Union\, San Fernando City\, La Union
+DTSTART;VALUE=DATE:20270116
+DTEND;VALUE=DATE:20270117
+SUMMARY:La Union chess event
+DESCRIPTION:January event date announced by Chess United. Confirm venue\, t
+ ime and registration details with the club.
+LOCATION:La Union
 URL:https://chessunitedglobal.com/visit/#weekly
 STATUS:TENTATIVE
 END:VEVENT
 BEGIN:VEVENT
 UID:chess-united-january-20270123@chessunited
 DTSTAMP:20261214T000000Z
-DTSTART:20270123T020000Z
-DTEND:20270123T060000Z
-SUMMARY:Regular Saturday chess
-DESCRIPTION:Standing weekly schedule: SM City La Union\, 10 AM–2 PM. Conf
- irm the individual session with the club.
-LOCATION:SM City La Union\, San Fernando City\, La Union
+DTSTART;VALUE=DATE:20270123
+DTEND;VALUE=DATE:20270124
+SUMMARY:La Union chess event
+DESCRIPTION:January event date announced by Chess United. Confirm venue\, t
+ ime and registration details with the club.
+LOCATION:La Union
 URL:https://chessunitedglobal.com/visit/#weekly
 STATUS:TENTATIVE
 END:VEVENT
 BEGIN:VEVENT
 UID:chess-united-january-20270130@chessunited
 DTSTAMP:20261214T000000Z
-DTSTART:20270130T020000Z
-DTEND:20270130T060000Z
-SUMMARY:Regular Saturday chess
-DESCRIPTION:Standing weekly schedule: SM City La Union\, 10 AM–2 PM. Conf
- irm the individual session with the club.
-LOCATION:SM City La Union\, San Fernando City\, La Union
+DTSTART;VALUE=DATE:20270130
+DTEND;VALUE=DATE:20270131
+SUMMARY:La Union chess event
+DESCRIPTION:January event date announced by Chess United. Confirm venue\, t
+ ime and registration details with the club.
+LOCATION:La Union
 URL:https://chessunitedglobal.com/visit/#weekly
 STATUS:TENTATIVE
 END:VEVENT

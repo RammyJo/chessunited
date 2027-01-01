@@ -3,12 +3,11 @@ import assert from 'node:assert/strict';
 import { activeHomeFocus } from '../public/scripts/home-focus-dates.js';
 import { januaryEvents, januaryWeeks } from '../src/data/january-2027.mjs';
 import { readFileSync } from 'node:fs';
-test('Manila and January focus windows include their final dates and fall back in order',()=>{
+test('January homepage prioritizes La Union, Center, School and coaching; calendar promotion Jan 1–15',()=>{
  assert.deepEqual(activeHomeFocus('2026-12-13'),['school','coaching']);
- assert.deepEqual(activeHomeFocus('2026-12-14'),['manila','january','school','coaching']);
- assert.deepEqual(activeHomeFocus('2027-01-02'),['manila','january','school','coaching']);
- assert.deepEqual(activeHomeFocus('2027-01-03'),['january','school','coaching']);
- assert.deepEqual(activeHomeFocus('2027-01-31'),['january','school','coaching']);
+ assert.deepEqual(activeHomeFocus('2026-12-14'),['manila','school','coaching','january']);
+ for(const date of ['2027-01-01','2027-01-02','2027-01-15']) assert.deepEqual(activeHomeFocus(date),['la-union','center','school','coaching','january']);
+ for(const date of ['2027-01-16','2027-01-31']) assert.deepEqual(activeHomeFocus(date),['la-union','center','school','coaching']);
  assert.deepEqual(activeHomeFocus('2027-02-01'),['school','coaching']);
 });
 test('January grid places each date on its actual weekday and keeps January 2 as a return day',()=>{
