@@ -1,12 +1,9 @@
 # NUCFP registration deployment
 
-The canonical site update is in `src/components/NetworkPartner.astro`. On January 1, 2027, the live Pages production deployment contained changes not yet in the remote repository, so replacing its full build would have risked losing assets or Functions. This narrowly scoped Worker appends the membership form to the existing NUCFP affiliation section without replacing the Pages deployment.
+Canonical source: `src/components/NetworkPartner.astro`, `src/data/navigation.mjs` and the original supplied `public/images/partners/nucfp-membership-poster.jpg`.
 
-- Worker name: `chessunited-nucfp-registration`
-- Routes: `chessunitedglobal.com/` and `chessunitedglobal.com/partners/*`
-- Both routes are configured fail-open to preserve the existing website in case of Worker request quota exhaustion.
-- Existing production Pages deployment, APIs, database and DNS remain unchanged.
-- The Worker skips injection if the source already contains `.nucfp-registration`.
+The existing Pages deployment has newer content not yet in the remote repository. This Worker augments existing HTML responses on public site pages with Join NUCFP navigation, the official individual form and supplied NUCFP promotional artwork, preserving the signed certificate. The original JPEG is a binary module (`poster.jpg`) and served at `/images/partners/nucfp-membership-poster.jpg`.
 
-When the full current site source is reconciled, deploy the canonical Astro component normally. Verify that the homepage and Partners page contain exactly one membership CTA, then remove these two Worker routes (after verifying the Pages origin has the CTA). Do not overwrite the live site with an older build.
+Routes are narrowly scoped to known public page groups, the homepage and the poster path. All routes fail open. API, administrative, membership card and order endpoints are unaffected. Existing Pages deployment, D1 and DNS are unchanged. Native source content is detected to prevent duplicate navigation/registration/poster.
 
+When the full current site source is reconciled, deploy the canonical Astro update normally. Confirm the actual Pages origin shows the navigation, certificate, form and poster before removing the overlay routes.

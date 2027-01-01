@@ -4,7 +4,8 @@ export const navigation = [
   { href: '/school/', label: 'Learn', routes: ['/school', '/coaching'] },
   { href: '/gallery/', label: 'Media', routes: ['/gallery', '/videos', '/cube-united'] },
   { href: '/shop/', label: 'Merchandise', routes: ['/shop', '/book'] },
-  { href: '/about/', label: 'About', routes: ['/about', '/team', '/membership', '/partners', '/services', '/analytics'] },
+  { href: '/about/', label: 'About', routes: ['/about', '/team', '/membership', '/services', '/analytics'] },
+  { href: '/partners/#nucfp', label: 'Join NUCFP', routes: ['/partners'] },
 ];
 
 export function navigationGroup(pathname) {
