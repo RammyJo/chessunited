@@ -89,7 +89,14 @@ try{
   await route(p,'/videos/');const launch=await p.$('[data-stream-play]:not([hidden])');if(launch)await launch.click();else await p.$eval('[data-video-kind="hls"]',v=>v.play());{await p.waitForFunction(()=>Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&v.currentTime>0),{timeout:30000});assert(await p.$eval('#cu-jingle',e=>Math.abs(e.volume-.054)<.001));}
   await route(p,'/about/');assert.equal(await p.$eval('#cu-jingle',e=>e.volume),.45);await playing(p);
  }
- await p.$eval('#cu-jingle',e=>e.currentTime=30);await p.waitForFunction(()=>Number(sessionStorage.getItem('cu_jingle_position_v2'))>=30);await p.reload({waitUntil:'networkidle2'});assert.equal(await p.$eval('#cu-entrance',e=>e.open),false);if(await p.$eval('#cu-jingle',e=>e.paused))await p.click('main h1');await playing(p);assert(await p.$eval('#cu-jingle',e=>e.currentTime>=30));
+ await p.$eval('#cu-jingle',e=>e.currentTime=30);await p.waitForFunction(()=>Number(sessionStorage.getItem('cu_jingle_position_jan2027'))>=30);await p.reload({waitUntil:'networkidle2'});assert.equal(await p.$eval('#cu-entrance',e=>e.open),false);if(await p.$eval('#cu-jingle',e=>e.paused))await p.click('main h1');await playing(p);assert(await p.$eval('#cu-jingle',e=>e.currentTime>=30));
+ // Playback advances through all four client-supplied tracks and wraps.
+ const playlist=await p.$eval('#cu-jingle',e=>JSON.parse(e.dataset.tracks));assert.equal(playlist.length,4);
+ for(let i=1;i<=4;i++){
+  await p.$eval('#cu-jingle',e=>{e.currentTime=Math.max(0,e.duration-.35);});
+  await p.waitForFunction(src=>document.getElementById('cu-jingle').currentSrc.endsWith(src),{timeout:15000},playlist[i%4]);
+  await playing(p);
+ }
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));await p.screenshot({path:'/tmp/chess-jingle-player-mobile.png'});
  assert.equal(analytics,0,'Automated browsers remain excluded from analytics');
  // Reduced motion reveals the website immediately, without input or animation.

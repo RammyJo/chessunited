@@ -2,10 +2,11 @@
 (()=>{
  if(window.CUExperience)return;window.CUExperience=true;
  const audio=document.getElementById('cu-jingle'),dialog=document.getElementById('cu-entrance');if(!audio||!dialog)return;
- const KEY='cu_jingle_position_v2',SEEN='cu_entrance_v3',master=.45;
- let position=0,restored=false,navigating=false,leaving=false,awaitingGesture=false,starting=null,introTimer;
- try{position=Math.max(0,Number(sessionStorage.getItem(KEY))||0);}catch{}
- const save=()=>{try{sessionStorage.setItem(KEY,String(audio.currentTime||position));}catch{}};
+ const tracks=JSON.parse(audio.dataset.tracks),KEY='cu_jingle_position_jan2027',INDEX='cu_jingle_track_jan2027',SEEN='cu_entrance_v3',master=.45;
+ let index=0,position=0,restored=false,navigating=false,leaving=false,awaitingGesture=false,starting=null,introTimer;
+ try{index=Math.min(tracks.length-1,Math.max(0,parseInt(sessionStorage.getItem(INDEX),10)||0));position=Math.max(0,Number(sessionStorage.getItem(KEY))||0);}catch{}
+ if(index!==0)audio.src=tracks[index];
+ const save=()=>{try{sessionStorage.setItem(INDEX,String(index));sessionStorage.setItem(KEY,String(restored?audio.currentTime:position));}catch{}};
  const duck=()=>{const videoPlaying=Array.from(document.querySelectorAll('video')).some(v=>!v.paused&&!v.ended&&!v.muted&&v.volume>0)||!!document.querySelector('[data-youtube-state="playing"],[data-youtube-state="buffering"]');audio.volume=master*(videoPlaying?.12:1);};
  function start(){
   if(!audio.paused||starting)return starting;
@@ -25,7 +26,8 @@
  audio.muted=false;duck();
  document.addEventListener('cu:external-video',duck);
  audio.addEventListener('loadedmetadata',restorePosition);restorePosition();
- audio.addEventListener('timeupdate',()=>{position=audio.currentTime;save();});
+ audio.addEventListener('timeupdate',()=>{if(restored){position=audio.currentTime;save();}});
+ audio.addEventListener('ended',()=>{index=(index+1)%tracks.length;position=0;restored=false;audio.src=tracks[index];save();void start();});
  audio.addEventListener('pause',()=>{save();if(navigating)setTimeout(()=>void start(),0);});
  dialog.addEventListener('cancel',event=>{event.preventDefault();enterWebsite();});
  for(const event of ['play','pause','ended','volumechange'])document.addEventListener(event,e=>{if(e.target instanceof HTMLVideoElement)duck();},true);
